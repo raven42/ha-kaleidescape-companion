@@ -33,7 +33,7 @@ export const SYSTEM_FILTERS = [
   [
     "metadata_conflict",
     "Metadata conflict",
-    "Metadata sources have a scraper conflict.",
+    "An enabled metadata source has an unresolved scraper conflict.",
   ],
   [
     "metadata_edited",
@@ -48,22 +48,27 @@ export const SYSTEM_FILTERS = [
   [
     "missing_artwork",
     "Missing artwork",
-    "A version is missing cover or backdrop artwork that is not marked unavailable.",
+    "The movie has no cover or backdrop artwork that is not marked unavailable.",
   ],
   [
     "missing_metadata",
     "Missing metadata",
-    "A metadata source has no data and is not marked unavailable.",
+    "An enabled metadata source has no data and is not marked unavailable.",
   ],
   [
     "missing_purchase_information",
     "Missing purchase",
-    "The purchase date, paid price or order ID is missing, unless purchase information is marked unavailable.",
+    "The purchase date, paid price or retail price is missing, unless purchase information is marked unavailable.",
   ],
   [
     "missing_retail_price",
     "Missing retail price",
     "The retail price is missing, unless purchase information is marked unavailable.",
+  ],
+  [
+    "multiple_purchase_records",
+    "Multiple purchase records",
+    "The movie has more than one saved purchase record across its editions.",
   ],
   [
     "split_viewings",

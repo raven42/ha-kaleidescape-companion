@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   lint:
+    name: Lint, formatting, and shell checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,6 +34,7 @@ jobs:
       - run: .venv/bin/python -c "from scripts.src.tasks import shell_check; shell_check()"
 
   providers:
+    name: Provider, browser, and player tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -44,6 +46,7 @@ jobs:
       - run: scripts/test --live-player-only
 
   python:
+    name: Python tests and project checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -59,6 +62,7 @@ jobs:
       - run: scripts/check-project
 
   frontend:
+    name: Frontend tests and build verification
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

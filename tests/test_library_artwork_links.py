@@ -63,16 +63,37 @@ class ArtworkLinksTest(unittest.IsolatedAsyncioTestCase):
             (await self.repository.async_database_cleanup({}))["artwork_links"], 0
         )
 
-    async def test_missing_artwork_filter_checks_every_available_edition(self):
+    async def test_metadata_status_checks_artwork_beyond_first_version_page(self):
+        rows = [
+            {**library.ROWS[0], "source_handle": f"version-{index}"}
+            for index in range(60)
+        ]
+        await self.repository.async_library_catalog(library.ORIGIN, rows, {})
+        first = title_id(library.SOURCE, "version-0")
+        later = await self.repository.async_library_versions(library.SOURCE, first, 50)
+        artwork_id = later["items"][0]["id"]
+        await self.repository.async_library_artwork_save(
+            library.SOURCE,
+            artwork_id,
+            b"\xff\xd8\xfffictional-cover",
+            "image/jpeg",
+            1024 * 1024,
+        )
+        target = await self.repository.async_enrichment(
+            "review_target", library.SOURCE, first
+        )
+        self.assertTrue(target["artwork_present"]["poster"])
+
+    async def test_missing_artwork_filter_matches_group_warning(self):
         await self.seed_artwork(library.ROWS)
         page = await self.repository.async_library_list(
             library.SOURCE, {"grouped": True, "system_filters": ["missing_artwork"]}
         )
         self.assertEqual(
             {row["title"] for row in page["items"]},
-            {library.ROWS[0]["title"], library.ROWS[1]["title"]},
+            {library.ROWS[1]["title"]},
         )
-        # The group-level sensor still sees the first group's existing images.
+        # The filter and sensor both count artwork across the movie group.
         self.assertEqual(
             (await self.repository.async_library_summary(library.SOURCE))[
                 "missing_artwork"

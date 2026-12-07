@@ -133,9 +133,9 @@ class ToolingTest(unittest.TestCase):
         data = json.loads((tasks.ROOT / ".vscode/tasks.json").read_text())
         by_name = {item["label"]: item for item in data["tasks"]}
         combined = by_name["Maintainer: Build, check, package, deploy and restart"]
-        self.assertEqual(combined["dependsOn"][:2], ["Build", "Post-build checks"])
+        self.assertEqual(combined["dependsOn"][:2], ["Build", "Post-build"])
         self.assertEqual(combined["dependsOrder"], "sequence")
-        parallel = by_name["Post-build checks"]
+        parallel = by_name["Post-build"]
         self.assertEqual(parallel["dependsOrder"], "parallel")
         self.assertEqual(
             set(parallel["dependsOn"]),
@@ -265,6 +265,48 @@ class ToolingTest(unittest.TestCase):
             )
         finally:
             case._tearDownAsyncioRunner()
+
+    def test_parallel_unittest_runner_reports_every_shard_and_failures(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "test_one.py").write_text(
+                "import unittest\nclass One(unittest.TestCase):\n"
+                "    def test_success(self): self.assertTrue(True)\n"
+            )
+            (root / "test_two.py").write_text(
+                "import unittest\nclass Two(unittest.TestCase):\n"
+                "    def test_failure(self): self.fail('fictional failure')\n"
+            )
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "from pathlib import Path; import sys; "
+                    "from scripts.src.unittest_runner import run_parallel; "
+                    "sys.exit(run_parallel(Path(sys.argv[1]), 2))",
+                    directory,
+                ],
+                cwd=tasks.ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 1)
+        progress = result.stdout.splitlines()[0]
+        self.assertIn(".", progress)
+        self.assertIn("F", progress)
+        self.assertIn("Test shard 1/2", result.stdout)
+        self.assertIn("Test shard 2/2", result.stdout)
+        self.assertIn("fictional failure", result.stdout)
+        self.assertIn("OK", result.stdout)
+
+    def test_parallel_progress_respects_unittest_color_settings(self):
+        with patch.dict(os.environ, {"PYTHON_COLORS": "1"}):
+            colored = unittest_runner.format_progress(".Fs", io.StringIO())
+        self.assertEqual(colored, "\x1b[32m.\x1b[0m\x1b[31mF\x1b[0m\x1b[33ms\x1b[0m")
+        with patch.dict(os.environ, {"PYTHON_COLORS": "0"}):
+            plain = unittest_runner.format_progress(".Fs", io.StringIO())
+        self.assertEqual(plain, ".Fs")
 
     def test_runner_forwards_termination_and_stops_after_graceful_child_exit(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,7 +1,7 @@
 """The release gate accepts only successful CI for the tagged commit."""
 
 import unittest
-from io import BytesIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
 
 from scripts.src import release_ci
@@ -64,6 +64,7 @@ class ReleaseCITest(unittest.TestCase):
             ),
             patch.object(release_ci, "urlopen", side_effect=responses) as fetch,
             patch.object(release_ci.time, "sleep") as sleep,
+            patch("sys.stdout", new_callable=StringIO) as output,
         ):
             release_ci.main()
         self.assertEqual(fetch.call_count, 2)
@@ -71,3 +72,4 @@ class ReleaseCITest(unittest.TestCase):
             "/actions/workflows/ci.yml/runs?", fetch.call_args.args[0].full_url
         )
         sleep.assert_called_once_with(release_ci.INTERVAL)
+        self.assertIn("Main CI passed for abc.", output.getvalue())

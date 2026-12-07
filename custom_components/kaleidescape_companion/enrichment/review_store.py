@@ -12,6 +12,8 @@ from ..library.browse import library_versions
 from ..library.purchases import fill_retail_price, history_for, summary
 from ..library.store import changed, image_type, save_images
 from .matching import (
+    REASONS,
+    active_conflicts,
     bindings,
     has_provider_data,
     provider_url,
@@ -20,6 +22,7 @@ from .matching import (
 )
 from .selection import FIELDS as SOURCE_FIELDS
 from .selection import OPTIONS
+from .selection import image as selected_image
 from .selection import read as read_sources
 from .store import PROVIDERS, REVIEW_FIELDS, history_values
 
@@ -97,15 +100,15 @@ def target(db, source, title):
     cached_images = {
         row[0] for row in db.execute("SELECT cache_key FROM library_artwork")
     }
-    counted_ids = {row["id"] for row in counted_rows}
+    preferences = read_sources(db)
     artwork_present = {
         "poster": any(
-            row["id"] in counted_ids and row.get("artwork_key") in cached_images
-            for row in versions
+            selected_image(row["artwork_key"], value, preferences) in cached_images
+            for row, value in zip(counted_rows, enrichment, strict=True)
         ),
         "backdrop": any(
-            row["id"] in counted_ids and row.get("backdrop_key") in cached_images
-            for row in versions
+            selected_image(None, value, preferences, "backdrop") in cached_images
+            for value in enrichment
         ),
     }
     href = next((row["href"] for row in rows if row["href"]), None)
@@ -122,6 +125,22 @@ def target(db, source, title):
     matches = bindings(db, source, selected["source_group"])
     provider_status = {
         provider: {
+            "conflict": any(
+                provider in active_conflicts(value, preferences) for value in enrichment
+            ),
+            "conflict_reasons": sorted(
+                {
+                    reason
+                    for value in enrichment
+                    if provider in active_conflicts(value, preferences)
+                    if (
+                        reason := value.get("conflicts", {})
+                        .get(provider, {})
+                        .get("reason")
+                    )
+                    in REASONS
+                }
+            ),
             "has_data": any(has_provider_data(value, provider) for value in enrichment),
             "match_url": provider_url(
                 provider,
@@ -167,7 +186,6 @@ def target(db, source, title):
     }
     original = json.loads(selected["data"])
     selected_enrichment = json.loads(selected["enrichment"])
-    preferences = read_sources(db)
     field_mapping = []
     for field, label in SOURCE_FIELDS.items():
         if field in {"artwork", "backdrop"}:

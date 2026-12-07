@@ -828,7 +828,7 @@ class ServiceTest(unittest.IsolatedAsyncioTestCase):
 
 
 class ReceiptLoggingTest(unittest.IsolatedAsyncioTestCase):
-    async def test_action_logs_full_receipt_and_specific_reasons(self):
+    async def test_action_logs_summary_and_debug_receipt_details(self):
         import tempfile
         from pathlib import Path
 
@@ -878,7 +878,7 @@ class ReceiptLoggingTest(unittest.IsolatedAsyncioTestCase):
                     return_value=[("entry", runtime)],
                 ),
                 self.assertLogs(
-                    "custom_components.kaleidescape_companion.services", level="WARNING"
+                    "custom_components.kaleidescape_companion.services", level="DEBUG"
                 ) as logs,
             ):
                 result = await handler(call)
@@ -889,15 +889,24 @@ class ReceiptLoggingTest(unittest.IsolatedAsyncioTestCase):
                     for issue in result["issues"]
                 )
             )
-            output = "\n".join(logs.output)
-            self.assertIn(f"imported={result['imported_count']}", output)
-            self.assertIn(f"pending={result['pending_count']}", output)
-            self.assertLess(output.index("imported="), output.index("receipt="))
-            self.assertIn("Fictional title", output)
-            self.assertIn("PRIVATE-ORDER", output)
-            self.assertIn("retail_price_missing", output)
-            self.assertIn("$19.99", output)
-            self.assertIn("fictional html", output)
+            warning = "\n".join(
+                record.getMessage()
+                for record in logs.records
+                if record.levelname == "WARNING"
+            )
+            debug = "\n".join(
+                record.getMessage()
+                for record in logs.records
+                if record.levelname == "DEBUG"
+            )
+            self.assertIn(f"Imported: {result['imported_count']}", warning)
+            self.assertIn(f"Pending: {result['pending_count']}", warning)
+            self.assertIn("- Fictional title: retail price missing", warning)
+            self.assertNotIn("PRIVATE-ORDER", warning)
+            self.assertNotIn("$19.99", warning)
+            self.assertNotIn("fictional html", warning)
+            self.assertIn("PRIVATE-ORDER", debug)
+            self.assertIn("fictional html", debug)
             self.assertEqual(result["pending_count"], 1)
             self.assertEqual(result["extracted_records"][0]["title"], "Fictional title")
 

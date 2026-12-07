@@ -3,6 +3,18 @@
 Entries record development history. Later entries can supersede earlier
 behavior; the [documentation index](docs/README.md) owns current contracts.
 
+## Unreleased — Receipt logging
+
+- Format purchase import review counts and issues for readability; keep raw
+  receipt diagnostics in automation traces and opt-in debug logs.
+
+## Unreleased — Library filters
+
+- Add an Advanced System Filter for movies with multiple purchase records.
+- Explain metadata and artwork warnings in movie details and show unresolved
+  provider conflicts in the metadata manager. Align warning and filter rules
+  across editions, including purchase completeness across saved records.
+
 ## Unreleased — Release workflow
 
 - Run CI jobs in parallel and reuse the successful main-branch CI result for the

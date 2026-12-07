@@ -64,6 +64,7 @@ class GroupedLibraryTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page["cache_revision"], after["cache_revision"])
 
     async def test_system_filters_are_grouped_validated_and_combine_with_facets(self):
+        await self.repository.async_metadata_sources({"metadata_tmdb_enabled": True})
         await self.repository.async_library_catalog(ORIGIN, ROWS, {})
         page = await self.repository.async_library_list(
             SOURCE, {"grouped": True, "system_filters": ["missing_metadata"]}
@@ -331,6 +332,12 @@ class GroupedLibraryTest(unittest.IsolatedAsyncioTestCase):
                     )
 
         await self.repository._call(add_receipts)
+        filtered = await self.repository.async_library_list(
+            SOURCE, {"grouped": True, "system_filters": ["multiple_purchase_records"]}
+        )
+        self.assertEqual(
+            [item["title"] for item in filtered["items"]], [ROWS[0]["title"]]
+        )
         reader = await self.repository.async_library_versions(SOURCE, first_id)
         self.assertNotIn("group_purchase_details", reader)
         self.assertNotIn("LATER-VERSION", str(reader))

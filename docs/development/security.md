@@ -358,13 +358,13 @@ require the maintainer's agreement.
 privacy policy. Use native module loggers and safe exception summaries at owned
 boundaries. Setup and backup hooks suppress raw exception chains in
 framework-facing errors after attempting cleanup. Receipt import is an explicit
-temporary diagnostic exception: failed or incomplete imports log the bounded
-full receipt, extracted results and reasons at warning; successful imports log
-them at debug. Unexpected failures also include their tracebacks. These logs can
-contain titles, prices, order IDs, addresses, local paths and other email
-contents. Protect HA log access and remove this exception once diagnostics are
-no longer needed. Outside receipt import, no raw credentials, household content,
-protocol frames or request bodies belong in Companion logs at any severity. Its
+temporary diagnostic exception: review warnings include counts and item reasons;
+the bounded full receipt and results are logged at debug for all outcomes.
+Unexpected failures also include their tracebacks. These logs can contain
+titles, prices, order IDs, addresses, local paths and other email contents.
+Protect HA log access and remove this exception once diagnostics are no longer
+needed. Outside receipt import, no raw credentials, household content, protocol
+frames or request bodies belong in Companion logs at any severity. Its
 diagnostic projection is bounded operational metadata, not a database export.
 This policy does not guarantee that unrelated HA or dependency logs are
 content-free.

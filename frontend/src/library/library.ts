@@ -1,6 +1,7 @@
 import type { LibraryPageCache } from "./page-cache";
 import { renderRatings } from "../enrichment/ratings";
 import { metadataDetails } from "../enrichment/details";
+import { conflictDescription } from "../enrichment/warnings";
 import "../enrichment/title-scrape";
 /** Read-only, locally cached library browsing; networking to devices stays in HA. */
 import { counted } from "../core/text";
@@ -2314,6 +2315,39 @@ export class KaleidescapeLibrary extends LitElement {
         : []),
     ].join("; ");
   }
+  private renderWarningDetails() {
+    if (!this.advanced || !this.scope?.permissions.edit) return nothing;
+    const details = this.versions?.warning_details;
+    if (!details) return nothing;
+    const provider = (name: string) =>
+      name === "tmdb"
+        ? "TMDB"
+        : name === "kaleidescape"
+          ? "Kaleidescape Store"
+          : name;
+    const issues = [
+      ...details.missing_providers.map(
+        (name) => `Missing metadata: ${provider(name)}`,
+      ),
+      ...details.missing_artwork.map(
+        (name) => `Missing ${name === "poster" ? "cover" : "backdrop"} artwork`,
+      ),
+      ...details.conflict_providers.map((name) => {
+        const explanation = conflictDescription(
+          details.conflict_reasons?.[name],
+        );
+        return `${provider(name)}: ${explanation}`;
+      }),
+    ];
+    return issues.length
+      ? html`<div class="warning" role="status">
+          <strong>Needs attention</strong>
+          <ul>
+            ${issues.map((issue) => html`<li>${issue}</li>`)}
+          </ul>
+        </div>`
+      : nothing;
+  }
   private conflictIcon(item: LibrarySummary) {
     const issues = this.warningMessage(item);
     return issues
@@ -2510,6 +2544,7 @@ export class KaleidescapeLibrary extends LitElement {
                     ${this.compactRuntime(row?.duration_seconds ?? group.duration_seconds)}
                     ${row?.genres.length ? html` · ${row.genres.map((genre, index) => html`${index ? ", " : ""}${this.detailLink("genre", genre)}`)}` : nothing}
                   </p>
+                  ${this.renderWarningDetails()}
                   <div class="detail-badges movie-heading-badges">
                     ${renderFormatBadges(multiple ? group : (row ?? group), false, (value) => this.fromDetails("format", value), locked)}
                     ${ratings.map((rating) => renderRatingBadge(rating, (value) => this.fromDetails("rating", value), locked))}

@@ -8,7 +8,7 @@ from ..core.models import JournalError
 from ..enrichment.selection import FIELDS, OPTIONS
 from ..enrichment.selection import read as source_preferences
 from .formats import CANONICAL, facet_labels, quality
-from .purchases import price_cents
+from .purchases import missing_information, price_cents
 from .summary import completeness
 
 SYSTEM_FILTERS = frozenset(
@@ -17,6 +17,7 @@ SYSTEM_FILTERS = frozenset(
         "missing_artwork",
         "missing_purchase_information",
         "missing_retail_price",
+        "multiple_purchase_records",
         "currency_mismatch",
         "edited",
         "badges_updated",
@@ -62,19 +63,15 @@ def groups(db, source, selected, timezone="UTC"):
     """Union the selected categories; each result is a source-defined movie group."""
     selected = set(selected)
     result = set()
-    if selected & {"missing_metadata", "missing_artwork"}:
-        metadata, artwork, _, _, _ = completeness(
-            db, source, all_providers=True, per_version_artwork=True
-        )
+    if selected & {"missing_metadata", "missing_artwork", "metadata_conflict"}:
+        metadata, artwork, conflicts, _, _ = completeness(db, source)
         if "missing_metadata" in selected:
             result.update(metadata)
         if "missing_artwork" in selected:
             result.update(artwork)
+        if "metadata_conflict" in selected:
+            result.update(conflicts)
     simple = {
-        "metadata_conflict": (
-            "EXISTS (SELECT 1 FROM json_each(t.enrichment, '$.conflicts') "
-            "WHERE key IN ('tmdb','kaleidescape'))"
-        ),
         "artwork_unavailable": (
             "EXISTS (SELECT 1 FROM json_each(t.enrichment, '$.unavailable_artwork') "
             "WHERE value=1 AND type='true')"
@@ -101,6 +98,21 @@ def groups(db, source, selected, timezone="UTC"):
                     (source,),
                 )
             )
+    if "multiple_purchase_records" in selected:
+        result.update(
+            row[0]
+            for row in db.execute(
+                "SELECT t.source_group FROM library t "
+                "JOIN purchase_records p ON p.library_id=t.id "
+                "WHERE t.source_id=? AND t.purchase_match_pending=0 "
+                "AND EXISTS (SELECT 1 FROM library active "
+                "WHERE active.source_id=t.source_id "
+                "AND active.source_group=t.source_group AND active.available=1 "
+                "AND active.purchase_match_pending=0) "
+                "GROUP BY t.source_group HAVING count(*)>1",
+                (source,),
+            )
+        )
     if "upgraded" in selected:
         editions = {}
         for group, raw, first_seen in db.execute(
@@ -142,30 +154,21 @@ def groups(db, source, selected, timezone="UTC"):
             current = set(json.loads(facet_labels(raw, enrichment))) & CANONICAL
             if current - scanned:
                 result.add(group)
-    if selected & {
-        "missing_purchase_information",
-        "missing_retail_price",
-        "currency_mismatch",
-    }:
+    if "missing_purchase_information" in selected:
+        result.update(missing_information(db, source))
+    if selected & {"missing_retail_price", "currency_mismatch"}:
         rows = db.execute(
             """SELECT t.source_group, max(t.available) available,
             max(t.purchase_information_unavailable) unavailable,
-            max(coalesce(t.purchased_on,p.purchased_on) IS NOT NULL) has_date,
-            max(coalesce(t.purchase_price,p.purchase_price) IS NOT NULL) has_paid,
-            max(coalesce(t.retail_price,p.retail_price) IS NOT NULL) has_retail,
-            max(coalesce(t.order_id,p.order_id) IS NOT NULL) has_order
+            max(coalesce(t.retail_price,p.retail_price) IS NOT NULL) has_retail
             FROM library t LEFT JOIN purchase_records p ON p.library_id=t.id
             WHERE t.source_id=? AND t.purchase_match_pending=0
             GROUP BY t.source_group""",
             (source,),
         ).fetchall()
-        for group, available, unavailable, date, paid, retail, order in rows:
+        for group, available, unavailable, retail in rows:
             if not available or unavailable:
                 continue
-            if "missing_purchase_information" in selected and not (
-                date and paid and order
-            ):
-                result.add(group)
             if "missing_retail_price" in selected and not retail:
                 result.add(group)
         if "currency_mismatch" in selected:

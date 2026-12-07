@@ -51,11 +51,49 @@ class SystemFilterTest(unittest.TestCase):
         self.assertEqual(
             self.selected("missing_purchase_information", "missing_retail_price"), set()
         )
-        self.db.execute("UPDATE library SET order_id=NULL WHERE id='a'")
+        self.db.execute("UPDATE library SET purchase_price=NULL WHERE id='a'")
         self.assertEqual(self.selected("missing_purchase_information"), {"group-a"})
         self.assertEqual(self.selected("missing_retail_price"), set())
+        self.db.execute("UPDATE library SET purchase_price='$5.00' WHERE id='a'")
         self.db.execute("UPDATE library SET retail_price='€10.00' WHERE id='a2'")
         self.assertEqual(self.selected("currency_mismatch"), {"group-a"})
+
+    def test_multiple_purchase_records_are_counted_across_group_editions(self):
+        def receipt(title):
+            self.db.execute(
+                "INSERT INTO purchase_records (library_id) VALUES (?)", (title,)
+            )
+
+        receipt("a")
+        receipt("b")
+        receipt("foreign")
+        receipt("foreign")
+        self.assertEqual(self.selected("multiple_purchase_records"), set())
+        receipt("a2")
+        self.assertEqual(self.selected("multiple_purchase_records"), {"group-a"})
+        self.db.execute("UPDATE library SET available=0 WHERE id='a2'")
+        self.assertEqual(self.selected("multiple_purchase_records"), {"group-a"})
+        self.db.execute("UPDATE library SET purchase_match_pending=1 WHERE id='a2'")
+        self.assertEqual(self.selected("multiple_purchase_records"), set())
+        receipt("a")
+        self.assertEqual(self.selected("multiple_purchase_records"), {"group-a"})
+        self.db.execute("UPDATE library SET available=0 WHERE id='a'")
+        self.assertEqual(self.selected("multiple_purchase_records"), set())
+
+    def test_purchase_completeness_uses_all_records_not_only_the_first(self):
+        self.db.executemany(
+            "INSERT INTO purchase_records VALUES (?,?,?,?,?)",
+            [
+                ("a", "2020-01-01", None, None, None),
+                ("a", None, "$5.00", "$10.00", None),
+            ],
+        )
+        self.db.execute(
+            "UPDATE library SET purchase_information_unavailable=1 WHERE id='b'"
+        )
+        self.assertEqual(self.selected("missing_purchase_information"), set())
+        self.db.execute("UPDATE purchase_records SET retail_price=NULL")
+        self.assertEqual(self.selected("missing_purchase_information"), {"group-a"})
 
     def test_metadata_availability_edited_and_union(self):
         self.db.execute(

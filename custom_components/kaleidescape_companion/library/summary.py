@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from ..core.sensor_data import sensor_titles
 from ..enrichment.activity import read as scrape_activity
-from ..enrichment.matching import has_conflict, has_provider_data
+from ..enrichment.matching import REASONS, active_conflicts, has_provider_data
 from ..enrichment.selection import image
 from ..enrichment.selection import read as source_preferences
 from .browse import STATUS_SQL
@@ -69,7 +69,13 @@ def record_additions(db, source, rows, seen):
 
 
 def completeness(
-    db, source, selected_groups=None, *, all_providers=False, per_version_artwork=False
+    db,
+    source,
+    selected_groups=None,
+    *,
+    all_providers=False,
+    per_version_artwork=False,
+    details=None,
 ):
     """Compute missing data and conflicts for all or selected source groups."""
     sources = source_preferences(db)
@@ -130,6 +136,8 @@ def completeness(
                 "cached": set(),
                 "metadata_excluded": set(),
                 "artwork_excluded": set(),
+                "conflicts": set(),
+                "conflict_reasons": {},
             },
         )
         cover = image(row["artwork_key"], enrichment, sources) in cached_images
@@ -148,7 +156,13 @@ def completeness(
             for kind, value in enrichment["unavailable_artwork"].items()
             if value is True
         )
-        if has_conflict(enrichment, sources):
+        active = active_conflicts(enrichment, sources)
+        group["conflicts"].update(active)
+        for provider in active:
+            reason = enrichment.get("conflicts", {}).get(provider, {}).get("reason")
+            if reason in REASONS:
+                group["conflict_reasons"].setdefault(provider, set()).add(reason)
+        if active:
             conflicts.add(row["source_group"])
         for provider in ("tmdb", "kaleidescape", "reviewed"):
             stamp = enrichment.get(provider, {}).get("fetched_at")
@@ -187,6 +201,24 @@ def completeness(
         )
     }
 
+    if details is not None:
+        for name, group in groups.items():
+            details[name] = {
+                "missing_providers": sorted(
+                    enabled - group["cached"] - group["metadata_excluded"]
+                ),
+                "missing_artwork": [
+                    kind
+                    for index, kind in enumerate(("poster", "backdrop"))
+                    if not group["images"][index]
+                    and kind not in group["artwork_excluded"]
+                ],
+                "conflict_providers": sorted(group["conflicts"]),
+                "conflict_reasons": {
+                    provider: sorted(reasons)
+                    for provider, reasons in group["conflict_reasons"].items()
+                },
+            }
     return missing_metadata, missing, conflicts, stamps, titles
 
 

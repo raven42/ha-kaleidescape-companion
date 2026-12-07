@@ -86,14 +86,18 @@ def bindings(db, source, group):
     return result
 
 
-def has_conflict(encoded, sources):
+def active_conflicts(encoded, sources):
     enrichment = json.loads(encoded) if isinstance(encoded, str) else (encoded or {})
     enabled = set(sources.get("_enabled", ("tmdb", "kaleidescape")))
     desired = set()
     for field, choices in OPTIONS.items():
         preferred = sources.get(field, "auto")
         desired.update((set(choices) if preferred == "auto" else {preferred}) & enabled)
-    return bool((desired - marked(enrichment)) & enrichment.get("conflicts", {}).keys())
+    return (desired - marked(enrichment)) & enrichment.get("conflicts", {}).keys()
+
+
+def has_conflict(encoded, sources):
+    return bool(active_conflicts(encoded, sources))
 
 
 def conflict(db, source, id, provider, reason, expected):

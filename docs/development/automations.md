@@ -197,11 +197,11 @@ universal deduplication across arbitrary rewrites of an email.
 
 HA automation traces can contain the full private email, HTML part and invoice
 response. Share only necessary redacted reason values and parsing results.
-Receipt import warnings start with saved, updated, unchanged and pending counts,
-followed by issue details, the full bounded email and parsed results; successful
-receipt input is logged at debug. Protect HA logs accordingly. Source tests use
-fictional receipts, never copied household traces; see the
-[security policy](security.md).
+Receipt import warnings list imported, updated, unchanged and pending counts and
+issue details. The automation trace contains the action input and response;
+opt-in debug logging records the bounded receipt and parsed results for future
+imports. Protect HA logs accordingly. Source tests use fictional receipts, never
+copied household traces; see the [security policy](security.md).
 
 ## Database cleanup
 

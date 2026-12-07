@@ -39,17 +39,14 @@ def missing_information(db, source):
     return {
         row[0]
         for row in db.execute(
-            "SELECT source_group FROM library WHERE source_id=? "
-            "AND purchase_match_pending=0 GROUP BY source_group "
-            "HAVING max(available)=1 AND max(purchase_information_unavailable)=0 AND "
-            "(max(coalesce(purchased_on,(SELECT min(purchased_on) FROM "
-            "purchase_records WHERE library_id=library.id)) IS NOT NULL)=0 "
-            "OR max(coalesce(purchase_price,(SELECT purchase_price FROM "
-            "purchase_records WHERE library_id=library.id "
-            "ORDER BY purchased_on IS NULL,purchased_on,id LIMIT 1)) IS NOT NULL)=0 "
-            "OR max(coalesce(retail_price,(SELECT retail_price FROM "
-            "purchase_records WHERE library_id=library.id "
-            "ORDER BY purchased_on IS NULL,purchased_on,id LIMIT 1)) IS NOT NULL)=0)",
+            "SELECT t.source_group FROM library t "
+            "LEFT JOIN purchase_records p ON p.library_id=t.id "
+            "WHERE t.source_id=? AND t.purchase_match_pending=0 "
+            "GROUP BY t.source_group "
+            "HAVING max(t.available)=1 AND max(t.purchase_information_unavailable)=0 "
+            "AND (max(coalesce(t.purchased_on,p.purchased_on) IS NOT NULL)=0 "
+            "OR max(coalesce(t.purchase_price,p.purchase_price) IS NOT NULL)=0 "
+            "OR max(coalesce(t.retail_price,p.retail_price) IS NOT NULL)=0)",
             (source,),
         )
     }

@@ -15,12 +15,13 @@
       },
       "hide": true,
       "presentation": {
+        "panel": "dedicated",
         "reveal": "silent",
         "focus": false
       }
     },
     {
-      "label": "Post-build checks",
+      "label": "Post-build",
       "dependsOn": [
         "Post-build: Python tests",
         "Post-build: Frontend tests",
@@ -38,6 +39,7 @@
       "problemMatcher": [],
       "hide": true,
       "presentation": {
+        "panel": "dedicated",
         "reveal": "silent",
         "focus": false
       }
@@ -50,6 +52,7 @@
       "problemMatcher": [],
       "hide": true,
       "presentation": {
+        "panel": "dedicated",
         "reveal": "silent",
         "focus": false
       }
@@ -62,6 +65,7 @@
       "group": "build",
       "hide": true,
       "presentation": {
+        "panel": "dedicated",
         "reveal": "silent",
         "focus": false
       }
@@ -117,7 +121,7 @@
       "label": "Maintainer: Build, check, package, deploy and restart",
       "dependsOn": [
         "Build",
-        "Post-build checks",
+        "Post-build",
         "Maintainer: Deploy prepared artifact",
         "Maintainer: Check configuration and restart"
       ],
