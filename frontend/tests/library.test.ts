@@ -83,7 +83,7 @@ it("shows advanced System Filters, applies multiple selections and removes them 
   button("Filters").click();
   await flush();
   expect(root().querySelectorAll('input[name="system_filter"]')).toHaveLength(
-    15,
+    16,
   );
   const labels = [
     ...root().querySelectorAll<HTMLInputElement>('input[name="system_filter"]'),
@@ -94,6 +94,7 @@ it("shows advanced System Filters, applies multiple selections and removes them 
   expect(sections[5].querySelector(".facet-options")).toBeTruthy();
   expect(sections[5].textContent).toContain("Missing purchase");
   expect(sections[5].textContent).toContain("Missing retail price");
+  expect(sections[5].textContent).toContain("Multiple purchase records");
   check("system_filter", "missing_metadata");
   check("system_filter", "missing_purchase_information");
   await vi.waitFor(() =>
@@ -119,6 +120,12 @@ it("shows advanced System Filters, applies multiple selections and removes them 
   await vi.waitFor(() =>
     expect(readLibraryFilters(undefined, true)!.system_filters).toContain(
       "badges_updated",
+    ),
+  );
+  check("system_filter", "multiple_purchase_records");
+  await vi.waitFor(() =>
+    expect(readLibraryFilters(undefined, true)!.system_filters).toContain(
+      "multiple_purchase_records",
     ),
   );
   element.advanced = false;
@@ -1662,6 +1669,31 @@ it("overlays scraper conflicts independently of badges and persists the missing-
   button("Clear Filter").click();
   await flush();
   expect(readLibraryFilters(undefined, true)!.system_filters).toEqual([]);
+});
+
+it("explains all group warnings in advanced movie details", async () => {
+  const original = element.client!.libraryVersions.bind(element.client);
+  vi.spyOn(element.client!, "libraryVersions").mockImplementation(
+    async (...args) => ({
+      ...(await original(...args)),
+      warning_details: {
+        missing_providers: ["kaleidescape"],
+        missing_artwork: ["poster", "backdrop"],
+        conflict_providers: ["tmdb"],
+        conflict_reasons: { tmdb: ["tmdb_not_found"] },
+      },
+    }),
+  );
+  title("Voyage to Europa").click();
+  await flush();
+  await vi.waitFor(() => expect(text()).toContain("Needs attention"));
+  expect(text()).toContain("Missing metadata: Kaleidescape Store");
+  expect(text()).toContain("Missing cover artwork");
+  expect(text()).toContain("Missing backdrop artwork");
+  expect(text()).toContain("TMDB: No match found on the last check");
+  element.advanced = false;
+  await flush();
+  expect(text()).not.toContain("Needs attention");
 });
 
 it("shows a missing-data warning without a scraper conflict across grouped versions", async () => {

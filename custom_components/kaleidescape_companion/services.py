@@ -60,6 +60,37 @@ def _receipt_log_html(payload):
     return _html_part(payload["html_part"])
 
 
+def _receipt_debug(payload, result=None):
+    """Log private receipt details only when diagnostic logging is enabled."""
+    if _LOGGER.isEnabledFor(logging.DEBUG):
+        _LOGGER.debug(
+            "Purchase receipt details: receipt=%s; result=%s; decoded_html=%s",
+            _receipt_log_payload(payload),
+            _receipt_log_payload(result),
+            _receipt_log_payload(_receipt_log_html(payload)),
+        )
+
+
+def _receipt_review_log(result):
+    """Format review outcomes as readable lines, keeping each issue on one line."""
+    lines = [
+        "Purchase receipt needs review:",
+        f"  Imported: {result.get('imported_count', 0)}",
+        f"  Updated: {result.get('updated_count', 0)}",
+        f"  Unchanged: {result.get('unchanged_count', 0)}",
+        f"  Pending: {result.get('pending_count', 0)}",
+        "  Issues:",
+    ]
+    for issue in result.get("issues", []):
+        reason = " ".join(str(issue.get("reason", "unknown")).split()).replace("_", " ")
+        title = " ".join(str(issue.get("title") or "").split())
+        lines.append(f"    - {title}: {reason}" if title else f"    - {reason}")
+    if not result.get("issues"):
+        lines.append("    - None reported")
+    lines.append("  Raw details: see the automation trace or enable debug logging.")
+    return "\n".join(lines)
+
+
 def _purchase_review_message(result):
     """Choose recovery from bounded outcomes without exposing receipt contents."""
     reasons = {issue["reason"] for issue in result["issues"]}
@@ -128,20 +159,12 @@ def async_register_services(hass: HomeAssistant) -> None:
                 or "UTC",
             )
         except JournalError as error:
-            _LOGGER.warning(
-                "Purchase receipt import rejected: %s; receipt=%s; decoded_html=%s",
-                error,
-                _receipt_log_payload(call.data["invoice"]),
-                _receipt_log_payload(_receipt_log_html(call.data["invoice"])),
-            )
+            _LOGGER.warning("Purchase receipt import rejected: %s", error)
+            _receipt_debug(call.data["invoice"])
             raise HomeAssistantError(str(error)) from None
         except Exception:
-            _LOGGER.exception(
-                "Unexpected purchase receipt import failure; "
-                "receipt=%s; decoded_html=%s",
-                _receipt_log_payload(call.data["invoice"]),
-                _receipt_log_payload(_receipt_log_html(call.data["invoice"])),
-            )
+            _LOGGER.exception("Unexpected purchase receipt import failure")
+            _receipt_debug(call.data["invoice"])
             raise HomeAssistantError(
                 "Purchase receipt import failed; check the Home Assistant logs"
             ) from None
@@ -163,26 +186,8 @@ def async_register_services(hass: HomeAssistant) -> None:
                 "Companion changed while importing; purchases may have been saved"
             )
         if result["status"] == "needs_review":
-            _LOGGER.warning(
-                "Purchase receipt needs review: imported=%s, updated=%s, "
-                "unchanged=%s, pending=%s; issues=%s; receipt=%s; "
-                "result=%s; decoded_html=%s",
-                result.get("imported_count", 0),
-                result.get("updated_count", 0),
-                result.get("unchanged_count", 0),
-                result.get("pending_count", 0),
-                json.dumps(result.get("issues", []), ensure_ascii=True),
-                _receipt_log_payload(call.data["invoice"]),
-                _receipt_log_payload(result),
-                _receipt_log_payload(_receipt_log_html(call.data["invoice"])),
-            )
-        elif _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug(
-                "Purchase receipt processed: receipt=%s; result=%s; decoded_html=%s",
-                _receipt_log_payload(call.data["invoice"]),
-                _receipt_log_payload(result),
-                _receipt_log_payload(_receipt_log_html(call.data["invoice"])),
-            )
+            _LOGGER.warning("%s", _receipt_review_log(result))
+        _receipt_debug(call.data["invoice"], result)
         if result["status"] == "needs_review" and not call.return_response:
             if any(
                 issue["reason"] in {"conflict", "possible_duplicate"}

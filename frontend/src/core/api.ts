@@ -409,6 +409,8 @@ export interface ScrapeOptions {
     missing_data?: boolean;
     unavailable?: boolean;
     has_data?: boolean;
+    conflict?: boolean;
+    conflict_reasons?: string[];
     match_url?: string | null;
     supports_images?: boolean;
     fetched_at?: string | null;
@@ -597,6 +599,12 @@ export interface LibraryPage {
 }
 export interface LibraryVersionPage {
   group_purchase_details?: GroupPurchaseDetails;
+  warning_details?: {
+    missing_providers: string[];
+    missing_artwork: string[];
+    conflict_providers: string[];
+    conflict_reasons: Record<string, string[]>;
+  };
   preferences_key?: string;
   items: LibraryTitle[];
   total: number;

@@ -154,6 +154,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("marks cached metadata for review when the provider has a conflict", async () => {
+  options.providers[0].has_data = true;
+  options.providers[1].conflict = true;
+  options.providers[1].conflict_reasons = ["tmdb_not_found"];
+  await open();
+  const status = [...root().querySelectorAll(".status-line")].find((item) =>
+    item.textContent?.includes("Metadata:"),
+  )!;
+  expect(status.getAttribute("data-complete")).toBe("false");
+  expect(status.textContent).toContain("Review needed");
+  expect(root().textContent).toContain("No match found on the last check");
+  expect(root().textContent).toContain("Cached data may still be shown");
+  const source = root().querySelector('[data-provider="tmdb"] .source-detail')!;
+  expect(source.querySelector(".source-conflict")?.parentElement).toBe(source);
+  expect(source.children).toHaveLength(3);
+});
+
 it("keeps Save at the right and shows per-source download state", async () => {
   await open();
   expect(

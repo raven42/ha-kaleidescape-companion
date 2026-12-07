@@ -92,15 +92,15 @@ an exception to this policy outside the receipt diagnostic. Truncation and
 hashing are not substitutes for omitting household identifiers. Do not fetch
 data simply to enrich a message.
 
-Receipt import currently logs the bounded full action input, outcome and item
-reasons at warning when review is needed or an import is rejected; successful
-results are available at debug. Unexpected receipt-import failures also log
-their exception traceback and the input. This explicitly requested temporary
-diagnostic can include raw email text, HTML, titles, prices, order numbers,
-addresses, local paths and other private content. HA logs and automation traces
-therefore need the same access and retention controls as the original email.
-Oversized or unserializable inputs are not reproduced in full. Remove this
-exception when the parser has been qualified against real receipts.
+Receipt import logs review counts and item reasons at warning. The bounded full
+action input, outcome and decoded HTML are available at debug for all outcomes,
+including rejected imports. Unexpected receipt-import failures also log their
+exception traceback. This explicitly requested temporary diagnostic can include
+raw email text, HTML, titles, prices, order numbers, addresses, local paths and
+other private content. HA logs and automation traces therefore need the same
+access and retention controls as the original email. Oversized or unserializable
+inputs are not reproduced in full. Remove this exception when the parser has
+been qualified against real receipts.
 
 Raw exception messages and traceback chains can contain any of those values. Use
 `safe_exception(error)` at owned exception boundaries, including cleanup,

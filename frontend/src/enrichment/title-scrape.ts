@@ -17,6 +17,7 @@ import { closeButton, dismissBackdrop } from "../ui/dialog";
 import { CoverQueue } from "../library/cover";
 import "../library/cover";
 import "./scrape-image";
+import { conflictDescription } from "./warnings";
 
 type ArtworkKind = "poster" | "backdrop";
 
@@ -298,6 +299,17 @@ export class TitleScrape extends LitElement {
       .source-name a {
         color: var(--accent);
         font-size: 12px;
+      }
+      .source-detail {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .source-conflict {
+        display: block;
+        color: var(--warning-color, #a66712);
+        font-weight: 600;
       }
       .source-row button {
         min-height: 36px;
@@ -1071,10 +1083,10 @@ export class TitleScrape extends LitElement {
       }
     }
   }
-  private status(label: string, complete: boolean) {
+  private status(label: string, complete: boolean, incomplete = "Missing") {
     return html`<p class="status-line" data-complete=${complete}>
       <span aria-hidden="true">${complete ? "✓" : "⚠"}</span>${label}:
-      ${complete ? "Complete" : "Missing"}
+      ${complete ? "Complete" : incomplete}
     </p>`;
   }
   private switchFor(
@@ -1111,9 +1123,10 @@ export class TitleScrape extends LitElement {
     const metadata =
       this.options?.providers.every(
         (source) =>
-          !this.sourceExpected[source.id] ||
-          source.has_data ||
-          !!this.providerDrafts[source.id]?.has_data,
+          !source.conflict &&
+          (!this.sourceExpected[source.id] ||
+            source.has_data ||
+            !!this.providerDrafts[source.id]?.has_data),
       ) ?? true;
     const tmdb = this.options?.providers.some(
       (source) => source.id === "tmdb" && source.available,
@@ -1191,7 +1204,7 @@ export class TitleScrape extends LitElement {
           <h3>Scraping status</h3>
           ${this.status("Artwork", !this.artworkExpected.poster || poster)}
           ${this.status("Backdrop", !this.artworkExpected.backdrop || backdrop)}
-          ${this.status("Metadata", metadata)}
+          ${this.status("Metadata", metadata, this.options?.providers.some((source) => source.conflict) ? "Review needed" : "Missing")}
         </div>
         <div
           class="artwork-flags"
@@ -1260,24 +1273,26 @@ export class TitleScrape extends LitElement {
                 <strong>${source.label}</strong>
                 ${providerLink(source.match_url) ? html`<a href=${providerLink(source.match_url)!} target="_blank" rel="noopener noreferrer" aria-label=${`View ${source.label} match`}>View match</a>` : nothing}
               </div>
-              <span class="source-detail">
-                ${
-                  this.providerDrafts[source.id]
-                    ? this.providerDrafts[source.id].has_data
-                      ? "Downloaded - Ready to save"
-                      : "No data available - Ready to save"
-                    : source.has_data
-                      ? source.fetched_at
-                        ? `Downloaded - Updated ${new Date(source.fetched_at).toLocaleDateString()}`
-                        : "Downloaded - Update date unavailable"
-                      : source.checked_at
-                        ? `No data available - Last Checked ${new Date(source.checked_at).toLocaleDateString()}`
-                        : "Not yet scanned"
-                }
-                <br /><small
+              <div class="source-detail">
+                ${source.conflict ? html`<span class="source-conflict" role="status">${conflictDescription(source.conflict_reasons)}. Cached data may still be shown.</span>` : nothing}
+                <span>
+                  ${
+                    this.providerDrafts[source.id]
+                      ? this.providerDrafts[source.id].has_data
+                        ? "Downloaded - Ready to save"
+                        : "No data available - Ready to save"
+                      : source.has_data
+                        ? source.fetched_at
+                          ? `Downloaded - Updated ${new Date(source.fetched_at).toLocaleDateString()}`
+                          : "Downloaded - Update date unavailable"
+                        : source.checked_at
+                          ? `No data available - Last Checked ${new Date(source.checked_at).toLocaleDateString()}`
+                          : "Not yet scanned"
+                  } </span
+                ><small
                   >${this.providerDrafts[source.id]?.has_data ? `${Object.keys(this.providerDrafts[source.id].values).length} fields ready · ` : source.has_data ? `${source.fields ?? 0} fields saved · ` : ""}${this.sourceExpected[source.id] ? (source.available ? "Included" : "Needs configuration") : "Excluded from completeness"}</small
                 >
-              </span>
+              </div>
               <div class="source-actions">
                 ${this.hints.has(source.id) ? html`<span class="source-hint" role="status">⚠ Try again with no year</span>` : nothing}
                 <button

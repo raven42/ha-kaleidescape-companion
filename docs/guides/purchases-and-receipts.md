@@ -136,8 +136,7 @@ does not restore all those protections. See
 
 Receipt format and actual IMAP transport qualification remain open. The current
 temporary diagnostics can log bounded full email/HTML and parsed results at
-warning or debug; protect logs and traces as private email. Share sanitized
-reason values, not raw messages. The
-[automation contract](../development/automations.md) and
+debug; protect logs and traces as private email. Share sanitized reason values,
+not raw messages. The [automation contract](../development/automations.md) and
 [purchase rules](../development/data-management.md#import-purchase-history-json)
 define the exact parsing, matching and mutation limits.

@@ -455,7 +455,10 @@ class BlueprintTest(unittest.IsolatedAsyncioTestCase):
             "HTML part could not be found or fetched", notifications[0]["message"]
         )
         self.assertTrue(
-            any("html_part_unavailable" in str(call) for call in warning.call_args_list)
+            any(
+                "- html part unavailable" in str(call)
+                for call in warning.call_args_list
+            )
         )
 
     async def test_receipt_blueprint_rejects_empty_field_selection(self):

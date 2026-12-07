@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   checks:
+    name: Verify main CI
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -41,6 +42,7 @@ jobs:
           comment: "false"
 
   publish:
+    name: Package and publish release
     needs: [checks, hassfest, hacs]
     runs-on: ubuntu-latest
     steps:

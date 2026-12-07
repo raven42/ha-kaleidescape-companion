@@ -5,6 +5,7 @@ import hashlib
 import socket
 import sqlite3
 import unittest
+import warnings
 from contextlib import closing
 from datetime import datetime
 from html import escape
@@ -16,6 +17,7 @@ import test_repository as repository_tests
 from _schema_fixtures import remove_collection_queue_schema
 from aiohttp import TCPConnector, web
 from aiohttp.test_utils import make_mocked_request
+from aiohttp.web_exceptions import NotAppKeyWarning
 from homeassistant.components.http import KEY_HASS
 
 from custom_components.kaleidescape_companion import (
@@ -1002,7 +1004,8 @@ class LibraryApiTest(unittest.IsolatedAsyncioTestCase):
         request = make_mocked_request(
             "GET", "/api/fictional", app={KEY_HASS: self.hass}
         )
-        request["hass_user"] = reader
+        with warnings.catch_warnings(action="ignore", category=NotAppKeyWarning):
+            request["hass_user"] = reader
         view = LibraryArtworkView()
         self.assertEqual(
             (await view.get(request, **self.scope, cache_key=key)).body, image
@@ -1082,7 +1085,8 @@ class LibraryApiTest(unittest.IsolatedAsyncioTestCase):
         request = make_mocked_request(
             "GET", f"/api/fictional/{key}", app={KEY_HASS: self.hass}
         )
-        request["hass_user"] = self.admin
+        with warnings.catch_warnings(action="ignore", category=NotAppKeyWarning):
+            request["hass_user"] = self.admin
         response = await view.get(request, **self.scope, cache_key=key)
         self.assertEqual(response.body, image)
         self.assertEqual(response.headers["Cache-Control"], "no-store")

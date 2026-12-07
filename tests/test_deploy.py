@@ -632,7 +632,7 @@ assert not any(name == 'scripts' or name.startswith('scripts.') for name in sys.
 
         for name in tasks:
             dependencies(name)
-        for name in ("Build", "Post-build checks", "Package"):
+        for name in ("Build", "Post-build", "Package"):
             self.assertFalse(
                 any(item.startswith("Maintainer:") for item in dependencies(name))
             )
@@ -645,7 +645,7 @@ assert not any(name == 'scripts' or name.startswith('scripts.') for name in sys.
             composite["dependsOn"],
             [
                 "Build",
-                "Post-build checks",
+                "Post-build",
                 "Maintainer: Deploy prepared artifact",
                 "Maintainer: Check configuration and restart",
             ],

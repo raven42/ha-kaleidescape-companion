@@ -541,24 +541,28 @@ SQL style operators and single-quoted values.
 
 In Advanced view, administrators can select **System Filters** in the filter
 dialog. Choices within that section are combined with OR; the section combines
-with other filter categories using AND. Missing metadata checks both metadata
-providers, while missing artwork checks cover and backdrop on every available
-edition. Each respects its corresponding unavailable setting. The artwork sensor
-retains its group-level completeness rule. Purchase information checks purchase
-date, paid price and order ID; retail price and currency mismatch have separate
-choices. Purchase-unavailable groups are excluded from missing-price checks.
-Other choices identify main-field edits, scraper-added format badges,
-non-default metadata source selections, unavailable sources or artwork,
-conflicts, edited Journal entries, and manually added viewings linked to a
-Library edition. Split viewings have different local start and completion dates
-and exceed their known runtime by at least six hours. Unknown runtimes and
-completion times are excluded. The Home Assistant time zone determines calendar
-dates. Filters operate on grouped editions.
+with other filter categories using AND. Missing metadata checks enabled metadata
+providers, while missing artwork checks the group for cover and backdrop. Each
+respects its corresponding unavailable setting. These filters and metadata
+conflicts use the same conditions as the warning and sensors. Advanced movie
+details identify missing providers, artwork and active conflicts; the metadata
+dialog marks a provider conflict for review even if cached data exists. Purchase
+information checks purchase date, paid price and retail price across all saved
+records; retail price and currency mismatch also have separate choices. Multiple
+purchase records selects movies with more than one saved receipt across their
+editions, including receipts linked to unavailable editions. Manual purchase
+fields do not count as receipt records. Purchase-unavailable groups are excluded
+from missing-price checks. Other choices identify main-field edits,
+scraper-added format badges, non-default metadata source selections, unavailable
+sources or artwork, conflicts, edited Journal entries, and manually added
+viewings linked to a Library edition. Split viewings have different local start
+and completion dates and exceed their known runtime by at least six hours.
+Unknown runtimes and completion times are excluded. The Home Assistant time zone
+determines calendar dates. Filters operate on grouped editions.
 
-Existing missing-data warning icons and sensors retain their original enabled
-provider and date/paid/retail completeness definitions. Older maintenance links
-remain supported and can be cleared in the filter dialog. A role or mode change
-clears private System Filters from requests and the URL. See
+Purchase sensors retain their date/paid/retail completeness definitions. Older
+maintenance links remain supported and can be cleared in the filter dialog. A
+role or mode change clears private System Filters from requests and the URL. See
 [manual resolution](metadata.md#review-a-single-title).
 
 The filter panes use consistent inner heading padding, and their sticky action
@@ -612,12 +616,11 @@ bundle prices are used as imported. Flat earliest-invoice summary columns are
 not added again.
 
 The summary separately shows the number of available Library titles missing a
-purchase date, paid price or retail price, using the legacy group-level
-completeness rule. The System Filters use separate missing purchase information
-(date, paid price, or order ID) and missing retail price choices. The
-paid/retail coverage counts refer only to the purchase entries included in the
-totals; titles with no purchase entry are not included in those counts. Amounts
-use exact integer-cent arithmetic and stay separated by their recorded currency
+purchase date, paid price or retail price. The System Filters use the same
+group-level rule, with a separate missing retail price choice. The paid/retail
+coverage counts refer only to the purchase entries included in the totals;
+titles with no purchase entry are not included in those counts. Amounts use
+exact integer-cent arithmetic and stay separated by their recorded currency
 prefix. Missing paid/retail prices are excluded, with coverage counts shown.
 Savings sum retail minus paid only for invoices with both prices in the same
 currency; they can be negative. Entries excluded from savings are reported

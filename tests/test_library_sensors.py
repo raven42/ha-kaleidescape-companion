@@ -294,6 +294,32 @@ class LibrarySummaryTest(unittest.IsolatedAsyncioTestCase):
             item for item in all_movies["items"] if item["title"] == "Complete Film"
         )
         self.assertTrue(conflict["scraper_conflict"])
+        details = await self.repository.async_library_versions(
+            library.SOURCE, conflict["id"], admin=True
+        )
+        self.assertEqual(
+            details["warning_details"],
+            {
+                "missing_providers": [],
+                "missing_artwork": [],
+                "conflict_providers": ["tmdb"],
+                "conflict_reasons": {"tmdb": ["tmdb_ambiguous"]},
+            },
+        )
+        target = await self.repository.async_enrichment(
+            "review_target", library.SOURCE, conflict["id"]
+        )
+        self.assertTrue(target["provider_status"]["tmdb"]["has_data"])
+        self.assertTrue(target["provider_status"]["tmdb"]["conflict"])
+        for filter_name, expected in (
+            ("metadata_conflict", {"Complete Film"}),
+            ("missing_metadata", {library.ROWS[0]["title"]}),
+            ("missing_artwork", {library.ROWS[1]["title"]}),
+        ):
+            filtered = await self.repository.async_library_list(
+                library.SOURCE, {"grouped": True, "system_filters": [filter_name]}
+            )
+            self.assertEqual({item["title"] for item in filtered["items"]}, expected)
         page = await self.repository.async_library_list(
             library.SOURCE, {"grouped": True, "missing_metadata_artwork": True}
         )
@@ -379,6 +405,45 @@ class LibrarySummaryTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(
             all(not item["missing_metadata_artwork"] for item in versions["items"])
         )
+
+    async def test_conflict_warning_and_filters_use_the_same_group_conditions(self):
+        await self.repository.async_metadata_sources({"metadata_tmdb_enabled": True})
+        await self.scan(collections={})
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute(
+                "UPDATE library SET enrichment=? WHERE source_handle=?",
+                (
+                    json.dumps({"conflicts": {"tmdb": {"reason": "tmdb_not_found"}}}),
+                    "fixture-a2",
+                ),
+            )
+        for grouped in (True, False):
+            for filters in (
+                {"scraper_conflict": True},
+                {"system_filters": ["metadata_conflict"]},
+            ):
+                page = await self.repository.async_library_list(
+                    library.SOURCE, {"grouped": grouped, **filters}
+                )
+                self.assertEqual(page["total"], 1 if grouped else 2)
+                self.assertTrue(all(item["scraper_conflict"] for item in page["items"]))
+        versions = await self.repository.async_library_versions(
+            library.SOURCE, title_id(library.SOURCE, "fixture-a"), admin=True
+        )
+        self.assertTrue(all(item["scraper_conflict"] for item in versions["items"]))
+        self.assertEqual(
+            versions["warning_details"]["conflict_reasons"],
+            {"tmdb": ["tmdb_not_found"]},
+        )
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute(
+                "UPDATE library SET purchase_match_pending=1 WHERE source_handle=?",
+                ("fixture-a2",),
+            )
+        page = await self.repository.async_library_list(
+            library.SOURCE, {"grouped": True, "system_filters": ["metadata_conflict"]}
+        )
+        self.assertEqual(page["total"], 0)
 
     async def test_baseline_unique_groups_and_empty_catalog_are_not_initial_additions(
         self,

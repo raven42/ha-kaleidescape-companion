@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   checks:
+    name: CI validation
     uses: ./.github/workflows/ci.yml
 
   hassfest:
@@ -26,6 +27,7 @@ jobs:
           comment: "false"
 
   package:
+    name: Package and preserve candidate
     needs: [checks, hassfest, hacs]
     runs-on: ubuntu-latest
     steps:

@@ -483,7 +483,11 @@ def library_list(
     if type(conflict) is not bool:
         raise invalid("Invalid scraper conflict filter")
     if conflict:
-        clauses.append("companion_conflict(t.enrichment)")
+        from .summary import completeness
+
+        _, _, conflict_groups, _, _ = completeness(db, source)
+        clauses.append("t.source_group IN (SELECT value FROM json_each(?))")
+        values.append(json.dumps(sorted(conflict_groups)))
     missing = filters.get("missing_metadata_artwork", False)
     if type(missing) is not bool:
         raise invalid("Invalid missing metadata or artwork filter")
@@ -707,13 +711,15 @@ def library_list(
         db, source, [row["id"] for row in rows[:limit]], (), by_id=True
     )
     shared = group_metadata(db, source, [row["source_group"] for row in rows[:limit]])
-    if rows and missing_groups is None:
+    conflict_groups = set()
+    if rows:
         from .summary import completeness
 
-        metadata_groups, artwork_groups, _, _, _ = completeness(
+        metadata_groups, artwork_groups, conflict_groups, _, _ = completeness(
             db, source, list({row["source_group"] for row in rows[:limit]})
         )
-        missing_groups = metadata_groups | artwork_groups
+        if missing_groups is None:
+            missing_groups = metadata_groups | artwork_groups
     missing_groups = missing_groups or set()
     items = []
     byte_size = 0
@@ -723,6 +729,7 @@ def library_list(
         )
         item["movie_statuses"] = movie_statuses(all_statuses.get(row["id"], []))
         item["missing_metadata_artwork"] = row["source_group"] in missing_groups
+        item["scraper_conflict"] = row["source_group"] in conflict_groups
         byte_size += len(json.dumps(item, ensure_ascii=True).encode())
         if byte_size > MAX_PAGE_BYTES:
             raise JournalError(
@@ -883,7 +890,6 @@ def grouped_page(
             min(json_extract(enrichment,'$.reviewed.title')),
             min(title_search)) sort_title,
         count(*) version_count,
-        max(companion_conflict(enrichment)) scraper_conflict,
         max(is_favorite) is_favorite,max(is_watch_soon) is_watch_soon,
         max(is_recently_added) is_recently_added,
         min({scalar_sql("year")}) year,
@@ -913,12 +919,12 @@ def grouped_page(
         items = []
     else:
         groups_on_page = [row["source_group"] for row in page]
-        if missing_groups is None:
-            from .summary import completeness
+        from .summary import completeness
 
-            metadata_groups, artwork_groups, _, _, _ = completeness(
-                db, source, groups_on_page
-            )
+        metadata_groups, artwork_groups, conflict_groups, _, _ = completeness(
+            db, source, groups_on_page
+        )
+        if missing_groups is None:
             missing_groups = metadata_groups | artwork_groups
         memberships = memberships_for(db, source, groups_on_page, hidden)
         all_statuses = memberships_for(db, source, groups_on_page, ())
@@ -991,7 +997,7 @@ def grouped_page(
                     "is_favorite": bool(group["is_favorite"]),
                     "is_watch_soon": bool(group["is_watch_soon"]),
                     "is_recently_added": bool(group["is_recently_added"]),
-                    "scraper_conflict": bool(group["scraper_conflict"]),
+                    "scraper_conflict": group["source_group"] in conflict_groups,
                     "missing_metadata_artwork": group["source_group"] in missing_groups,
                     "year": group["year"],
                     "edition": representative["edition"],
@@ -1122,7 +1128,10 @@ def library_versions(
         by_id=True,
     )
     shared = group_metadata(db, source, [group]).get(group)
-    metadata_groups, artwork_groups, _, _, _ = completeness(db, source, [group])
+    warning_details = {}
+    metadata_groups, artwork_groups, conflict_groups, _, _ = completeness(
+        db, source, [group], details=warning_details
+    )
     missing_metadata_artwork = group in metadata_groups or group in artwork_groups
     status_memberships = memberships_for(db, source, [group], ())
     group_statuses = movie_statuses(
@@ -1131,7 +1140,10 @@ def library_versions(
     return bounded_page(
         {
             **(
-                {"group_purchase_details": group_details(db, source, group)}
+                {
+                    "group_purchase_details": group_details(db, source, group),
+                    "warning_details": warning_details.get(group, {}),
+                }
                 if admin
                 else {}
             ),
@@ -1140,6 +1152,7 @@ def library_versions(
                     **public_title(row, memberships.get(row["id"], []), shared),
                     "movie_statuses": group_statuses,
                     "missing_metadata_artwork": missing_metadata_artwork,
+                    "scraper_conflict": group in conflict_groups,
                     **(
                         {"purchase_history": history_for(db, row["id"])}
                         if admin

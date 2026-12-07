@@ -11,7 +11,49 @@ from homeassistant.exceptions import HomeAssistantError
 from test_purchase_email import invoice, movie
 from test_receipt_parser import HTML, envelope
 
-from custom_components.kaleidescape_companion.services import async_register_services
+from custom_components.kaleidescape_companion.services import (
+    _receipt_debug,
+    _receipt_review_log,
+    async_register_services,
+)
+
+
+class PurchaseLogTest(unittest.TestCase):
+    def test_review_summary_lists_counts_and_issues_without_raw_data(self):
+        message = _receipt_review_log(
+            {
+                "imported_count": 1,
+                "updated_count": 2,
+                "unchanged_count": 3,
+                "pending_count": 1,
+                "issues": [
+                    {"title": "Fictional\nFilm", "reason": "unmatched"},
+                    {"reason": "html_part_unavailable"},
+                ],
+            }
+        )
+        self.assertIn(
+            "  Imported: 1\n  Updated: 2\n  Unchanged: 3\n  Pending: 1", message
+        )
+        self.assertIn("    - Fictional Film: unmatched", message)
+        self.assertIn("    - html part unavailable", message)
+        self.assertIn("automation trace", message)
+        self.assertNotIn("<html>", message)
+
+    def test_raw_receipt_is_only_prepared_when_debug_is_enabled(self):
+        with patch(
+            "custom_components.kaleidescape_companion.services._LOGGER"
+        ) as logger:
+            logger.isEnabledFor.return_value = False
+            with patch(
+                "custom_components.kaleidescape_companion.services._receipt_log_html"
+            ) as html:
+                _receipt_debug({"html_part": "PRIVATE"}, {"status": "needs_review"})
+                html.assert_not_called()
+            logger.debug.assert_not_called()
+            logger.isEnabledFor.return_value = True
+            _receipt_debug({"private": "PRIVATE"}, {"status": "needs_review"})
+            self.assertIn("PRIVATE", logger.debug.call_args.args[1])
 
 
 class PurchaseNotificationTest(unittest.IsolatedAsyncioTestCase):
