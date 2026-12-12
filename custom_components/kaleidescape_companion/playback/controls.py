@@ -11,6 +11,7 @@ import socket
 import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 
 from homeassistant.helpers.aiohttp_client import DATA_RESOLVER
 from homeassistant.helpers.storage import Store
@@ -58,6 +59,15 @@ class PlaybackState:
     position_seconds: int
 
 
+@dataclass
+class ObservedPosition:
+    """A verified playhead and the HA timeline sample it supersedes."""
+
+    playback: PlaybackState
+    observed_at: datetime
+    ha_sample: tuple | None = None
+
+
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
@@ -96,6 +106,7 @@ class PlaybackControls:
         self.fingerprint = fingerprint(config)
         self.devices = []
         self.reviews = {}
+        self.observed_positions: dict[str, ObservedPosition] = {}
         self.lock = asyncio.Lock()
         self.task = None
         self.read_tasks = set()
@@ -188,6 +199,7 @@ class PlaybackControls:
     async def async_pause(self):
         self.paused = True
         self.reviews.clear()
+        self.observed_positions.clear()
         await async_finish_cleanup(self._pause())
 
     async def _pause(self):
@@ -474,11 +486,26 @@ class PlaybackControls:
 
         return await self._read("discovery", discover, authorize, 65)
 
+    def _remember_position(self, serial, state):
+        """Keep the verified playhead from an existing device read for Now Playing."""
+        if (
+            not self.paused
+            and not self.stopped
+            and state.mode in (1, 2)
+            and state.title
+            and 0 <= state.position_seconds <= state.duration_seconds
+            and state.duration_seconds > 0
+        ):
+            self.observed_positions[serial] = ObservedPosition(state, datetime.now(UTC))
+        else:
+            self.observed_positions.pop(serial, None)
+
     async def async_status(self, authorize, player_id=None):
         async def status():
             async with self._player(
                 authorize, "status", serial=self._selected_serial(player_id)
             ) as (_client, serial, _ip, power, state):
+                self._remember_position(serial, state)
                 return {
                     "player_id": self.player_id(serial),
                     **power,
@@ -769,6 +796,7 @@ class PlaybackControls:
                     result.update(outcome="acknowledged", acknowledged=True)
                     # One bounded observation; acceptance cannot prove exact edition.
                     after_power, after = await self._state(client, serial, "status")
+                    self._remember_position(serial, after)
                     if review["operation"] in {"power_on", "power_off"}:
                         if (
                             review["operation"] == "power_on" and after_power["ready"]

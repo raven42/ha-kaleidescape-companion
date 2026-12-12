@@ -85,7 +85,6 @@ it("saves Basic mode, hides management views, and restores Advanced mode", async
 });
 
 it.each([
-  ["now-playing", "See what’s playing across your system."],
   ["library", "Browse movies and collections."],
   ["journal", "Explore your viewing history."],
 ])(
@@ -121,6 +120,47 @@ it.each([
     expect(reader.shadowRoot!.querySelector("header .eyebrow")).toBeNull();
   },
 );
+
+it("uses the marquee menu and preserves the Basic/Advanced route split", async () => {
+  const transport = new FixtureTransport();
+  transport.options.library_enabled = true;
+  await mount(transport);
+  root().querySelector<HTMLButtonElement>("#page-now-playing")!.click();
+  const openMenu = async (owner: ShadowRoot) => {
+    await vi.waitFor(() =>
+      expect(
+        owner.querySelector("kaleidescape-now-playing")?.shadowRoot,
+      ).toBeTruthy(),
+    );
+    const marquee = owner.querySelector(
+      "kaleidescape-now-playing",
+    )!.shadowRoot!;
+    marquee.querySelector<HTMLButtonElement>("#app-menu-button")!.click();
+    await vi.waitFor(() =>
+      expect(marquee.querySelector("nav")!.hidden).toBe(false),
+    );
+    expect(owner.querySelector("header,.page-navigation")).toBeNull();
+    return marquee.querySelector("nav")!;
+  };
+  const adminMenu = await openMenu(root());
+  expect(adminMenu.textContent).toContain("Database");
+  expect(adminMenu.textContent).toContain("Settings");
+  expect(adminMenu.querySelector('slot[name="view-mode"]')).toBeTruthy();
+  toggle().click();
+  await vi.waitFor(() =>
+    expect(root().querySelector("kaleidescape-reader")).toBeTruthy(),
+  );
+  const basicMenu = await openMenu(
+    root().querySelector("kaleidescape-reader")!.shadowRoot!,
+  );
+  expect(basicMenu.textContent).not.toContain("Database");
+  expect(basicMenu.textContent).not.toContain("Settings");
+  expect(basicMenu.textContent).toContain("Library");
+  toggle().click();
+  await vi.waitFor(() =>
+    expect(root().querySelector("kaleidescape-now-playing")).toBeTruthy(),
+  );
+});
 
 it.each(["database", "settings"])(
   "returns from %s to the configured landing page in Basic mode",

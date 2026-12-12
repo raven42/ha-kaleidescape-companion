@@ -6,7 +6,7 @@
         "title": "Kaleidescape Companion",
         "description": "Configure optional playback observation and read-only library sync. Library sync is disabled by default; enabling it permits requests to the configured local library host.",
         "data": {
-          "tracking_enabled": "Enable automatic tracking",
+          "tracking_enabled": "Enable automatic journaling",
           "media_player": "Kaleidescape media player",
           "play_status": "Exact play-status sensor",
           "media_location": "Media-location sensor",
@@ -100,7 +100,7 @@
         "title": "Kaleidescape Companion settings",
         "description": "Configure optional playback observation and read-only library sync. Library sync is disabled by default; enabling it permits requests to the configured local library host.",
         "data": {
-          "tracking_enabled": "Enable automatic tracking",
+          "tracking_enabled": "Enable automatic journaling",
           "media_player": "Kaleidescape media player",
           "play_status": "Exact play-status sensor",
           "media_location": "Media-location sensor",
@@ -255,7 +255,7 @@
         "name": "Add watched movies to calendar"
       },
       "tracking_enabled": {
-        "name": "Automatically record playback"
+        "name": "Automatically journal playback"
       },
       "library_enabled": {
         "name": "Enable library sync"

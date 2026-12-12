@@ -52,12 +52,14 @@ type: custom:kaleidescape-now-playing-card
 show_controls: false
 ```
 
-Set `show_controls: true` on Now Playing to display its remote controls; true is
-the default. Both cards accept optional `player_id`, an opaque Companion player
-ID, not an HA `media_player` entity ID, IP address or serial number. Leaving it
-out uses the shared default. **Choose Player** selects a local target without
-changing that default or the Journal's recording source. Use **Choose Player**
-for an interactive selection instead of guessing an ID.
+The Now Playing card shares the marquee's movie, progress and state-aware
+controls. It fits the dashboard column. Set `compact: false` for a larger poster
+and layout or `show_controls: false` for a read-only card. Compact layout and
+controls are both enabled by default. Both cards accept optional `player_id`, an
+opaque Companion player ID, not an HA `media_player` entity ID, IP address or
+serial number. Leaving it out uses the shared default. **Choose Player** selects
+a local target without changing that default or the Journal's recording source.
+Use **Choose Player** for an interactive selection instead of guessing an ID.
 
 HA can conditionally display a card. For example, replace the fictional
 `media_player.cinema` below with the HA entity corresponding to your selected

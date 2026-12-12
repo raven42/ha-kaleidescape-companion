@@ -3,6 +3,7 @@
 import asyncio
 import json
 import unittest
+from datetime import UTC, datetime, timedelta
 from types import MappingProxyType, SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
@@ -46,6 +47,7 @@ class Peer:
         self.commands = []
         self.mode = 2
         self.title = "Previous film"
+        self.position = 100
         self.wrong_serial = False
         self.drop = False
         self.rejected = False
@@ -161,6 +163,9 @@ class Peer:
                     raise RequestOutcomeUnknownError("Fictional lost reply")
                 if peer.rejected:
                     raise MessageError(20, command)
+                if command == "REPLAY":
+                    peer.position = max(0, peer.position - 15)
+                    return
                 if command == "LEAVE_STANDBY":
                     peer.standby = False
                 if command == "PLAY_OR_PAUSE":
@@ -239,7 +244,7 @@ class Peer:
                 6: "reverse",
             }[self.mode],
             duration_seconds=7200,
-            position_seconds=100,
+            position_seconds=self.position,
         )
 
 
@@ -272,6 +277,69 @@ class ControlsTest(unittest.IsolatedAsyncioTestCase):
             token=token,
             request_id=request or str(uuid4()),
             **kwargs,
+        )
+
+    async def test_replay_updates_now_playing_while_the_ha_position_stays_stale(self):
+        from homeassistant import bootstrap, loader
+        from homeassistant.helpers import entity_registry as er
+
+        await self.configure(library_enabled=False)
+        self.hass.config_entries.async_initialize = AsyncMock()
+        self.hass.config_entries.async_wait_initialized = AsyncMock()
+        loader.async_setup(self.hass)
+        await bootstrap.async_load_base_functionality(self.hass)
+        entity = (
+            er.async_get(self.hass)
+            .async_get_or_create("media_player", "kaleidescape", SERIAL)
+            .entity_id
+        )
+        attrs = {
+            "media_title": self.peer.title,
+            "media_content_id": HANDLE,
+            "media_position": 100,
+            "media_duration": 7200,
+            "media_position_updated_at": datetime.now(UTC) - timedelta(seconds=15),
+        }
+        self.hass.states.async_set(entity, "playing", attrs)
+
+        async def snapshot():
+            result = await self.call("now_playing", **self.scope)
+            return result["result"]["players"][0]
+
+        for position in (85, 70):
+            response = await self.execute(await self.prepare("replay"))
+            self.assertTrue(response["result"]["acknowledged"])
+            first = await snapshot()
+            self.assertEqual(first["position_seconds"], position)
+            self.assertGreater(
+                datetime.fromisoformat(first["position_updated_at"]),
+                attrs["media_position_updated_at"],
+            )
+            second = await snapshot()
+            self.assertEqual(
+                second["position_updated_at"], first["position_updated_at"]
+            )
+        self.assertEqual(self.hass.states.get(entity).attributes["media_position"], 100)
+        self.hass.states.async_set(entity, "playing", {**attrs, "volume_level": 0.5})
+        self.assertEqual((await snapshot())["position_seconds"], 70)
+        attrs["media_content_id"] = "26-1.0-S_00000002"
+        self.hass.states.async_set(entity, "playing", attrs)
+        self.assertEqual((await snapshot())["position_seconds"], 100)
+
+        self.peer.position = 0
+        await self.call("control/status", **self.scope)
+        self.assertEqual((await snapshot())["position_seconds"], 0)
+        self.peer.title = "Another feature"
+        await self.call("control/status", **self.scope)
+        self.assertEqual((await snapshot())["position_seconds"], 100)
+        self.peer.title = attrs["media_title"]
+        await self.call("control/status", **self.scope)
+        attrs.update(media_position=24, media_position_updated_at=datetime.now(UTC))
+        self.hass.states.async_set(entity, "playing", attrs)
+        self.assertEqual((await snapshot())["position_seconds"], 24)
+        self.admin.permissions.check_entity.return_value = False
+        self.assertEqual(
+            (await self.call("now_playing", **self.scope))["code"], "unauthorized"
         )
 
     async def test_search_input_uses_selected_player_and_durable_control(self):

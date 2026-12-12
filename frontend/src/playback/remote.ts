@@ -20,6 +20,9 @@ export const DEFAULT_REMOTE_VISIBILITY = Object.fromEntries(
 ) as RemoteVisibility;
 
 const icons = {
+  remote: svg`<rect x="6" y="2" width="12" height="20" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M10 14h4M10 17h4"/>`,
+  pause: svg`<path fill="currentColor" stroke="none" d="M6 4h4v16H6zm8 0h4v16h-4z"/>`,
+  offline: svg`<path d="m3 3 18 18M2 8a16 16 0 0 1 3-2m4-1a16 16 0 0 1 13 3M5 12a11 11 0 0 1 5-2m5 0 4 2M8 16a6 6 0 0 1 8 0"/><circle cx="12" cy="20" r="1"/>`,
   pausedCollection: svg`<circle cx="12" cy="12" r="9"/><path d="M9 8v8m6-8v8"/>`,
   watchSoon: svg`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
   newCollection: svg`<path d="m12 2 2.2 5.2L20 9l-4.5 3.8.3 5.8L12 15.4 7.2 18.6l.3-5.8L3 9l5.8-1.8z"/>`,
@@ -46,13 +49,110 @@ const icons = {
   stop: svg`<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor" stroke="none"/>`,
 };
 
-function icon(name: keyof typeof icons) {
+export function icon(name: keyof typeof icons) {
   return svg`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 }
 
+export function directionalPad(
+  disabled: boolean,
+  send: (operation: string) => void,
+) {
+  const directions = [
+    ["up", "Up"],
+    ["left", "Left"],
+    ["select", "Select"],
+    ["right", "Right"],
+    ["down", "Down"],
+  ] as const;
+  return html`<div
+    class="remote-pad"
+    role="group"
+    aria-label="Directional controls"
+  >
+    ${directions.map(
+      ([operation, label]) =>
+        html`<button
+          type="button"
+          class=${`remote-${operation}`}
+          data-command=${operation}
+          aria-label=${label}
+          title=${label}
+          ?disabled=${disabled}
+          @click=${() => send(operation)}
+        >
+          ${operation === "select" ? html`<span>${label}</span>` : icon(operation)}
+        </button>`,
+    )}
+  </div>`;
+}
+
+export const directionalPadStyles = css`
+  .remote-pad {
+    position: relative;
+    width: 100%;
+    max-width: var(--directional-pad-size, 300px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    margin: auto;
+    background: var(--secondary-background-color, #e0e6ec);
+    border: 2px solid var(--line);
+  }
+  .remote-pad button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .remote-pad .remote-up {
+    top: 1%;
+    left: 33%;
+    width: 34%;
+    height: 27%;
+  }
+  .remote-pad .remote-down {
+    bottom: 1%;
+    left: 33%;
+    width: 34%;
+    height: 27%;
+  }
+  .remote-pad .remote-left {
+    top: 33%;
+    left: 1%;
+    width: 27%;
+    height: 34%;
+  }
+  .remote-pad .remote-right {
+    top: 33%;
+    right: 1%;
+    width: 27%;
+    height: 34%;
+  }
+  .remote-pad .remote-select {
+    inset: 25%;
+    width: 50%;
+    height: 50%;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    font-size: 14px;
+    font-weight: 700;
+  }
+`;
+
 export const remoteStyles = css`
+  ${directionalPadStyles}
+  .search-dialog,
   .remote-dialog {
     width: min(440px, calc(100% - 24px));
+  }
+  .search-dialog .remote-search {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .remote-dialog {
     --dialog-gutter: 16px;
     padding: var(--dialog-gutter);
     border-radius: 24px;
@@ -193,16 +293,6 @@ export const remoteStyles = css`
   .remote-side button:focus-visible .remote-cut-border {
     color: var(--accent);
   }
-  .remote-pad {
-    position: relative;
-    width: 100%;
-    max-width: 300px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    margin: auto;
-    background: var(--secondary-background-color, #e0e6ec);
-    border: 2px solid var(--line);
-  }
   .remote-side:first-child button:first-child {
     clip-path: polygon(
       0 0,
@@ -250,46 +340,6 @@ export const remoteStyles = css`
       18% 25%
     );
     padding-left: 16%;
-  }
-  .remote-pad button {
-    position: absolute;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    border-radius: 50%;
-  }
-  .remote-pad .remote-up {
-    top: 1%;
-    left: 33%;
-    width: 34%;
-    height: 27%;
-  }
-  .remote-pad .remote-down {
-    bottom: 1%;
-    left: 33%;
-    width: 34%;
-    height: 27%;
-  }
-  .remote-pad .remote-left {
-    top: 33%;
-    left: 1%;
-    width: 27%;
-    height: 34%;
-  }
-  .remote-pad .remote-right {
-    top: 33%;
-    right: 1%;
-    width: 27%;
-    height: 34%;
-  }
-  .remote-pad .remote-select {
-    inset: 25%;
-    width: 50%;
-    height: 50%;
-    background: var(--surface);
-    border: 2px solid var(--line);
-    font-size: 14px;
-    font-weight: 700;
   }
   .remote-collections {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -437,13 +487,7 @@ export function remoteControls(
         ${button("menu", "Menu", icon("menu"), "", true, "M 12 1 H 88 Q 99 1 99 8 V 35 L 93 55 L 81 75 L 67 99 H 12 Q 1 99 1 92 V 8 Q 1 1 12 1 Z")}
         ${button("back", "Back", icon("back"), "", true, "M 12 1 H 67 L 81 25 L 93 45 L 99 65 V 92 Q 99 99 88 99 H 12 Q 1 99 1 92 V 8 Q 1 1 12 1 Z")}
       </div>
-      <div class="remote-pad" role="group" aria-label="Directional controls">
-        ${button("up", "Up", icon("up"), "remote-up", false)}
-        ${button("left", "Left", icon("left"), "remote-left", false)}
-        ${button("select", "Select", "", "remote-select")}
-        ${button("right", "Right", icon("right"), "remote-right", false)}
-        ${button("down", "Down", icon("down"), "remote-down", false)}
-      </div>
+      ${directionalPad(disabled || !ready, send)}
       <div class="remote-side">
         ${button("page_up", "Page up", icon("up"), "", true, "M 12 1 H 88 Q 99 1 99 8 V 92 Q 99 99 88 99 H 33 L 19 75 L 7 55 L 1 35 V 8 Q 1 1 12 1 Z")}
         ${button("page_down", "Page down", icon("down"), "", true, "M 33 1 H 88 Q 99 1 99 8 V 92 Q 99 99 88 99 H 12 Q 1 99 1 92 V 65 L 7 45 L 19 25 Z")}

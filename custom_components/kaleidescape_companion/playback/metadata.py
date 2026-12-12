@@ -13,7 +13,8 @@ def metadata_text(value, limit=1024):
     return str(value).encode("utf-8", "replace")[:limit].decode("utf-8", "ignore")
 
 
-def snapshot(db, row):
+def _movie_display(db, row, *, live=False):
+    """Apply the Library's field preferences to one version's public movie facts."""
     data = json.loads(row["data"])
     shared = group_metadata(db, row["source_id"], [row["source_group"]]).get(
         row["source_group"], {}
@@ -27,19 +28,40 @@ def snapshot(db, row):
 
     enrichment = {**shared.get("_providers", {}), **json.loads(row["enrichment"])}
     data = json.loads(effective(data, enrichment, shared.get("_sources", {})))
+    fields = {}
+    for key in PUBLIC_FIELDS:
+        value = data.get(key)
+        if isinstance(value, list):
+            value = [metadata_text(item, 100) for item in value[:20]]
+        elif isinstance(value, str):
+            value = metadata_text(value, 8192 if live and key == "synopsis" else 1024)
+        fields[key] = value
+    sources = shared.get("_sources", {})
+    fields["artwork_key"] = image(row["artwork_key"], enrichment, sources)
+    if live:
+        from ..library.formats import values as format_values
+
+        fields["formats"] = [
+            metadata_text(item, 100)
+            for item in format_values(row["data"], row["enrichment"])[:20]
+        ]
+        fields["backdrop_key"] = image(None, enrichment, sources, "backdrop")
+        for key in ("artwork_key", "backdrop_key"):
+            if not isinstance(fields[key], str) or not re.fullmatch(
+                r"[a-f0-9]{64}", fields[key]
+            ):
+                fields[key] = None
+    return fields
+
+
+def snapshot(db, row):
     hidden = excluded_collections(excluded(db))
     purchased = db.execute(
         f"SELECT {PURCHASE_SQL} FROM library t WHERE t.id=?", (row["id"],)
     ).fetchone()[0]
-    for key, value in data.items():
-        if isinstance(value, list):
-            data[key] = [metadata_text(item, 100) for item in value[:20]]
-        elif isinstance(value, str):
-            data[key] = metadata_text(value)
-    # Snapshot only display metadata, never origin, handles, paths or credentials.
     return {
         "title": row["title"],
-        **{key: data.get(key) for key in PUBLIC_FIELDS},
+        **_movie_display(db, row),
         "collection": [
             "Watched" if item[0].casefold() == "played" else metadata_text(item[0], 100)
             for item in db.execute(
@@ -49,9 +71,6 @@ def snapshot(db, row):
             )
             if item[0].casefold() not in hidden
         ],
-        "artwork_key": image(
-            row["artwork_key"], enrichment, shared.get("_sources", {})
-        ),
         "purchase_date": purchased,
         "added_on": row["first_seen"],
     }
@@ -104,3 +123,13 @@ def missing_changes(db, viewing, source):
     if merged != existing:
         changes["library_metadata"] = json.dumps(merged, ensure_ascii=False)
     return changes
+
+
+def now_playing_metadata(db, source, content_id):
+    """Resolve exact playback identity to bounded public Library metadata."""
+    row = library_row(
+        db, {"library_title_id": None, "raw_content_id": content_id}, source
+    )
+    if row is None or not row["available"] or row["purchase_match_pending"]:
+        return None
+    return _movie_display(db, row, live=True)

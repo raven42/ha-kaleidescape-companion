@@ -1,6 +1,76 @@
 /** Positive format badges supplied by the server, review, or matched Store data. */
-import { html, nothing, svg } from "lit";
+import { css, html, nothing, svg } from "lit";
 import type { LibrarySummary } from "../core/api";
+export const formatBadgeStyles = css`
+  .format-badge {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.3;
+  }
+  .format-badge {
+    background: #e0ebf6;
+    color: #164f7b;
+    border: 1px solid #92b4d6;
+  }
+  .format-four-k,
+  .format-cinematic,
+  .format-eight-k {
+    background: #ffbd18;
+    color: #171400;
+    border-color: #ffbd18;
+  }
+  .cinematic-label {
+    background: #242018;
+    color: #ffc329;
+    padding: 0 3px;
+    margin-left: 3px;
+    border-radius: 2px;
+  }
+  .format-hd,
+  .format-hd-cinematic {
+    background: #236d9e;
+    color: #fff;
+    border-color: #236d9e;
+  }
+  .format-sdr {
+    background: #176d68;
+    color: #fff;
+    border-color: #176d68;
+  }
+  .format-vision,
+  .format-atmos {
+    font-weight: 500;
+    gap: 3px;
+  }
+  .format-atmos,
+  .format-dtsx {
+    background: #161616;
+    color: #fff;
+    border-color: #aaa;
+  }
+  .dolby-symbol {
+    width: 16px;
+    height: 11px;
+    flex: none;
+  }
+  .format-hdr10 {
+    gap: 3px;
+    background: #f1f3f7;
+    color: #181d27;
+    border-color: #aeb9c8;
+    letter-spacing: 0.02em;
+  }
+  .hdr-symbol {
+    width: 19px;
+    height: 12px;
+    flex: none;
+  }
+`;
 type VideoMetadata = { formats?: string[] | null; edition?: string | null };
 export const EDITABLE_FORMATS = [
   "8K",

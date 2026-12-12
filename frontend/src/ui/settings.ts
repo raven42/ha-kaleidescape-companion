@@ -942,7 +942,7 @@ export class KaleidescapeSettings extends LitElement {
   }
   private renderJournal() {
     return html`<div class="settings-card">
-        ${this.heading("Automatic recording", "Observe one player and keep the Journal up to date.")}${this.toggle("tracking_enabled")}
+        ${this.heading("Automatic journaling", "Observe one player and keep the Journal up to date.")}${this.toggle("tracking_enabled")}
         <div class="settings-grid spaced">
           ${JOURNAL_FIELDS.filter((field) => field.type === "text").map((field) => this.field(field, this.flow?.entity_choices?.[field.key === "media_player" ? "media_player" : "sensor"] ?? []))}
         </div>
@@ -1427,7 +1427,7 @@ export class KaleidescapeSettings extends LitElement {
         <dl class="version-grid">
           ${[
             [
-              "Automatic recording",
+              "Automatic journaling",
               this.scope?.tracking_enabled ? "Enabled" : "Disabled",
             ],
             ["Library", this.scope?.library_enabled ? "Enabled" : "Disabled"],
@@ -1716,7 +1716,7 @@ export class KaleidescapeSettings extends LitElement {
                                 )}
                               </ul>`
                             : html`<p>
-                                Try a feature such as recording, artwork,
+                                Try a feature such as journaling, artwork,
                                 receipts or calendar.
                               </p>`
                         }<button

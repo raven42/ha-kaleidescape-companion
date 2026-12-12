@@ -84,6 +84,7 @@ type: custom:kaleidescape-remote-card
 ```yaml
 type: custom:kaleidescape-now-playing-card
 show_controls: true
+compact: true
 ```
 
 ```yaml
@@ -98,6 +99,13 @@ width; posters retain their portrait proportions. `calendar_size` controls day
 height, while `calendar_fit` adjusts that height to the available screen space.
 On phones its compact footer shows only the selected month’s viewing count and
 watched time, with loading/error messages when needed.
+
+The Now Playing card shares the panel’s state-aware marquee, progress and
+transport. Both card sizes fit the dashboard column and keep application
+navigation in the Companion panel. Set `compact: false` for the larger layout,
+or `show_controls: false` for a read-only card. The read-only timeline uses the
+selected HA player’s duration and the latest matching playback position. After
+Replay or a chapter change, the card refreshes the reported position.
 
 The remote reuses the exact panel command/uncertainty protections and readiness
 checks. When multiple players are available its Choose Player dialog selects a

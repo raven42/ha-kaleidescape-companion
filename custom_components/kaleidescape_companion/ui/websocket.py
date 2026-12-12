@@ -22,7 +22,7 @@ from ..core.runtime import get_library, get_runtime, loaded_runtimes
 from ..core.security import is_active_admin, is_active_user
 from ..library.config import origin
 from ..playback._pyk import kaleidescape
-from ..playback.now_playing import snapshot as now_playing_snapshot
+from ..playback.now_playing import async_snapshot as now_playing_snapshot
 from .automation_templates import TEMPLATES
 from .controls import control_request
 from .preferences import public_defaults
@@ -1255,8 +1255,8 @@ async def async_handle(
                 case "journal/sessions":
                     result = await repository.async_sessions(msg["viewing_id"])
                 case "now_playing":
-                    result = now_playing_snapshot(
-                        hass, user, runtime, msg.get("player_id")
+                    result = await now_playing_snapshot(
+                        hass, user, runtime, msg["entry_id"], msg.get("player_id")
                     )
                 case "journal/list":
                     result = await repository.async_list(

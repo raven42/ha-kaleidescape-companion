@@ -102,7 +102,7 @@ export const JOURNAL_FIELDS: SettingField[] = [
   {
     key: "minimum_runtime_minutes",
     label: "Minimum movie runtime",
-    hint: "Controls which titles are eligible for automatic recording based on their full runtime, not how long you watch. For example, with a 10-minute minimum, a 3-minute trailer is ignored, but a 2-hour movie is eligible even if you watch it for only 3 minutes. Set to 0 to include titles of any length. Titles with an unknown runtime wait for metadata.",
+    hint: "Controls which titles are eligible for automatic journaling based on their full runtime, not how long you watch. For example, with a 10-minute minimum, a 3-minute trailer is ignored, but a 2-hour movie is eligible even if you watch it for only 3 minutes. Set to 0 to include titles of any length. Titles with an unknown runtime wait for metadata.",
     section: "journal",
     type: "number",
     min: 0,
@@ -173,7 +173,7 @@ export const LIBRARY_FIELDS: SettingField[] = [
 export const TOGGLES = [
   [
     "tracking_enabled",
-    "Automatically record playback",
+    "Automatically journal playback",
     "Add viewings to the Journal using the selected Home Assistant entities.",
     "journal",
   ],

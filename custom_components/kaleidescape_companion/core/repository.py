@@ -312,6 +312,11 @@ class JournalRepository:
             timezone,
         )
 
+    async def async_now_playing_metadata(self, source, content_id):
+        from ..playback.metadata import now_playing_metadata
+
+        return await self._call(now_playing_metadata, self._db(), source, content_id)
+
     async def async_library_versions(
         self,
         source: str,

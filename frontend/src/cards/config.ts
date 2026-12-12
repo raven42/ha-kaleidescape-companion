@@ -16,6 +16,7 @@ export interface CardConfig extends DashboardLibrary {
   player_id: string;
   channel: string;
   show_controls: boolean;
+  compact: boolean;
   calendar_size: number;
   calendar_fit: boolean;
 }
@@ -42,6 +43,7 @@ export function cardConfig(
     show_badges: true,
     show_rating: false,
     show_controls: true,
+    compact: true,
     calendar_size: 100,
     calendar_fit: false,
     ...value,
@@ -79,6 +81,7 @@ export function cardConfig(
     "show_badges",
     "show_rating",
     "show_controls",
+    "compact",
     "calendar_fit",
   ] as const)
     if (typeof result[key] !== "boolean") throw new Error(`Invalid ${key}`);
@@ -115,7 +118,9 @@ export function cardForm(kind: CardKind) {
       ...(kind === "remote" || kind === "now-playing"
         ? [text("player_id")]
         : []),
-      ...(kind === "now-playing" ? [toggle("show_controls")] : []),
+      ...(kind === "now-playing"
+        ? [toggle("show_controls"), toggle("compact")]
+        : []),
       ...(library || kind === "library-search" ? [text("channel")] : []),
       ...(library
         ? [

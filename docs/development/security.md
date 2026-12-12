@@ -66,10 +66,20 @@ Library's group viewing summaries include completion times for household
 readers, matching the shared calendar's viewing facts. Calendar responses also
 include session start times, watched durations and starting playback positions
 when known, so household readers can see partial viewing days. Now Playing also
-respects source entity read permission. Administrators and HA backups can access
-the full stored dataset; tombstones are not secure erasure. The Watch Soon
-indicator, like Favorite, exposes source collection membership for available
-movie groups even when that collection name is hidden from lists. The
+checks source entity read permission before showing playback. A newer position
+from an existing verified control read can update the timeline for the same
+entity, title, runtime and playback mode. The control runtime keeps this
+observation in memory and clears it on pause or unload. Inline controls require
+the displayed entity to match the selected control player and use the existing
+guarded command path. Now Playing can also return public Library movie metadata
+for an exact source-scoped playback identity match after source entity
+permission is checked; it rechecks access and identity after the database read.
+Exact-match poster and backdrop keys use the authenticated Library artwork
+route. Optional built-in playback and movie-location sensors for other selected
+players require individual read permission. Administrators and HA backups can
+access the full stored dataset; tombstones are not secure erasure. The Watch
+Soon indicator, like Favorite, exposes source collection membership for
+available movie groups even when that collection name is hidden from lists. The
 consolidated Movie status filter can also select those memberships and the
 reader-visible Recently Added classification. Movie status also exposes
 membership in New, Played or Paused even when those collection names are hidden;

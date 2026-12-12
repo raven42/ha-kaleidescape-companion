@@ -117,6 +117,27 @@ export interface NowPlayingPlayer {
   title: string | null;
   raw_content_id?: string | null;
   duration_seconds: number | null;
+  position_seconds?: number | null;
+  position_updated_at?: string | null;
+  control_player_id?: string | null;
+  movie?:
+    | (Pick<
+        LibraryTitle,
+        | "year"
+        | "rating"
+        | "duration_seconds"
+        | "genres"
+        | "formats"
+        | "edition"
+        | "synopsis"
+        | "actors"
+        | "directors"
+        | "writers"
+        | "producers"
+        | "studios"
+        | "backdrop_key"
+      > & { artwork_key?: string | null })
+    | null;
   play_status: string;
   location: string;
   available: boolean;
@@ -850,7 +871,7 @@ export function errorMessage(error: unknown): string {
     request_id_unavailable:
       "This browser cannot create a secure request ID. Try a supported browser. No change was sent.",
     tracking_enabled:
-      "Disable automatic tracking in Settings before importing or purging entries.",
+      "Disable automatic journaling in Settings before importing or purging entries.",
     import_too_large: "Choose an import file no larger than 32 MiB.",
     import_timeout:
       "The import result is unconfirmed. Retry the same file and request to confirm it.",

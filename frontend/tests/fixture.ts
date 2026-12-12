@@ -88,6 +88,7 @@ export function playing(
     raw_content_id: "raw-fictional",
     duration_seconds: 7200,
     play_status: "playing",
+    power_state: "on",
     location: "content",
     available: true,
     observed_at: "2026-10-26T19:00:00Z",
@@ -416,7 +417,26 @@ export class FixtureTransport implements Transport {
         devices: [],
         pending: [],
       };
-    else if (operation === "library/purchases/summary")
+    else if (operation === "control/status") {
+      const player = this.players[0];
+      result = {
+        player_id: message.player_id || this.options.control_player,
+        power_state: player?.power_state ?? "on",
+        readiness: player?.power_state === "standby" ? "idle" : "ready",
+        ready: player?.power_state !== "standby",
+        state: {
+          title: player?.title ?? "",
+          mode:
+            player?.play_status === "playing"
+              ? 2
+              : player?.play_status === "paused"
+                ? 1
+                : 0,
+          duration_seconds: player?.duration_seconds ?? 0,
+          position_seconds: player?.position_seconds ?? 0,
+        },
+      };
+    } else if (operation === "library/purchases/summary")
       result = { ...this.purchaseTotals, revision: this.revision };
     else if (operation === "library/info")
       result = {
