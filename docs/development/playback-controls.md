@@ -25,11 +25,25 @@ Controls are disabled by default. Administrators configure them in Companion's
    network access. A known offline default is retained rather than substituted.
 4. Optionally enable experimental Library-title playback separately.
 
-Once enabled, **all active signed-in HA users** can use **Now Playing → Player
-controls** and Library **Play**. A command click runs identity/state preflight
-and sends once, without a confirmation prompt. This can interrupt content, power
-down a player and trigger theater automations. The remote's Play/Pause button
-sends the player's toggle command. There is no automatic wake or retry.
+Once enabled, **all active signed-in HA users** can use **Now Playing → Remote**
+and Library **Play**. A command runs identity/state preflight and sends once.
+There is no automatic wake or retry.
+
+Inline marquee actions require the permitted HA entity to match the verified
+control target. In Ready, directions, Select, Menu, Back and the four view
+shortcuts control the player's on-screen interface. During a movie, Replay backs
+up 15 seconds. Previous/Next change chapters. A single button sends Pause while
+playing, Resume while paused, or the intermission toggle when the movie-location
+sensor reports intermission. Stop returns to Ready after the player reports
+stopped. The full Remote retains its native Play/Pause toggle.
+
+Toolbar Power and the central standby Power On button share the same command and
+pending state. Entering standby during a movie requires confirmation from the
+marquee. If fresh preflight detects playback after a Ready-state click, the
+marquee asks for a refresh before sending. Ready-state standby and commands in
+the full Remote remain one click. These actions can interrupt playback and
+trigger theater automations. Acknowledgement alone does not switch the marquee
+to the requested state.
 
 In Library, the combined movie dialog has a title/metadata/badge header,
 **Play** and **Choose Player**, followed by poster, synopsis and clickable
@@ -132,15 +146,18 @@ remaining view buttons expand to use the space when others are hidden.
 
 ## Player search input
 
-While the Remote dialog is open, Companion reads the selected player's current
-playback state, UI state and user-input prompt every two seconds. While the
-screensaver is active, the search field closes and text updates are refused.
-When it reports an alphanumeric search, the remote shows a text field; focusing
-it opens the device's native keyboard. Enter up to 120 printable ASCII
-characters and press **Send**, then **Done** to finish. Pressing Enter sends any
-unsent text and finishes the search. Other prompts, including passwords, do not
-appear in the remote. The entry is checked again before sending so an input
-change on another controller invalidates the pending command.
+Choosing **Search** in Ready to Play sends the selected player its usual Search
+command and opens a text-entry dialog. It waits for the player to report an
+alphanumeric search prompt before focusing the field. Both this dialog and the
+full Remote read the selected player's playback state, UI state and user-input
+prompt every two seconds while open. The screensaver and other prompts,
+including passwords, suppress the field.
+
+Enter up to 120 printable ASCII characters and press **Send**, then **Done** to
+finish. Enter sends any unsent text and finishes the search. Companion checks
+the player’s current entry again before sending text. The Ready dialog closes
+when the player accepts Done, leaves the active prompt or leaves Ready.
+Dismissing it discards unsent edits. The full Remote stays open after a search.
 
 Search text follows the same authorization, player identity checks and durable
 receipt rules as other controls. It is retained temporarily in memory for the
@@ -258,12 +275,20 @@ requires a new click. Successful acknowledged/observed play, resume and movie
 launch navigate to Now Playing for the chosen player. Unknown/uncertain outcomes
 preserve recovery and never trigger navigation.
 
-The Now Playing snapshot itself only reads HA states. Both account roles get
-artwork/display context with source read permission; recorder internals remain
-administrator-only. The control widget now opens a portrait Remote dialog.
-Choose Player and its target label are hidden for one player. Review tablet
-geometry, standby/startup behavior and normal-user covers in a real browser;
-automated tests do not certify device/firmware behavior.
+The Now Playing snapshot reads HA state and can use a newer position from an
+existing control status read or post-command observation. The control runtime
+keeps one observation per player in memory. The snapshot matches the permitted
+HA entity, playback mode, title and runtime before applying it. A newer HA
+position report takes precedence. Display polling opens no player connections.
+For verification against the stock HA entity, see the
+[upstream position follow-up](roadmap.md#home-assistant-playback-position-after-replay).
+Both account roles get artwork/display context with source read permission;
+recorder internals remain administrator-only. The toolbar opens the portrait
+Remote dialog. For a selected player outside the configured observer, permitted
+built-in play-status and movie-location sensors supply scanning and intermission
+when available. Choose Player and its target label are hidden for one player.
+Review tablet geometry, standby/startup behavior and normal-user covers in a
+real browser; automated tests do not certify device/firmware behavior.
 
 ## Migration and validation
 

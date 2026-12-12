@@ -322,7 +322,7 @@ export class CompanionCard extends LitElement {
                     .client=${this.api}
                     .scope=${this.scope}
                     .playerId=${c.player_id}
-                    .compact=${true}
+                    .compact=${c.compact}
                     .showControls=${c.show_controls}
                   ></kaleidescape-now-playing>`
                 : this.kind === "library-search"

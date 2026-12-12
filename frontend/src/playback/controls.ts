@@ -29,6 +29,32 @@ const FAILURE_OUTCOMES: Partial<Record<ControlResult["outcome"], string>> = {
     "Settings or access changed before sending. The command was not sent.",
 };
 
+const INLINE_COMMANDS = new Set([
+  "previous",
+  "next",
+  "replay",
+  "play_pause",
+  "scan_forward",
+  "scan_reverse",
+  "pause",
+  "resume",
+  "intermission",
+  "stop",
+  "up",
+  "down",
+  "left",
+  "right",
+  "select",
+  "menu",
+  "back",
+  "movies",
+  "movie_list",
+  "movie_collections",
+  "search",
+  "power_on",
+  "power_off",
+]);
+
 export class DeviceControls extends LitElement {
   static properties = {
     client: { attribute: false },
@@ -39,6 +65,7 @@ export class DeviceControls extends LitElement {
     inlineRemote: { type: Boolean },
     hideRefresh: { type: Boolean },
     hideRemote: { type: Boolean },
+    hidePlayerPicker: { type: Boolean },
     liveTyping: { type: Boolean },
     remoteVisibility: { attribute: false },
     value: {},
@@ -58,13 +85,37 @@ export class DeviceControls extends LitElement {
         padding: 20px;
       }
       .control-card.embedded {
+        position: relative;
+        overflow: visible;
         margin: 0;
-        padding: 0 12px 12px;
+        padding: 0;
         border: 0;
         background: transparent;
       }
       .control-card.embedded > .card-head h2 {
         display: none;
+      }
+      .marquee-feedback {
+        position: absolute;
+        inset-block-end: 100%;
+        inset-inline: 0;
+        z-index: 1;
+        width: fit-content;
+        max-width: 100%;
+        max-height: min(40dvh, 20rem);
+        margin-inline: auto;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        border-radius: 8px;
+        background: var(--surface);
+        text-align: center;
+        pointer-events: none;
+      }
+      .marquee-feedback > p {
+        margin: 0;
+      }
+      .marquee-feedback:has(button, .error, .warning) {
+        pointer-events: auto;
       }
       .control-card > .card-head {
         padding: 0;
@@ -167,6 +218,7 @@ export class DeviceControls extends LitElement {
   inlineRemote = false;
   hideRefresh = false;
   hideRemote = false;
+  hidePlayerPicker = false;
   liveTyping = false;
   remoteVisibility: RemoteVisibility = { ...DEFAULT_REMOTE_VISIBILITY };
   value = "";
@@ -185,7 +237,7 @@ export class DeviceControls extends LitElement {
   private lastOutcome?: ControlResult["outcome"];
   private pending?: PreparedMutation;
   private selectedPlayer = "";
-  private dialog = "players";
+  private dialog: "players" | "remote" | "search" = "players";
   private acknowledge = "";
   private busy = false;
   private revalidatingVersion = false;
@@ -206,6 +258,7 @@ export class DeviceControls extends LitElement {
       ? `${this.scope.entry_id}:${this.scope.dataset_id}:${!!this.scope.permissions.edit}:${this.versionId}:${this.playerId}`
       : "";
     if (key !== this.key || this.client !== this.boundClient) {
+      this.closeSearch();
       const versionOnly =
         changed.has("versionId") &&
         !changed.has("scope") &&
@@ -243,6 +296,7 @@ export class DeviceControls extends LitElement {
   }
   private inputTimer?: ReturnType<typeof setTimeout>;
   private inputRead?: Promise<unknown>;
+  private inputSession = 0;
   private searchInput?: { prompt: string; entry: string };
   private searchDraft = "";
   private searchDirty = false;
@@ -250,7 +304,20 @@ export class DeviceControls extends LitElement {
   private sendingSearch = false;
   private searchTask?: Promise<void>;
   private finishingSearch = false;
+  private get inputDialogOpen() {
+    return (
+      !this.acknowledge &&
+      (this.dialog === "remote" || this.dialog === "search")
+    );
+  }
+  private get commandAccepted() {
+    return (
+      this.lastOutcome === "acknowledged" ||
+      this.lastOutcome === "state_observed"
+    );
+  }
   private stopInputPolling() {
+    this.inputSession++;
     clearTimeout(this.inputTimer);
     clearTimeout(this.searchTimer);
     this.inputTimer = undefined;
@@ -260,24 +327,25 @@ export class DeviceControls extends LitElement {
   }
   private async pollInput() {
     if (
-      this.dialog !== "remote" ||
+      !this.inputDialogOpen ||
       !this.isConnected ||
       !this.client ||
       !this.scope ||
       !this.selectedPlayer
     )
       return;
-    const generation = this.generation,
+    const session = this.inputSession,
       player = this.selectedPlayer;
-    if (!this.busy && !this.pending) {
+    clearTimeout(this.inputTimer);
+    if (!this.busy && !this.pending && !this.inputRead) {
       try {
         const read = this.client.controlInputStatus(this.scope, player);
         this.inputRead = read;
         const input = await read;
         if (
-          generation !== this.generation ||
+          session !== this.inputSession ||
           player !== this.selectedPlayer ||
-          this.dialog !== "remote"
+          !this.inputDialogOpen
         )
           return;
         if (this.status && typeof input.playback_mode === "number") {
@@ -293,6 +361,9 @@ export class DeviceControls extends LitElement {
             prompt: input.prompt || "Search",
             entry: input.entry || "",
           };
+        } else if (this.dialog === "search" && this.searchInput) {
+          this.close();
+          return;
         } else {
           this.searchInput = undefined;
           this.searchDraft = "";
@@ -303,8 +374,8 @@ export class DeviceControls extends LitElement {
         if (focusSearch) {
           await this.updateComplete;
           if (
-            generation === this.generation &&
-            this.dialog === "remote" &&
+            session === this.inputSession &&
+            this.inputDialogOpen &&
             this.searchInput
           )
             this.renderRoot
@@ -312,28 +383,31 @@ export class DeviceControls extends LitElement {
               ?.focus({ preventScroll: true });
         }
       } catch (error) {
-        if (errorCode(error) === "unauthorized") {
-          this.stopInputPolling();
+        if (session !== this.inputSession) return;
+        if (this.dialog === "search" || errorCode(error) === "unauthorized") {
+          this.closeSearch();
           this.fail(error);
+          this.requestUpdate();
         }
-        /* The remote remains usable if prompt readback is unavailable. */
       } finally {
         this.inputRead = undefined;
       }
     }
     if (
-      generation === this.generation &&
-      this.dialog === "remote" &&
+      session === this.inputSession &&
+      this.inputDialogOpen &&
       this.isConnected
-    )
+    ) {
+      clearTimeout(this.inputTimer);
       this.inputTimer = setTimeout(() => void this.pollInput(), 2000);
+    }
   }
   private scheduleSearch() {
     clearTimeout(this.searchTimer);
     if (
       this.liveTyping &&
       this.searchDirty &&
-      this.dialog === "remote" &&
+      this.inputDialogOpen &&
       !this.info?.blocked_players.includes(this.selectedPlayer)
     )
       this.searchTimer = setTimeout(() => void this.sendSearch(), 350);
@@ -355,16 +429,13 @@ export class DeviceControls extends LitElement {
       this.scheduleSearch();
       return;
     }
-    const generation = this.generation,
+    const session = this.inputSession,
       value = this.searchDraft;
     this.sendingSearch = true;
     try {
       await this.prepare("search_text", value);
-      if (generation !== this.generation) return;
-      if (
-        this.lastOutcome === "acknowledged" ||
-        this.lastOutcome === "state_observed"
-      ) {
+      if (session !== this.inputSession) return;
+      if (this.commandAccepted) {
         this.searchDirty = this.searchDraft !== value;
         if (this.searchDirty) this.scheduleSearch();
       } else clearTimeout(this.searchTimer);
@@ -380,15 +451,15 @@ export class DeviceControls extends LitElement {
       (this.pending && !this.searchTask)
     )
       return;
-    const generation = this.generation;
+    const session = this.inputSession;
     this.finishingSearch = true;
     clearTimeout(this.searchTimer);
     try {
       if (this.searchTask) await this.searchTask;
-      if (generation !== this.generation || !this.searchInput) return;
+      if (session !== this.inputSession || !this.searchInput) return;
       if (this.searchDirty) await this.sendSearch();
       if (
-        generation !== this.generation ||
+        session !== this.inputSession ||
         !this.searchInput ||
         this.searchDirty ||
         this.pending ||
@@ -396,12 +467,13 @@ export class DeviceControls extends LitElement {
       )
         return;
       await this.prepare("select");
+      if (session === this.inputSession && this.commandAccepted)
+        this.closeSearch();
     } finally {
       this.finishingSearch = false;
     }
   }
-  private remoteAvailable = false;
-  private canOpenRemote() {
+  private canSend() {
     return !!(
       this.scope?.permissions.read &&
       this.info?.enabled &&
@@ -413,18 +485,31 @@ export class DeviceControls extends LitElement {
       !this.info.blocked_players.includes(this.selectedPlayer)
     );
   }
+  get startingPlayerId() {
+    return this.waking ? this.selectedPlayer : undefined;
+  }
+  get hasPlayerChoices() {
+    return !!this.info?.enabled && this.info.players.length > 1;
+  }
+  get canChoosePlayer() {
+    return this.hasPlayerChoices && !this.busy && !this.pending;
+  }
+  canTransport(operation: string, playerId?: string | null) {
+    return !!(
+      this.canSend() &&
+      playerId &&
+      playerId === this.selectedPlayer &&
+      this.status?.player_id === playerId &&
+      INLINE_COMMANDS.has(operation) &&
+      (operation === "power_on"
+        ? this.status.power_state === "standby"
+        : operation === "power_off"
+          ? this.status.power_state === "on"
+          : this.status.ready)
+    );
+  }
   protected updated() {
-    const available = this.canOpenRemote();
-    if (available !== this.remoteAvailable) {
-      this.remoteAvailable = available;
-      this.dispatchEvent(
-        new CustomEvent("remote-availability", {
-          detail: available,
-          bubbles: true,
-          composed: true,
-        }),
-      );
-    }
+    if (this.hideRemote) this.dispatchEvent(new Event("controls-updated"));
     const locked = this.busy || !!this.pending;
     if (locked === this.locked) return;
     this.locked = locked;
@@ -470,6 +555,8 @@ export class DeviceControls extends LitElement {
     };
     this.error = messages[code] ?? errorMessage(error);
     if (code === "unauthorized") {
+      this.closeSearch();
+      this.stopInputPolling();
       this.generation++;
       this.info = this.pending = this.status = undefined;
       this.selectedPlayer = "";
@@ -484,8 +571,11 @@ export class DeviceControls extends LitElement {
       const info = await this.client!.controlInfo(this.scope!);
       if (generation !== this.generation) return;
       this.info = info;
-      if (!info.players.some((player) => player.id === this.selectedPlayer))
+      if (!info.players.some((player) => player.id === this.selectedPlayer)) {
+        this.closeSearch();
         this.selectedPlayer = info.default_player || info.players[0]?.id || "";
+      }
+      if (!info.enabled) this.closeSearch();
       if (
         readState &&
         info.enabled &&
@@ -495,7 +585,8 @@ export class DeviceControls extends LitElement {
         await this.readStatus();
     } catch (error) {
       if (generation === this.generation) {
-        if (versionRefresh) this.info = this.status = undefined;
+        if (versionRefresh) this.info = undefined;
+        if (readState) this.status = undefined;
         this.fail(error);
       }
     }
@@ -561,10 +652,19 @@ export class DeviceControls extends LitElement {
   private async readStatus() {
     const generation = this.generation,
       player = this.selectedPlayer;
-    const result = await this.client!.controlStatus(
-      this.scope!,
-      player || undefined,
-    );
+    let result: ControlStatus;
+    try {
+      result = await this.client!.controlStatus(
+        this.scope!,
+        player || undefined,
+      );
+    } catch (error) {
+      if (generation === this.generation && player === this.selectedPlayer) {
+        this.status = undefined;
+        this.requestUpdate();
+      }
+      throw error;
+    }
     if (generation === this.generation && player === this.selectedPlayer) {
       this.status = result;
       if (result.ready) this.stopWaking();
@@ -595,15 +695,27 @@ export class DeviceControls extends LitElement {
   }
   async refresh() {
     await this.action(async () => {
-      await this.readStatus();
-      await this.load();
+      await this.load(true);
     });
   }
-  private async prepare(operation: string, inputText?: string) {
+  private async prepare(
+    operation: string,
+    inputText?: string,
+    confirmActiveStandby = false,
+  ) {
     if (this.pending) return;
+    const session = this.inputSession;
+    const keyboardCommand =
+      this.inputDialogOpen &&
+      (operation === "search" ||
+        operation === "search_text" ||
+        (operation === "select" && !!this.searchInput));
+    const inputStillOpen = () =>
+      !keyboardCommand || session === this.inputSession;
     this.lastOutcome = undefined;
     await this.action(async () => {
       const generation = this.generation;
+      if (!inputStillOpen()) return;
       const review = await this.client!.controlPrepare(
         this.scope!,
         operation,
@@ -611,7 +723,12 @@ export class DeviceControls extends LitElement {
         this.selectedPlayer || undefined,
         inputText,
       );
-      if (generation !== this.generation) return;
+      if (generation !== this.generation || !inputStillOpen()) return;
+      if (confirmActiveStandby && review.before.mode > 0) {
+        this.notice =
+          "Playback has started. Refresh Now Playing to confirm standby.";
+        return;
+      }
       // Preflight is automatic; the explicit command click is the user's intent.
       this.lastOperation = operation;
       this.pending = this.client!.prepareControl(this.scope!, review.token);
@@ -619,14 +736,13 @@ export class DeviceControls extends LitElement {
     });
     if (
       operation === "search" &&
-      this.dialog === "remote" &&
-      (this.lastOutcome === "acknowledged" ||
-        this.lastOutcome === "state_observed")
+      session === this.inputSession &&
+      this.inputDialogOpen &&
+      this.commandAccepted
     ) {
       this.renderRoot
         .querySelector<HTMLInputElement>("#player-search")
         ?.focus({ preventScroll: true });
-      clearTimeout(this.inputTimer);
       void this.pollInput();
     }
   }
@@ -655,9 +771,22 @@ export class DeviceControls extends LitElement {
         this.status = undefined;
       }
     }
+    if (
+      generation === this.generation &&
+      result.acknowledged &&
+      ["replay", "previous", "next"].includes(operation)
+    )
+      this.dispatchEvent(new Event("playback-position-changed"));
   }
   private close(event?: Event) {
     event?.preventDefault();
+    if (this.hideRemote && this.inputDialogOpen) {
+      this.stopInputPolling();
+      this.renderRoot.querySelector<HTMLDialogElement>("dialog")?.close();
+      this.dialog = "players";
+      this.requestUpdate();
+      return;
+    }
     // Keep durable server receipts authoritative; closing never replays a command.
     this.stopWaking();
     this.stopInputPolling();
@@ -670,19 +799,62 @@ export class DeviceControls extends LitElement {
     this.dialog = "players";
     this.requestUpdate();
   }
-  async openRemote() {
-    if (!this.canOpenRemote()) return;
-    const generation = this.generation;
-    this.dialog = "remote";
+  async transport(
+    operation: string,
+    playerId: string,
+    standbyConfirmed = false,
+  ) {
+    if (!this.canTransport(operation, playerId)) return;
+    const openSearch = operation === "search" && this.hideRemote;
+    if (openSearch) {
+      if (!(await this.showInputDialog("search"))) return;
+      if (!this.canTransport(operation, playerId)) {
+        this.closeSearch();
+        return;
+      }
+    }
+    const session = this.inputSession;
+    await this.prepare(
+      operation,
+      undefined,
+      operation === "power_off" && !standbyConfirmed,
+    );
+    if (openSearch && session === this.inputSession && !this.commandAccepted)
+      this.closeSearch();
+    return this.lastOutcome;
+  }
+  closeSearch() {
+    if (this.dialog === "search") this.close();
+  }
+  private async showInputDialog(view: "remote" | "search") {
+    if (this.renderRoot.querySelector<HTMLDialogElement>("dialog")?.open)
+      return false;
+    this.stopInputPolling();
+    const session = this.inputSession;
+    this.dialog = view;
     this.acknowledge = "";
     this.requestUpdate();
     await this.updateComplete;
-    if (generation === this.generation && this.isConnected)
-      this.renderRoot.querySelector<HTMLDialogElement>("dialog")?.showModal();
-    void this.pollInput();
+    if (session !== this.inputSession || !this.isConnected) return false;
+    const dialog = this.renderRoot.querySelector<HTMLDialogElement>("dialog");
+    if (!dialog) return false;
+    if (!dialog.open) dialog.showModal();
+    return true;
   }
-  private async choosePlayer() {
-    if (this.busy || this.pending) return;
+  async openRemote() {
+    if (!this.scope?.permissions.read || (!this.hideRemote && !this.canSend()))
+      return;
+    if (!(await this.showInputDialog("remote"))) return;
+    const session = this.inputSession;
+    if (this.info?.enabled && this.selectedPlayer) {
+      if (this.hideRemote && !this.busy && !this.waking && !this.pending)
+        await this.action(() => this.readStatus());
+      if (session === this.inputSession && this.dialog === "remote")
+        void this.pollInput();
+    }
+  }
+  async choosePlayer() {
+    if (!this.canChoosePlayer) return;
     const generation = this.generation;
     this.acknowledge = "";
     this.dialog = "players";
@@ -732,6 +904,63 @@ export class DeviceControls extends LitElement {
       ${this.notice ? html`<p role="status">${this.notice}</p>` : nothing}
     `;
   }
+  private searchKeyboard(disabled: boolean) {
+    if (!this.searchInput)
+      return this.dialog === "search"
+        ? html`<p class="muted" role="status">
+            Waiting for the player’s search field…
+          </p>`
+        : nothing;
+    return html`<section
+      class="remote-search"
+      aria-label="Player search keyboard"
+    >
+      <label for="player-search">${this.searchInput.prompt}</label>
+      <div>
+        <input
+          id="player-search"
+          type="text"
+          maxlength="120"
+          autocomplete="off"
+          enterkeyhint="done"
+          @keydown=${(event: KeyboardEvent) => {
+            if (event.key === "Enter" && !event.isComposing) {
+              event.preventDefault();
+              void this.finishSearch();
+            }
+          }}
+          .value=${this.searchDraft}
+          @input=${(event: Event) => {
+            this.searchDraft = (event.target as HTMLInputElement).value;
+            this.searchDirty = true;
+            this.scheduleSearch();
+            this.requestUpdate();
+          }}
+        />
+        ${
+          !this.liveTyping
+            ? html`<button
+                type="button"
+                ?disabled=${disabled || !this.searchDirty}
+                @click=${() => void this.sendSearch()}
+              >
+                Send
+              </button>`
+            : nothing
+        }
+        <button
+          type="button"
+          ?disabled=${disabled || this.searchDirty}
+          @click=${() => void this.finishSearch()}
+        >
+          Done
+        </button>
+      </div>
+      <p class="muted">
+        ${this.liveTyping ? "Text is sent as you type." : "Send text before selecting Done."}
+      </p>
+    </section>`;
+  }
   protected render() {
     if (
       !this.scope?.permissions.read ||
@@ -747,6 +976,14 @@ export class DeviceControls extends LitElement {
     const player = info?.players.find(
       (item) => item.id === this.selectedPlayer,
     );
+    const playerName = player?.name || "Kaleidescape player";
+    const dialogTitle = this.acknowledge
+      ? "Restore player controls"
+      : this.dialog === "search"
+        ? `Search on ${playerName}`
+        : this.dialog === "remote"
+          ? `${playerName} Remote`
+          : "Choose Player";
     const blocked = info?.blocked_players.includes(this.selectedPlayer);
     const disabled =
       this.busy ||
@@ -756,6 +993,15 @@ export class DeviceControls extends LitElement {
       !this.selectedPlayer ||
       !!this.pending ||
       blocked;
+    const waking =
+      this.mode === "remote" && info?.enabled && this.waking
+        ? html`<span role="status">◌ Starting player…</span>`
+        : nothing;
+    const feedback = html`
+      ${this.inputDialogOpen ? nothing : this.feedback()}
+      ${blocked && !(info?.can_manage && this.scope.permissions.edit) ? html`<p class="warning">Player controls are paused. Ask an administrator to review the player.</p>` : nothing}
+      ${info?.can_manage && this.scope.permissions.edit ? info.pending.map((item) => html`<p class="warning">Player controls are paused for ${info.players.find((row) => row.id === item.player_id)?.name || "a previously selected player"}. <button type="button" ?disabled=${this.busy} @click=${() => this.reviewPending(item.request_id)}>I inspected the player…</button></p>`) : nothing}
+    `;
     return html`<section
       class=${this.mode === "remote" ? `card control-card${this.hideRemote ? " embedded" : ""}` : "device-controls"}
     >
@@ -793,7 +1039,7 @@ export class DeviceControls extends LitElement {
                 Refresh player state</button
               ><button
                 ?disabled=${this.busy || !info?.enabled || !!this.pending}
-                ?hidden=${(info?.players.length ?? 0) < 2}
+                ?hidden=${this.hidePlayerPicker || (info?.players.length ?? 0) < 2}
                 @click=${this.choosePlayer}
               >
                 Choose Player
@@ -815,7 +1061,7 @@ export class DeviceControls extends LitElement {
               </div>
               ${!info?.enabled || !this.configured ? html`<p class="muted">Save the enabled control hostname before discovering devices.</p>` : nothing}
               <div>
-                ${settingLabel("control_player", "Default player", "Discover devices using the saved Kaleidescape Player Address, then choose the movie player Companion should use by default. Save this selection to apply it. This does not change the player observed for Journal recording or send a playback command.")}<select
+                ${settingLabel("control_player", "Default player", "Discover devices using the saved Kaleidescape Player Address, then choose the movie player Companion should use by default. Save this selection to apply it. This does not change the player observed for Journal tracking or send a playback command.")}<select
                   name="control_player"
                   id="control_player"
                   aria-describedby="control_player-hint"
@@ -869,24 +1115,23 @@ export class DeviceControls extends LitElement {
               `
             : !info?.enabled
               ? html`<p class="muted">Playback controls are disabled.</p>`
-              : html`
-                  ${this.waking ? html`<span role="status">◌ Starting player…</span>` : nothing}
-                `
+              : this.hideRemote
+                ? nothing
+                : waking
       }
       ${this.mode === "remote" && this.inlineRemote && info?.enabled ? remoteControls(!!disabled, !!this.status?.ready, this.status?.state.mode !== 0, this.remoteVisibility, (operation) => void this.prepare(operation)) : nothing}
-      ${this.dialog !== "remote" || this.acknowledge ? this.feedback() : nothing}
-      ${blocked && !(info?.can_manage && this.scope.permissions.edit) ? html`<p class="warning">Player controls are paused. Ask an administrator to review the player.</p>` : nothing}
-      ${info?.can_manage && this.scope.permissions.edit ? info.pending.map((item) => html`<p class="warning">Player controls are paused for ${info.players.find((row) => row.id === item.player_id)?.name || "a previously selected player"}. <button type="button" ?disabled=${this.busy} @click=${() => this.reviewPending(item.request_id)}>I inspected the player…</button></p>`) : nothing}
+      ${this.hideRemote ? html`<div class="marquee-feedback"><slot name="command-status"></slot>${waking}${feedback}</div>` : feedback}
       <dialog
         ?data-admin-dialog=${!!this.acknowledge}
-        class=${this.dialog === "remote" && !this.acknowledge ? "database-dialog remote-dialog" : "database-dialog"}
+        class=${this.inputDialogOpen ? `database-dialog ${this.dialog}-dialog` : "database-dialog"}
+        aria-labelledby="player-dialog-title"
         @click=${dismissBackdrop}
         @cancel=${this.close}
       >
         <div class="card-head">
-          <h2>
+          <h2 id="player-dialog-title">
             ${this.dialog === "remote" && !this.acknowledge ? html`<img class="remote-header-icon" src=${companionIcon} alt="" />` : nothing}
-            ${this.acknowledge ? "Restore player controls" : this.dialog === "remote" ? `${player?.name || "Kaleidescape player"} Remote` : "Choose Player"}
+            ${dialogTitle}
           </h2>
           ${closeButton((event) => this.close(event))}
         </div>
@@ -896,70 +1141,18 @@ export class DeviceControls extends LitElement {
                 Confirm you inspected the physical player. This permits new
                 commands and does not resend the earlier command.
               </p>`
-            : this.dialog === "remote"
-              ? html`${
-                  this.searchInput
-                    ? html`<section
-                        class="remote-search"
-                        aria-label="Player search keyboard"
-                      >
-                        <label for="player-search"
-                          >${this.searchInput.prompt}</label
-                        >
-                        <div>
-                          <input
-                            id="player-search"
-                            type="text"
-                            maxlength="120"
-                            autocomplete="off"
-                            enterkeyhint="done"
-                            @keydown=${(event: KeyboardEvent) => {
-                              if (event.key === "Enter" && !event.isComposing) {
-                                event.preventDefault();
-                                void this.finishSearch();
-                              }
-                            }}
-                            .value=${this.searchDraft}
-                            @input=${(event: Event) => {
-                              this.searchDraft = (
-                                event.target as HTMLInputElement
-                              ).value;
-                              this.searchDirty = true;
-                              this.scheduleSearch();
-                              this.requestUpdate();
-                            }}
-                          />
-                          ${
-                            !this.liveTyping
-                              ? html`<button
-                                  type="button"
-                                  ?disabled=${!!disabled || !this.searchDirty}
-                                  @click=${() => void this.sendSearch()}
-                                >
-                                  Send
-                                </button>`
-                              : nothing
-                          }
-                          <button
-                            type="button"
-                            ?disabled=${!!disabled || this.searchDirty}
-                            @click=${() => void this.finishSearch()}
-                          >
-                            Done
-                          </button>
-                        </div>
-                        <p class="muted">
-                          ${this.liveTyping ? "Text is sent as you type." : "Send text before selecting Done."}
-                        </p>
-                      </section>`
+            : this.inputDialogOpen
+              ? html`${this.searchKeyboard(!!disabled)}${this.dialog === "remote" && !info?.enabled ? html`<p>Playback controls are disabled.</p>` : nothing}${
+                  this.dialog === "remote"
+                    ? remoteControls(
+                        !!disabled || !this.status,
+                        !!this.status?.ready,
+                        this.status?.state.mode !== 0,
+                        this.remoteVisibility,
+                        (operation) => void this.prepare(operation),
+                      )
                     : nothing
-                }${remoteControls(
-                  !!disabled,
-                  !!this.status?.ready,
-                  this.status?.state.mode !== 0,
-                  this.remoteVisibility,
-                  (operation) => void this.prepare(operation),
-                )}${this.feedback()}`
+                }${this.feedback()}`
               : html`
                   <p class="muted">
                     Choose where to play. This does not change the household

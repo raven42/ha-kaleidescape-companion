@@ -814,7 +814,7 @@ export class KaleidescapeTransfers extends LitElement {
         review. Ambiguous names stay unlinked. Purchase rows start unchecked;
         select the purchases and links you approve.
       </p>
-      ${this.scope?.tracking_enabled && !this.purchaseReview ? html`<p class="warning">Disable automatic tracking in Settings before importing.</p>` : nothing}
+      ${this.scope?.tracking_enabled && !this.purchaseReview ? html`<p class="warning">Disable automatic journaling in Settings before importing.</p>` : nothing}
       <label
         >JSON or SQLite file<input
           type="file"

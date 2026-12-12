@@ -286,14 +286,29 @@ it("orders reader tabs Now Playing, Library then Journal and follows that order 
   expect(
     [...tabs.querySelectorAll("button")].map((tab) => tab.textContent!.trim()),
   ).toEqual(["Now Playing", "Library", "Journal"]);
-  for (const [key, label] of [
-    ["Home", "Now Playing"],
-    ["End", "Journal"],
-  ]) {
-    tabs.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
-    await reader.updateComplete;
-    expect(button(label).getAttribute("aria-selected")).toBe("true");
-  }
+  tabs.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+  );
+  await reader.updateComplete;
+  expect(button("Library").getAttribute("aria-selected")).toBe("true");
+  tabs.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "End", bubbles: true }),
+  );
+  await reader.updateComplete;
+  expect(button("Journal").getAttribute("aria-selected")).toBe("true");
+  tabs.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
+  );
+  await reader.updateComplete;
+  const marquee = reader.shadowRoot!.querySelector(
+    "kaleidescape-now-playing",
+  )!.shadowRoot!;
+  expect(
+    marquee.querySelector('[aria-current="page"]')?.textContent?.trim(),
+  ).toBe("Now Playing");
+  expect(
+    reader.shadowRoot!.querySelector("header,.page-navigation"),
+  ).toBeNull();
 });
 
 it("offers household playback snapshots and nested controls", async () => {
@@ -348,7 +363,9 @@ it("moves accepted Library playback to Now Playing for the same target", async (
     }),
   );
   await reader.updateComplete;
-  expect(button("Now Playing").getAttribute("aria-selected")).toBe("true");
+  expect(
+    reader.shadowRoot!.querySelector("kaleidescape-now-playing[marquee]"),
+  ).toBeTruthy();
   await vi.waitFor(() =>
     expect(
       transport.calls.some(

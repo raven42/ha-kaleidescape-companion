@@ -230,6 +230,27 @@ before implementation.
 | CSV export        | Add scoped CSV exports for selected database tables, with explicit administrator authorization, bounded output and documentation of the privacy implications.                                                                                                 |
 | Artwork cache     | Investigate and measure artwork-cache optimizations for faster loading, preserving current cache bounds, authentication and privacy behavior.                                                                                                                 |
 
+### Home Assistant playback position after Replay
+
+During continuous playback, repeated 15-second replays were reported to leave
+the displayed timestamp advancing from the old position until Pause. Companion
+can now use a verified player position for its timeline. Investigate the
+built-in Kaleidescape `media_player` independently of that correction.
+
+1. Record the Home Assistant Core, pykaleidescape and player firmware versions.
+   Compare the entity’s `media_position` and `media_position_updated_at` with
+   timestamped player play-status reports before and after consecutive replays,
+   including one that lands at zero. Repeat with a chapter change and with
+   pause/resume.
+2. Identify where the first updated position stops propagating. If
+   pykaleidescape delivers the new position and Core publishes a stale position
+   or sample time, propose a Home Assistant Core PR with a regression test. If
+   the device report does not reach Core, trace the pykaleidescape event
+   handling first.
+
+The acceptance check is that the stock entity reports the new position and its
+sample time while playback continues, without requiring a pause.
+
 ## Later product decisions
 
 Multiple-player recording is not implemented. Exact-edition launch, start-over,

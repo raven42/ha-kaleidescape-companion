@@ -34,6 +34,7 @@ import { NavigationScroll } from "./navigation-scroll";
 import { isLibraryLocation, readLibraryFilters } from "../library/url-filters";
 import "../library/library";
 import "../playback/now-playing";
+import type { KaleidescapeNowPlaying } from "../playback/now-playing";
 import "./journal-options";
 import type { JournalOptions, JournalOptionsValue } from "./journal-options";
 import type { LibraryCriterion } from "../library/criteria";
@@ -404,11 +405,16 @@ export class KaleidescapeReader extends LitElement {
                 pages.length
             ];
     this.selectPage(page);
-    void this.updateComplete.then(() =>
-      this.renderRoot
-        .querySelector<HTMLButtonElement>(`#reader-${page}`)
-        ?.focus(),
-    );
+    void this.updateComplete.then(() => {
+      if (page === "now-playing") {
+        this.renderRoot
+          .querySelector<KaleidescapeNowPlaying>("kaleidescape-now-playing")
+          ?.focusNavigation();
+      } else
+        this.renderRoot
+          .querySelector<HTMLButtonElement>(`#reader-${page}`)
+          ?.focus();
+    });
   }
   private clearJournalSearch() {
     this.query = this.searchText = "";
@@ -418,37 +424,44 @@ export class KaleidescapeReader extends LitElement {
     this.requestUpdate();
   }
   protected render() {
+    const marquee = this.activePage === "now-playing" && !!this.scope;
     const calendarView = this.journalView === "calendar" && !this.query.trim();
     const detailTag =
       window.innerWidth <= 700 ? literal`dialog` : literal`section`;
-    return html`<main>
-      <header>
-        ${this.hass && this.narrow ? html`<button aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
-        <img
-          class="companion-icon"
-          src=${companionIcon}
-          alt=""
-          aria-hidden="true"
-        />
-        <div class="grow">
-          <h1>Kaleidescape Companion</h1>
-          <p>
-            ${PAGES.find((page) => page.id === this.activePage)!.description}
-          </p>
-        </div>
-        <span class="view-mode-slot"><slot name="view-mode"></slot></span>
-      </header>
+    return html`<main class=${marquee ? "marquee-shell" : ""}>
+      ${
+        marquee
+          ? nothing
+          : html`<header>
+                ${this.hass && this.narrow ? html`<button aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
+                <img
+                  class="companion-icon"
+                  src=${companionIcon}
+                  alt=""
+                  aria-hidden="true"
+                />
+                <div class="grow">
+                  <h1>Kaleidescape Companion</h1>
+                  <p>
+                    ${PAGES.find((page) => page.id === this.activePage)!.description}
+                  </p>
+                </div>
+                <span class="view-mode-slot"
+                  ><slot name="view-mode"></slot
+                ></span>
+              </header>
+              <div class="page-navigation">
+                <nav
+                  class="page-tabs"
+                  role="tablist"
+                  aria-label="Companion pages"
+                  @keydown=${this.tabKey}
+                >
+                  ${(["now-playing", "library", "journal"] as const).map((page) => html`<button id=${`reader-${page}`} role="tab" aria-controls="reader-content" aria-selected=${this.activePage === page} tabindex=${this.activePage === page ? 0 : -1} ?disabled=${page === "library" && !this.scope?.library_enabled} @click=${() => this.selectPage(page)}>${page === "now-playing" ? "Now Playing" : page === "journal" ? "Journal" : "Library"}</button>`)}
+                </nav>
+              </div>`
+      }
       ${this.error ? html`<p role="alert" class="error">${this.error}</p>` : nothing}
-      <div class="page-navigation">
-        <nav
-          class="page-tabs"
-          role="tablist"
-          aria-label="Companion pages"
-          @keydown=${this.tabKey}
-        >
-          ${(["now-playing", "library", "journal"] as const).map((page) => html`<button id=${`reader-${page}`} role="tab" aria-controls="reader-content" aria-selected=${this.activePage === page} tabindex=${this.activePage === page ? 0 : -1} ?disabled=${page === "library" && !this.scope?.library_enabled} @click=${() => this.selectPage(page)}>${page === "now-playing" ? "Now Playing" : page === "journal" ? "Journal" : "Library"}</button>`)}
-        </nav>
-      </div>
       <section
         id="reader-content"
         @control-lock=${(event: CustomEvent<boolean>) => {
@@ -456,20 +469,32 @@ export class KaleidescapeReader extends LitElement {
           this.controlLocked = event.detail;
           this.requestUpdate();
         }}
-        role="tabpanel"
-        aria-labelledby=${`reader-${this.activePage}`}
+        role=${marquee ? "region" : "tabpanel"}
+        aria-label=${marquee ? "Now Playing" : nothing}
+        aria-labelledby=${marquee ? nothing : `reader-${this.activePage}`}
         @playback-started=${(event: CustomEvent<string>) => {
           this.playbackPlayer = event.detail;
-          this.selectPage("now-playing");
+          if (this.activePage !== "now-playing") this.selectPage("now-playing");
         }}
       >
         ${
-          this.activePage === "now-playing" && this.scope
+          marquee
             ? html`<kaleidescape-now-playing
-                .playerId=${this.playbackPlayer}
-                .client=${this.api ?? undefined}
+                marquee
+                .client=${this.api}
                 .scope=${this.scope}
+                .sidebarAvailable=${!!this.hass && this.narrow}
+                .navigationLocked=${this.controlLocked}
+                .playerId=${this.playbackPlayer}
+                @marquee-navigate=${(event: CustomEvent<string>) => {
+                  if (event.detail === "library" || event.detail === "journal")
+                    this.selectPage(event.detail);
+                }}
+                @player-changed=${(event: CustomEvent<string>) => {
+                  this.playbackPlayer = event.detail;
+                }}
                 @access-denied=${() => this.fail(new ApiError("unauthorized"))}
+                ><slot name="view-mode" slot="view-mode"></slot
               ></kaleidescape-now-playing>`
             : this.activePage === "library" && this.scope
               ? html`<kaleidescape-library

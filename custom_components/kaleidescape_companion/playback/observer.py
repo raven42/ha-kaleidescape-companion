@@ -273,7 +273,9 @@ class PlaybackObserver:
             attributes.get("entity_picture"),
             current.available
             and current.content_id
-            and current.play_status != "stopped",
+            and (
+                current.play_status != "stopped" or current.location == "intermission"
+            ),
         )
         session = self.tracker.session
         exclusion = self.tracker.runtime_exclusion(current.duration)

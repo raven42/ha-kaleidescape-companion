@@ -116,6 +116,23 @@ it("lets household users control playback without administrator endpoints", asyn
     element.shadowRoot!.querySelector('[name="control_player"]'),
   ).toBeNull();
 });
+it("sends inline replay only for the selected player through preflight", async () => {
+  await mount("Play/Pause");
+  await element.transport("replay", "different-player");
+  expect(calls.some((call) => call.type.endsWith("/control/prepare"))).toBe(
+    false,
+  );
+  await element.transport("replay", "1A2B");
+  expect(
+    calls.find((call) => call.type.endsWith("/control/prepare")),
+  ).toMatchObject({
+    operation: "replay",
+    player_id: "1A2B",
+  });
+  expect(
+    calls.filter((call) => call.type.endsWith("/control/execute")),
+  ).toHaveLength(1);
+});
 it("reads readiness without waking or sending a command on load", async () => {
   await mount("Play/Pause");
   expect(calls.map((call) => call.type)).toEqual([
@@ -187,6 +204,27 @@ it("keeps the movie action row stable and blocks playback while a new version is
     expect(
       calls.find((call) => call.type.endsWith("/control/prepare"))?.title_id,
     ).toBe("b".repeat(64)),
+  );
+});
+
+it("rechecks active playback before an inline standby and keeps the full Remote one-click", async () => {
+  await mount("Play/Pause");
+  await element.transport("power_off", "1A2B");
+  expect(
+    calls.filter((call) => call.type.endsWith("/control/execute")),
+  ).toHaveLength(0);
+  expect(element.shadowRoot!.textContent).toContain(
+    "Refresh Now Playing to confirm standby",
+  );
+  await element.transport("power_off", "1A2B", true);
+  expect(
+    calls.filter((call) => call.type.endsWith("/control/execute")),
+  ).toHaveLength(1);
+  button("Standby").click();
+  await vi.waitFor(() =>
+    expect(
+      calls.filter((call) => call.type.endsWith("/control/execute")),
+    ).toHaveLength(2),
   );
 });
 

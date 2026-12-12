@@ -46,6 +46,7 @@ import "./journal-options";
 import type { JournalOptions, JournalOptionsValue } from "./journal-options";
 import type { LibraryCriterion } from "../library/criteria";
 import "../playback/now-playing";
+import type { KaleidescapeNowPlaying } from "../playback/now-playing";
 import "./settings";
 import "./database";
 import "../library/library";
@@ -474,11 +475,16 @@ export class KaleidescapePanel extends LitElement {
     // A Journal refresh may disable tabs while it runs; focus after it completes.
     void switching
       .then(() => this.updateComplete)
-      .then(() =>
-        this.renderRoot
-          .querySelector<HTMLButtonElement>(`#page-${this.activePage}`)
-          ?.focus(),
-      );
+      .then(() => {
+        if (this.activePage === "now-playing") {
+          this.renderRoot
+            .querySelector<KaleidescapeNowPlaying>("kaleidescape-now-playing")
+            ?.focusNavigation();
+        } else
+          this.renderRoot
+            .querySelector<HTMLButtonElement>(`#page-${this.activePage}`)
+            ?.focus();
+      });
   }
   private async refresh(waitForReload = false) {
     if (!this.api || this.pending || !this.discard()) return;
@@ -1113,7 +1119,7 @@ export class KaleidescapePanel extends LitElement {
     const blocked = this.loading || this.saving || !!this.pending;
     const systemDetails = html`<span class="journal-system-details"
       >${this.bytes(this.info?.database_bytes ?? 0)} /
-      ${this.bytes(this.info?.database_limit_bytes ?? 0)} database · Recording:
+      ${this.bytes(this.info?.database_limit_bytes ?? 0)} database · Journaling:
       ${this.info?.tracking_enabled ? "Enabled" : "Manual only"} ·
       ${this.info?.backup_in_progress ? "Backing up" : "Storage ready"} · Schema
       ${this.info?.schema_version} · Revision ${this.info?.revision}</span
@@ -1357,7 +1363,7 @@ export class KaleidescapePanel extends LitElement {
                               >${this.query || this.status ? "No matching viewings" : "Your journal is empty"}</strong
                             >
                             <p>
-                              ${this.query || this.status ? "Try another title or status." : "Add a manual viewing or enable automatic tracking in the integration settings."}
+                              ${this.query || this.status ? "Try another title or status." : "Add a manual viewing or enable automatic journaling in the integration settings."}
                             </p>
                           </div>`
                   }
@@ -1651,6 +1657,33 @@ export class KaleidescapePanel extends LitElement {
       this.maintenanceBusy ||
       this.settingsBusy ||
       this.controlLocked;
+    if (
+      this.activePage === "now-playing" &&
+      this.info?.permissions.edit &&
+      this.api
+    ) {
+      return html`<main class="marquee-shell">
+        <kaleidescape-now-playing
+          marquee
+          .client=${this.api}
+          .scope=${this.info}
+          .sidebarAvailable=${!!this.hass && this.narrow}
+          .navigationLocked=${blocked}
+          .playerId=${this.playbackPlayer}
+          @marquee-navigate=${(event: CustomEvent<Page>) => void this.switchPage(event.detail)}
+          @control-lock=${(event: CustomEvent<boolean>) => {
+            this.controlLocked = event.detail;
+            this.requestUpdate();
+          }}
+          @player-changed=${(event: CustomEvent<string>) => {
+            this.playbackPlayer = event.detail;
+          }}
+          @access-denied=${() => this.fail(new ApiError("unauthorized"))}
+          >${this.modeControl(blocked)}</kaleidescape-now-playing
+        >
+        ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
+      </main>`;
+    }
     return html`<main>
       <header>
         ${this.hass && this.narrow ? html`<button class="menu" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
@@ -1776,13 +1809,7 @@ export class KaleidescapePanel extends LitElement {
                               });
                             }}
                           ></kaleidescape-settings>`
-                        : this.activePage === "now-playing"
-                          ? html`<kaleidescape-now-playing
-                              .playerId=${this.playbackPlayer}
-                              .client=${this.api}
-                              .scope=${this.info}
-                            ></kaleidescape-now-playing>`
-                          : this.renderJournal()
+                        : this.renderJournal()
                 }
               </section>`
       }

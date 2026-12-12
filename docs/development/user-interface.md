@@ -14,9 +14,10 @@ native default landing-page option is used without an allowed selected tab;
 back to an available household view. Administrator Basic/Advanced is a saved
 presentation preference: Basic uses the household renderer, while Advanced
 exposes management. The header switch shows the current mode as Basic or
-Advanced. The header uses the same Kaleidescape Companion title and
-page-specific subtitle in both modes. Backend HA permissions remain
-authoritative.
+Advanced. Library, Journal, Database and Settings use the Companion header. Now
+Playing fills the available panel with a dedicated marquee. Its application menu
+contains the accessible pages and the Basic/Advanced switch for administrators.
+Backend HA permissions remain authoritative.
 
 | Surface     | UI responsibility                                                                                               | Feature contract                                        |
 | ----------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -221,9 +222,46 @@ The calendar combines month navigation and actions in one row. Both views have a
 search field in the footer; list status and sorting are in Journal options.
 Selecting a viewing opens its details in a modal, while larger layouts retain
 the split view. Both administrator and household reader views use this layout.
-The Now Playing header offers the remote and a single refresh action for both
-playback and control state. Mobile dialog headings and actions scroll with their
-content so they cannot cover it when scrolling back to the top.
+
+## Now Playing
+
+The marquee fills the panel in Basic and Advanced views. Its toolbar keeps the
+application menu, Remote, Refresh and Power within reach. The menu uses the same
+route guards, history and feature opt-ins as the other pages. Administrators
+switch modes inside the menu. On narrow HA layouts it also offers the HA
+sidebar.
+
+Standby offers Power On. Ready shares the Remote’s circular directional pad at a
+larger size. Menu and Back flank the pad on wide displays and sit below it on
+narrow ones. The shortcuts open Covers, Movie List, Collections and Search on
+the selected player. Search opens a dedicated dialog that displays the Remote’s
+text-entry field when the player requests input. During playback, the movie
+takes their place, with the poster, exact-match Library metadata, color format
+badges and a short synopsis. The marquee and dashboard card request the matched
+edition’s selected Library poster first, including manual cover edits. They fall
+back to the HA player image when the Library has no matching cover or the cached
+image is missing. An available cached backdrop fills the background. The Movie
+information disclosure contains Overview, Cast & Crew and Details, including
+permitted journaling context. Missing artwork leaves the dark theater background
+visible.
+
+The read-only timeline uses the permitted HA player's duration and the latest
+matching position reported by HA or the verified control player. Replay and
+chapter clicks refresh the timeline as soon as the command and status read
+finish. It advances only while playing, corrects on the next observation, and
+freezes while paused, scanning or in intermission. Elapsed, remaining and total
+use clock notation. Runtime beside the rating uses hours and minutes. The
+percentage, projected finish and total share a row. The projected finish
+requires a playing state and a valid position timestamp. The player’s movie
+location identifies intermission. Its resume action sends the intermission
+toggle.
+
+A control acknowledgement can precede an observed state change. The marquee
+waits for observation before switching presentation. Loss of a source clears its
+movie, timeline and artwork. Refresh reads playback and control status.
+Dashboard cards use the same playback presentation within their allotted space.
+Command feedback overlays the bottom of each view so the controls stay in place.
+The [player control design](playback-controls.md) owns targeting and recovery.
 
 Library badges, filters, pagination and browser image retention are specified
 once in the [Library design](library.md). Personal Options save accepted choices

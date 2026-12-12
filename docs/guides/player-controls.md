@@ -28,7 +28,7 @@ or encryption. Keep that interface on the trusted LAN.
 5. Leave **Allow Library title playback** off until you want to try the separate
    experimental launch workflow below.
 
-Open **Now Playing → Player controls**, or add a
+Open **Now Playing → Remote**, or add a
 [remote dashboard card](dashboard-cards.md). Check the displayed player before
 using a command. **Choose Player** changes the target of the current dialog or
 card; it does not replace the shared default.
@@ -38,6 +38,36 @@ you intend to pause. Select **Pause** once, inspect the physical player and HA's
 playback observation, then select **Resume** when appropriate. A command result
 acknowledges the request; observed player behavior is the confirmation that the
 intended action happened. This guide does not report a completed hardware test.
+
+## Use the Now Playing marquee
+
+Open **Companion → Now Playing** for the theater display. The upper-left menu
+takes you back to Library or Journal. Administrators can switch between Basic
+and Advanced there. With multiple control players, the menu also offers **Choose
+Player**.
+
+- **Standby** shows a central **Power On** button. It and the toolbar power
+  button send the same wake request. The display waits for the player to
+  respond.
+- **Ready to Play** has a larger version of the Remote’s circular directional
+  pad, with Select in the center. Menu, Back and shortcuts to Covers, Movie
+  List, Collections and Search control the player’s on-screen interface. Choose
+  **Search** to open a text-entry dialog for that player. When its search field
+  appears, type a title and press **Enter**, or use **Send** followed by
+  **Done**. The dialog also honors **Send search text while typing** in Now
+  Playing options.
+- **Playing** shows the movie, its selected Library cover and the live timeline.
+  Changing the cover in the Library also updates Now Playing and its dashboard
+  card during playback. If the Library cover is missing, Now Playing uses the
+  player’s artwork. Replay backs up 15 seconds and updates the timeline from the
+  player’s reported position. The middle transport button pauses the movie,
+  resumes it when paused, or ends intermission. Expand **Movie information** for
+  the complete overview, cast and technical details.
+- **Player unavailable** keeps the menu, Remote and Refresh in reach. Refresh
+  checks both the playback source and the control connection.
+
+The toolbar asks for confirmation before putting the theater in standby during a
+movie. Opening the full **Remote** keeps its normal one-click commands.
 
 ## Use the remote or launch a title
 

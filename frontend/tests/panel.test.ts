@@ -518,25 +518,35 @@ it("keeps unsaved journal and settings changes when a tab switch is cancelled", 
 });
 
 it("navigates the page tabs with arrow keys, Home, and End", async () => {
-  const keys = [
+  for (const [key, id] of [
     ["End", "settings"],
-    ["Home", "now-playing"],
-    ["ArrowRight", "journal"],
-    ["ArrowLeft", "now-playing"],
-  ];
-  for (const [key, id] of keys) {
+    ["ArrowLeft", "database"],
+    ["ArrowRight", "settings"],
+  ]) {
     panel
       .shadowRoot!.querySelector('[role="tablist"]')!
       .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
     await vi.waitFor(() =>
       expect(
         panel
-          .shadowRoot!.querySelector(`#page-${id}`)!
-          .getAttribute("aria-selected"),
+          .shadowRoot!.querySelector(`#page-${id}`)
+          ?.getAttribute("aria-selected"),
       ).toBe("true"),
     );
     await settle();
   }
+  panel
+    .shadowRoot!.querySelector('[role="tablist"]')!
+    .dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
+    );
+  await settle();
+  expect(
+    panel.shadowRoot!.querySelector("kaleidescape-now-playing[marquee]"),
+  ).toBeTruthy();
+  expect(
+    panel.shadowRoot!.querySelector("header, .page-navigation"),
+  ).toBeNull();
 });
 
 it("saves inline settings and returns to the Settings form with persisted values", async () => {
@@ -587,7 +597,14 @@ it("stops Now Playing polling when leaving its tab", async () => {
       transport.calls.some((call) => call.type.endsWith("/now_playing")),
     ).toBe(true),
   );
-  page("journal");
+  const marquee = panel.shadowRoot!.querySelector(
+    "kaleidescape-now-playing",
+  )!.shadowRoot!;
+  marquee.querySelector<HTMLButtonElement>("#app-menu-button")!.click();
+  await settle();
+  [...marquee.querySelectorAll<HTMLButtonElement>("nav button")]
+    .find((b) => b.textContent?.trim() === "Journal")!
+    .click();
   await waitFor("The Lantern Voyage");
   const snapshots = transport.calls.filter((call) =>
     call.type.endsWith("/now_playing"),

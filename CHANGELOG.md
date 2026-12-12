@@ -3,6 +3,26 @@
 Entries record development history. Later entries can supersede earlier
 behavior; the [documentation index](docs/README.md) owns current contracts.
 
+## Unreleased — Now Playing
+
+- Give Now Playing a full-screen theater marquee with a role-aware navigation
+  menu, persistent Remote and Power, and cached movie backdrops. Now Playing and
+  its dashboard card use the cover selected in the Library, including manual
+  cover edits.
+- Add a larger version of the Remote’s circular directional pad and player
+  shortcuts in Ready, a central Power On in Standby and a dedicated resume
+  action during Intermission. Toolbar standby during a movie asks for
+  confirmation. Search in Ready opens the Remote’s text-entry field in a
+  dedicated dialog.
+
+- Show movie progress, elapsed and remaining time, and estimated finish with
+  inline transport controls in Now Playing and dashboard cards. Replay and
+  chapter changes update the timeline from the player’s reported position.
+- Show exact-match Library metadata in Overview, Cast & Crew, and Details tabs,
+  and offer power on for a player in standby.
+- Offer compact and full dashboard card layouts and use journaling terminology
+  for automatic Journal tracking.
+
 ## Unreleased — Receipt logging
 
 - Format purchase import review counts and issues for readability; keep raw

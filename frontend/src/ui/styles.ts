@@ -26,6 +26,11 @@ export const styles = css`
     margin: auto;
     padding: 16px clamp(10px, 3vw, 40px) max(16px, env(safe-area-inset-bottom));
   }
+  main.marquee-shell {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+  }
   header {
     display: flex;
     align-items: center;
