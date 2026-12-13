@@ -159,6 +159,21 @@ export interface JournalPage {
   items: ViewingSummary[];
   revision: number;
   next_cursor: string | null;
+  focused?: ViewingSummary | null;
+}
+export type JournalMode = "calendar" | "list" | "year";
+export interface JournalMonthStats {
+  completed: number;
+  partial: number;
+  watched_seconds: number;
+}
+export interface JournalYear {
+  year: number;
+  months: JournalMonthStats[];
+  days: Record<string, number>;
+  unique_movies: number;
+  unidentified_viewings: number;
+  revision: number;
 }
 export type JournalPageSize = 10 | 25 | 100 | 500 | "all";
 export interface CalendarViewing extends ViewingSummary {
@@ -1470,10 +1485,12 @@ export class JournalClient {
     fuzzy = false,
     libraryTitleId?: string,
     limit = 25,
+    focus?: string,
   ): Promise<JournalPage> {
     return this.call({
       type: `${DOMAIN}/${libraryTitleId ? "library/viewings" : "journal/list"}`,
       ...(libraryTitleId ? { title_id: libraryTitleId } : {}),
+      ...(focus ? { focus } : {}),
       ...scopeFields(scope),
       query,
       limit,
@@ -1495,12 +1512,14 @@ export class JournalClient {
       fuzzy: boolean;
       libraryTitleId?: string;
       pageSize: JournalPageSize;
+      focus?: string;
     },
     current: () => boolean,
   ): Promise<JournalPage> {
     const items: ViewingSummary[] = [];
     let cursor = options.cursor;
     let revision: number | undefined;
+    let focused: ViewingSummary | null | undefined;
     let bytes = 0;
     const seen = new Set<string>();
     const target = options.pageSize === "all" ? 10000 : options.pageSize;
@@ -1519,32 +1538,46 @@ export class JournalClient {
         options.fuzzy,
         options.libraryTitleId,
         Math.min(100, target - items.length),
+        cursor ? undefined : options.focus,
       );
       if (!current()) throw new ApiError("not_ready");
       if (revision !== undefined && revision !== page.revision)
         throw new ApiError("refresh_required");
       revision = page.revision;
+      focused ??= page.focused;
       bytes += new TextEncoder().encode(JSON.stringify(page.items)).byteLength;
       if (items.length + page.items.length > target || bytes > 32 * 1024 * 1024)
         throw new ApiError("journal_page_too_large");
       items.push(...page.items);
-      if (target <= 100) return { ...page, items };
-      if (!page.next_cursor) return { ...page, items };
+      if (target <= 100) return { ...page, items, focused };
+      if (!page.next_cursor) return { ...page, items, focused };
       if (!page.items.length) throw new ApiError("refresh_required");
       if (items.length >= target) {
         if (options.pageSize === "all")
           throw new ApiError("journal_page_too_large");
-        return { ...page, items };
+        return { ...page, items, focused };
       }
       cursor = page.next_cursor;
     }
     throw new ApiError("not_ready");
   }
-  get(scope: Scope, viewing_id: string): Promise<Viewing> {
+  get(
+    scope: Scope,
+    viewing_id: string,
+    timeline = false,
+  ): Promise<
+    Viewing & {
+      timeline?: {
+        items: Pick<Session, "started_at" | "watched_seconds">[];
+        has_more: boolean;
+      };
+    }
+  > {
     return this.call({
       type: `${DOMAIN}/journal/get`,
       ...scopeFields(scope),
       viewing_id,
+      ...(timeline ? { timeline } : {}),
     });
   }
   calendarMonth(
@@ -1565,6 +1598,25 @@ export class JournalClient {
       ...scopeFields(scope),
       start,
       end,
+      query,
+      fuzzy,
+      ...(status ? { status } : {}),
+      ...(titleId ? { title_id: titleId } : {}),
+    });
+  }
+  journalYear(
+    scope: Scope,
+    year: number,
+    query: string,
+    status: string,
+    fuzzy: boolean,
+    titleId?: string,
+  ): Promise<JournalYear> {
+    return this.call({
+      type: `${DOMAIN}/journal/calendar/year`,
+      ...scopeFields(scope),
+      year,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       query,
       fuzzy,
       ...(status ? { status } : {}),

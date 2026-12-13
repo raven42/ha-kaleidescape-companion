@@ -45,6 +45,7 @@ export class KaleidescapeNowPlaying extends LitElement {
     playerId: {},
     compact: { type: Boolean, reflect: true },
     showControls: { type: Boolean },
+    advanced: { type: Boolean },
     marquee: { type: Boolean, reflect: true },
     navigationLocked: { type: Boolean },
     sidebarAvailable: { type: Boolean },
@@ -61,6 +62,7 @@ export class KaleidescapeNowPlaying extends LitElement {
   playerId = "";
   compact = false;
   marquee = false;
+  advanced = true;
   navigationLocked = false;
   sidebarAvailable = false;
   private menus = new ToolbarPopovers(this);
@@ -573,7 +575,7 @@ export class KaleidescapeNowPlaying extends LitElement {
   private applicationMenu() {
     return applicationNavigation(this, this.menus, "now-playing", {
       library: !!this.scope?.library_enabled,
-      admin: !!this.scope?.permissions.edit,
+      admin: this.advanced && !!this.scope?.permissions.edit,
       locked: this.navigationLocked,
       sidebar: this.sidebarAvailable,
       extras: html`${
@@ -927,6 +929,7 @@ export class KaleidescapeNowPlaying extends LitElement {
                   <dd>${LOCATION[player.location] ?? "Unknown location"}</dd>
                 </div>
                 ${
+                  this.advanced &&
                   this.scope?.permissions.edit &&
                   player.recording_paused !== undefined
                     ? html`<div>
@@ -938,7 +941,9 @@ export class KaleidescapeNowPlaying extends LitElement {
                       </div>`
                     : nothing
                 }${
-                  this.scope?.permissions.edit && player.session
+                  this.advanced &&
+                  this.scope?.permissions.edit &&
+                  player.session
                     ? html`<div>
                         <dt>This session</dt>
                         <dd>
@@ -980,6 +985,7 @@ export class KaleidescapeNowPlaying extends LitElement {
               .scope=${this.scope}
               .playerId=${this.playerId}
               .hideRefresh=${true}
+              .advanced=${this.advanced}
               .hideRemote=${true}
               .hidePlayerPicker=${this.marquee}
               .liveTyping=${this.liveTyping}

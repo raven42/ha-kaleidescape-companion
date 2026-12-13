@@ -17,12 +17,17 @@ export class ToolbarPopovers implements ReactiveController {
     );
   }
   private outside = (event: Event) => {
-    const trigger = this.trigger(this.open);
-    if (
-      !trigger?.parentElement ||
-      !event.composedPath().includes(trigger.parentElement)
-    )
-      this.close();
+    const disclosure = this.trigger(this.open)?.parentElement;
+    const path = event.composedPath();
+    if (!disclosure) return this.close();
+    if (path.includes(disclosure)) return;
+    // A switch supplied by the panel belongs to this menu through its slot.
+    const insideSlot = [...disclosure.querySelectorAll("slot")].some((slot) =>
+      slot
+        .assignedElements({ flatten: true })
+        .some((element) => path.includes(element)),
+    );
+    if (!insideSlot) this.close();
   };
   private escape = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -42,7 +47,7 @@ export class ToolbarPopovers implements ReactiveController {
       const panel = this.host.renderRoot.querySelector(`#${id}`);
       const target =
         panel?.querySelector<HTMLElement>(
-          '[aria-current="page"]:not(:disabled), select',
+          '[aria-current="page"]:not(:disabled), input:checked:not(:disabled), select',
         ) ?? panel?.querySelector<HTMLElement>("button:not(:disabled)");
       target?.focus({ preventScroll: true });
     });
@@ -68,7 +73,7 @@ export async function focusPageNavigation(
   tabId: string,
 ) {
   await host.updateComplete;
-  if (page === "library" || page === "now-playing") {
+  if (page === "library" || page === "now-playing" || page === "journal") {
     const view = host.renderRoot.querySelector<
       LitElement & { focusNavigation(): void }
     >(`kaleidescape-${page}`);
@@ -163,7 +168,8 @@ export function applicationNavigation(
 
 export const appToolbarStyles = css`
   .now-playing,
-  .fullscreen-library {
+  .fullscreen-library,
+  .fullscreen-journal {
     --accent: #80d5ed;
     --surface: #18232d;
     --line: #ffffff2e;

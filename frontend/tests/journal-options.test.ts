@@ -12,9 +12,9 @@ async function mount(transport: FixtureTransport) {
   element.scope = info;
   document.body.append(element);
   await vi.waitFor(() =>
-    expect(
-      element.shadowRoot!.querySelector<HTMLButtonElement>("button")?.disabled,
-    ).toBe(false),
+    expect(element.shadowRoot!.querySelector("dialog p")?.textContent).toMatch(
+      /(desktop|tablet|mobile)/,
+    ),
   );
   return element.shadowRoot!;
 }
@@ -66,23 +66,11 @@ it("persists Calendar view independently of the global search preference", async
   const root = await mount(transport);
   const changed = vi.fn();
   element.addEventListener("journal-options", changed);
-  expect(
-    root.querySelector<HTMLInputElement>('[name="journal_view"][value="list"]')!
-      .checked,
-  ).toBe(true);
-  expect(
-    root.querySelectorAll('[name="journal_view"][type="radio"]'),
-  ).toHaveLength(2);
-  root
-    .querySelector<HTMLInputElement>('[name="journal_view"][value="calendar"]')!
-    .click();
+  expect(root.querySelector('[name="journal_view"]')).toBeNull();
+  element.selectView("calendar");
   await vi.waitFor(() =>
     expect(transport.journalPreferences.view).toBe("calendar"),
   );
-  expect(
-    root.querySelector<HTMLInputElement>('[name="journal_view"][value="list"]')!
-      .checked,
-  ).toBe(false);
   expect(changed.mock.calls.at(-1)![0].detail).toEqual({
     fuzzy_search: true,
     view: "calendar",
@@ -99,50 +87,31 @@ it("persists Calendar view independently of the global search preference", async
   element.remove();
   const reopened = await mount(transport);
   expect(
-    reopened.querySelector<HTMLInputElement>(
-      '[name="journal_view"][value="calendar"]',
-    )!.checked,
-  ).toBe(true);
+    reopened.querySelector('[name="journal_calendar_size"]'),
+  ).not.toBeNull();
 });
 
-it("persists the Journal movie detail mode", async () => {
+it("keeps movie details in General and preserves the choice across modes", async () => {
   const transport = new FixtureTransport();
   const root = await mount(transport);
-  expect(root.querySelector("dialog fieldset legend")!.textContent).toBe(
-    "View type",
-  );
-  expect(root.querySelector('[name="journal_movie_details"]')).toBeNull();
-  root
-    .querySelector<HTMLInputElement>('[name="journal_view"][value="calendar"]')!
-    .click();
-  await element.updateComplete;
-  await vi.waitFor(() =>
-    expect(transport.journalPreferences.view).toBe("calendar"),
-  );
   const select = root.querySelector<HTMLSelectElement>(
     '[name="journal_movie_details"]',
   )!;
-  expect(select.value).toBe("full");
   select.value = "compact";
-  select.dispatchEvent(new Event("change", { bubbles: true }));
+  select.dispatchEvent(new Event("change"));
   await vi.waitFor(() =>
     expect(transport.journalPreferences.movie_details).toBe("compact"),
   );
+  element.selectView("year");
+  await element.updateComplete;
+  expect(
+    root.querySelector(
+      '[name="journal_page_size"],[name="journal_calendar_size"]',
+    ),
+  ).toBeNull();
+  expect(select.value).toBe("compact");
   element.remove();
   const reopened = await mount(transport);
-  expect(
-    reopened.querySelector<HTMLSelectElement>('[name="journal_movie_details"]')!
-      .value,
-  ).toBe("compact");
-  reopened
-    .querySelector<HTMLInputElement>('[name="journal_view"][value="list"]')!
-    .click();
-  await element.updateComplete;
-  expect(reopened.querySelector('[name="journal_movie_details"]')).toBeNull();
-  reopened
-    .querySelector<HTMLInputElement>('[name="journal_view"][value="calendar"]')!
-    .click();
-  await element.updateComplete;
   expect(
     reopened.querySelector<HTMLSelectElement>('[name="journal_movie_details"]')!
       .value,
@@ -276,16 +245,4 @@ it("saves each calendar total visibility and restores it on reopening", async ()
     expect(
       reopened.querySelector<HTMLInputElement>(`[name="${key}"]`)!.checked,
     ).toBe(false);
-});
-
-it("places view type before the mobile list filters", async () => {
-  const root = await mount(new FixtureTransport());
-  element.showListFilters = true;
-  await element.updateComplete;
-  const fieldset = root.querySelector(".view-options")!;
-  const filters = root.querySelector(".mobile-list-filters")!;
-  expect(
-    fieldset.compareDocumentPosition(filters) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
 });

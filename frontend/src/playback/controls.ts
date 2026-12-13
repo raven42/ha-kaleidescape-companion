@@ -62,6 +62,7 @@ export class DeviceControls extends LitElement {
     mode: {},
     versionId: {},
     playerId: {},
+    advanced: { type: Boolean },
     inlineRemote: { type: Boolean },
     hideRefresh: { type: Boolean },
     hideRemote: { type: Boolean },
@@ -218,6 +219,7 @@ export class DeviceControls extends LitElement {
   inlineRemote = false;
   hideRefresh = false;
   hideRemote = false;
+  advanced = true;
   hidePlayerPicker = false;
   liveTyping = false;
   remoteVisibility: RemoteVisibility = { ...DEFAULT_REMOTE_VISIBILITY };
@@ -246,6 +248,10 @@ export class DeviceControls extends LitElement {
   private locked = false;
 
   protected willUpdate(changed: PropertyValues) {
+    if (changed.has("advanced") && !this.advanced && this.acknowledge) {
+      this.acknowledge = "";
+      this.renderRoot.querySelector<HTMLDialogElement>("dialog")?.close();
+    }
     if (changed.has("liveTyping") && !this.liveTyping)
       clearTimeout(this.searchTimer);
     if (
@@ -634,6 +640,7 @@ export class DeviceControls extends LitElement {
   }
   private async discover() {
     if (
+      !this.advanced ||
       !this.scope?.permissions.edit ||
       (this.mode === "settings" && (this.settingsDisabled || !this.configured))
     )
@@ -864,18 +871,29 @@ export class DeviceControls extends LitElement {
     this.renderRoot.querySelector<HTMLDialogElement>("dialog")?.showModal();
   }
   private async reviewPending(request: string) {
-    if (!this.scope?.permissions.edit || !this.info?.can_manage) return;
+    if (
+      !this.advanced ||
+      !this.scope?.permissions.edit ||
+      !this.info?.can_manage
+    )
+      return;
     const generation = this.generation;
     this.acknowledge = request;
     this.requestUpdate();
     await this.updateComplete;
-    if (generation !== this.generation || !this.isConnected) return;
+    if (
+      generation !== this.generation ||
+      !this.isConnected ||
+      !this.acknowledge
+    )
+      return;
     this.renderRoot.querySelector<HTMLDialogElement>("dialog")?.showModal();
   }
   private async confirmReview() {
     if (
       !this.acknowledge ||
       !this.info?.can_manage ||
+      !this.advanced ||
       !this.scope?.permissions.edit
     )
       return;
@@ -999,8 +1017,8 @@ export class DeviceControls extends LitElement {
         : nothing;
     const feedback = html`
       ${this.inputDialogOpen ? nothing : this.feedback()}
-      ${blocked && !(info?.can_manage && this.scope.permissions.edit) ? html`<p class="warning">Player controls are paused. Ask an administrator to review the player.</p>` : nothing}
-      ${info?.can_manage && this.scope.permissions.edit ? info.pending.map((item) => html`<p class="warning">Player controls are paused for ${info.players.find((row) => row.id === item.player_id)?.name || "a previously selected player"}. <button type="button" ?disabled=${this.busy} @click=${() => this.reviewPending(item.request_id)}>I inspected the player…</button></p>`) : nothing}
+      ${blocked && !(this.advanced && info?.can_manage && this.scope.permissions.edit) ? html`<p class="warning">Player controls are paused. Ask an administrator to review the player.</p>` : nothing}
+      ${this.advanced && info?.can_manage && this.scope.permissions.edit ? info.pending.map((item) => html`<p class="warning">Player controls are paused for ${info.players.find((row) => row.id === item.player_id)?.name || "a previously selected player"}. <button type="button" ?disabled=${this.busy} @click=${() => this.reviewPending(item.request_id)}>I inspected the player…</button></p>`) : nothing}
     `;
     return html`<section
       class=${this.mode === "remote" ? `card control-card${this.hideRemote ? " embedded" : ""}` : "device-controls"}

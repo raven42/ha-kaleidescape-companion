@@ -31,6 +31,7 @@ class ViewportController implements ReactiveController {
     while (parent && containers.length < 32) {
       containers.push(parent);
       parent =
+        parent.assignedSlot ??
         parent.parentElement ??
         (parent.getRootNode() as ShadowRoot).host ??
         null;
@@ -59,10 +60,13 @@ class ViewportController implements ReactiveController {
     this.frame = requestAnimationFrame(() => {
       this.frame = undefined;
       if (!this.host.isConnected) return;
-      const height = Math.min(
+      const layoutHeight = Math.min(
         window.innerHeight,
-        this.viewport?.height ?? window.innerHeight,
         document.documentElement.clientHeight || window.innerHeight,
+      );
+      const height = Math.min(
+        layoutHeight,
+        this.viewport?.height ?? layoutHeight,
       );
       const top = Math.max(0, this.viewport?.offsetTop ?? 0);
       const bottom = Math.max(0, window.innerHeight - height - top);
@@ -87,25 +91,42 @@ class ViewportController implements ReactiveController {
         top + stickyTop + (header?.getBoundingClientRect().height ?? 0),
         layout?.getBoundingClientRect().top ?? 0,
       );
-      let contentBottom = top + height;
-      for (const node of this.containers.slice(1)) {
-        if (!/(auto|scroll|hidden|clip)/.test(getComputedStyle(node).overflowY))
-          continue;
+      const panel = this.host.renderRoot.querySelector("main.marquee-shell");
+      let layoutTop = 0;
+      let layoutBottom = layoutHeight;
+      for (const node of this.containers.slice(1).reverse()) {
+        const style = getComputedStyle(node);
+        const clips = /(auto|scroll|hidden|clip)/.test(style.overflowY);
+        const haPanel = panel && node.localName === "ha-panel-custom";
+        if (!clips && !haPanel) continue;
         const rect = node.getBoundingClientRect();
-        if (rect.height > 0)
-          contentBottom = Math.min(contentBottom, rect.bottom);
+        if (clips && rect.height > 0) {
+          layoutTop = Math.max(layoutTop, rect.top);
+          layoutBottom = Math.min(layoutBottom, rect.bottom);
+        }
+        // HA reserves the safe area around its panel. Apply that padding
+        // inside the outer layout bounds before intersecting the visual viewport.
+        if (haPanel) {
+          layoutTop =
+            Math.max(layoutTop, rect.top) + (parseFloat(style.paddingTop) || 0);
+          layoutBottom -= parseFloat(style.paddingBottom) || 0;
+        }
       }
-      // A panel can start below HA chrome or sit inside a shorter scroll container.
-      const library = this.host.renderRoot.querySelector("main.library-shell");
-      if (!library)
-        this.host.style.removeProperty("--companion-library-height");
+      const contentBottom = Math.min(top + height, layoutBottom);
+      if (!panel) this.host.style.removeProperty("--companion-panel-height");
       const values = {
-        ...(library
+        ...(panel
           ? {
-              "--companion-library-height": Math.max(
+              "--companion-panel-height": Math.max(
                 0,
-                contentBottom -
-                  Math.max(top, this.host.getBoundingClientRect().top),
+                Math.floor(
+                  contentBottom -
+                    Math.max(
+                      top,
+                      layoutTop,
+                      this.host.getBoundingClientRect().top,
+                    ),
+                ),
               ),
             }
           : {}),

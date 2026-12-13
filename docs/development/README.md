@@ -181,6 +181,7 @@ code.
 For disconnected fictional review, open:
 
 - `http://127.0.0.1:5173/review.html`
+- `http://127.0.0.1:5173/review.html?library=1&companion_page=journal&companion_month=2026-10`
 - `http://127.0.0.1:5173/review.html?library=1&companion_page=library`
 - `http://127.0.0.1:5173/review.html?settings=1&companion_page=settings`
 - `http://127.0.0.1:5173/review.html?collection=1&companion_page=library`

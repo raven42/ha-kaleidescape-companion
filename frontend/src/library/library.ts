@@ -214,7 +214,11 @@ export class KaleidescapeLibrary extends LitElement {
   openCriterion?: LibraryCriterion;
   dashboard?: DashboardLibrary;
   dialogOnly = false;
-  advanced = false;
+  // Standalone cards use the account’s controls when no panel mode is supplied.
+  advanced?: boolean;
+  private get showManagement() {
+    return this.advanced !== false && !!this.scope?.permissions.edit;
+  }
   sidebarAvailable = false;
   navigationLocked = false;
   coverQueue?: CoverQueue;
@@ -617,7 +621,16 @@ export class KaleidescapeLibrary extends LitElement {
       void this.initializePreferences();
       return;
     }
+    if (changed.has("advanced") && this.advanced === false) {
+      this.editLocked = this.purchaseManagerOpen = false;
+    }
     if (!this.preferencesReady) return;
+    if (
+      changed.has("advanced") &&
+      this.showManagement &&
+      this.display.show_library_cost
+    )
+      void this.loadPurchaseTotals();
     if (
       changed.has("advanced") &&
       !this.advanced &&
@@ -724,7 +737,7 @@ export class KaleidescapeLibrary extends LitElement {
             : values[key],
         ]),
       ) as typeof this.display;
-      if (this.scope?.permissions.edit && this.display.show_library_cost)
+      if (this.showManagement && this.display.show_library_cost)
         void this.loadPurchaseTotals();
       this.widths = [...(values.widths as number[])];
       this.applied = Object.fromEntries(
@@ -745,7 +758,7 @@ export class KaleidescapeLibrary extends LitElement {
         ...this.applied,
         ...normalizeUrlFilters(urlFilters ?? emptyLibraryFilters()),
       };
-      if (!this.scope?.permissions.edit)
+      if (!this.showManagement)
         this.applied.missing_purchase_information = false;
       if (urlFilters) this.clearHiddenMaintenanceFilter(urlFilters);
       this.filters = structuredClone(this.applied);
@@ -1275,7 +1288,7 @@ export class KaleidescapeLibrary extends LitElement {
       const info = await this.client.libraryInfo(this.scope);
       if (generation !== this.generation || request !== this.statusRequest)
         return;
-      if (this.scope.permissions.edit) {
+      if (this.showManagement) {
         for (const job of info.collection_jobs ?? []) {
           if (["queued", "working", "syncing"].includes(job.status))
             this.observedCollectionJobs.add(job.request_id);
@@ -1385,7 +1398,7 @@ export class KaleidescapeLibrary extends LitElement {
     return `Scrapers ${status.enabled === false ? "off" : status.running || status.active ? `running · ${status.processed}/${status.total}` : status.failed || status.error ? "error · check integration status" : "idle"} · ${status.cached_groups ?? 0} scraped`;
   }
   private async sync() {
-    if (!this.client || !this.scope?.permissions.edit || this.requesting)
+    if (!this.client || !this.scope || !this.showManagement || this.requesting)
       return;
     const generation = this.generation;
     this.requesting = true;
@@ -1621,7 +1634,7 @@ export class KaleidescapeLibrary extends LitElement {
       this.draft.missing_metadata_artwork
     );
     next.missing_purchase_information = !!(
-      this.scope?.permissions.edit && this.draft.missing_purchase_information
+      this.showManagement && this.draft.missing_purchase_information
     );
     next.recently_added = recentlyAdded;
     this.applied = next;
@@ -1845,7 +1858,7 @@ export class KaleidescapeLibrary extends LitElement {
     if (
       !this.client ||
       !this.scope?.library_enabled ||
-      !this.scope.permissions.edit ||
+      !this.showManagement ||
       (!force &&
         this.purchaseTotals &&
         this.purchaseTotals.revision === this.info?.revision)
@@ -2089,7 +2102,7 @@ export class KaleidescapeLibrary extends LitElement {
               Clear Library and cover cache
             </button>
             ${this.coverCacheMessage ? html`<small role="status">${this.coverCacheMessage}</small>` : nothing}
-            ${this.scope?.permissions.edit ? this.renderDisplayOptions(["show_library_cost"]) : nothing}
+            ${this.showManagement ? this.renderDisplayOptions(["show_library_cost"]) : nothing}
           </section>
         </div>
       </div>
@@ -2326,7 +2339,7 @@ export class KaleidescapeLibrary extends LitElement {
     </dialog>`;
   }
   private renderCollectionAction(row: LibraryTitle) {
-    if (!this.scope?.permissions.edit) return nothing;
+    if (!this.showManagement) return nothing;
     return html`<kaleidescape-library-collection-add
         slot="collection"
         .client=${this.client}
@@ -2384,6 +2397,7 @@ export class KaleidescapeLibrary extends LitElement {
       )}`;
   }
   private pendingCollection(item: LibrarySummary): CollectionJob | undefined {
+    if (!this.showManagement) return undefined;
     return this.info?.collection_jobs?.find(
       (job) =>
         job.group_id === item.id &&
@@ -2417,7 +2431,7 @@ export class KaleidescapeLibrary extends LitElement {
     return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
   }
   private warningMessage(item: LibrarySummary) {
-    if (!this.scope?.permissions.edit) return "";
+    if (!this.showManagement) return "";
     return [
       ...(item.missing_metadata_artwork ? ["Missing metadata or artwork"] : []),
       ...(item.scraper_conflict
@@ -2597,7 +2611,7 @@ export class KaleidescapeLibrary extends LitElement {
     const group = this.selected;
     const row = this.activeVersion;
     const multiple = (this.versions?.total ?? group?.version_count ?? 1) > 1;
-    const admin = this.scope?.permissions.edit;
+    const admin = this.showManagement;
     const unified = true;
     const locked = this.detailsLocked || this.checkingCollection;
     const ratings = group?.content_ratings ?? [
@@ -2654,6 +2668,7 @@ export class KaleidescapeLibrary extends LitElement {
                     ${this.compactRuntime(row?.duration_seconds ?? group.duration_seconds)}
                     ${row?.genres.length ? html` · ${row.genres.map((genre, index) => html`${index ? ", " : ""}${this.detailLink("genre", genre)}`)}` : nothing}
                   </p>
+                  <slot name="journal-entry"></slot>
                   ${this.renderWarningDetails()}
                   <div class="detail-badges movie-heading-badges">
                     ${renderFormatBadges(multiple ? group : (row ?? group), false, (value) => this.fromDetails("format", value), locked)}
@@ -2697,6 +2712,7 @@ export class KaleidescapeLibrary extends LitElement {
                           .scope=${this.scope}
                           .versionId=${row.id}
                           mode="movie"
+                          .advanced=${this.showManagement}
                           @control-lock=${(event: CustomEvent<boolean>) => {
                             if (event.detail !== this.controlLocked) {
                               this.controlLocked = event.detail;
@@ -3140,7 +3156,7 @@ export class KaleidescapeLibrary extends LitElement {
     </span>`;
   }
   private renderDiagnostics() {
-    const admin = this.scope?.permissions.edit;
+    const admin = this.showManagement;
     return html`${admin && this.info ? html`<span class="footer-admin">${counted(this.info.collection_count, "collection")}${this.info.artwork_enabled ? ` · Artwork ${((this.info.artwork_bytes ?? 0) / 1048576).toFixed(1)} MiB` : ""}${this.display.show_library_cost ? ` · Library cost ${this.purchaseAmount("library_cost")}` : ""} · Synced ${this.date(this.info.last_synced_at)}</span>` : nothing}
     ${admin && this.info?.metadata ? html`<span class="scraper-status footer-admin">${this.scraperSummary()}</span>` : nothing}
     ${admin && (this.info?.collection_jobs ?? []).some((job) => ["queued", "working", "syncing"].includes(job.status)) ? html`<span class="collection-queue-status">Collection changes: ${this.info?.collection_jobs?.filter((job) => job.status === "queued").length ?? 0} queued · ${this.info?.collection_jobs?.filter((job) => ["working", "syncing"].includes(job.status)).length ?? 0} in progress</span>` : nothing}`;
@@ -3397,7 +3413,7 @@ export class KaleidescapeLibrary extends LitElement {
     const activeFilters = criteria.length;
     const step = this.page?.limit ?? this.requestLimit;
     const paging = this.loading || !!this.layoutTimer;
-    const admin = this.scope?.permissions.edit;
+    const admin = this.showManagement;
     return html`${this.dashboard ? nothing : this.renderCriteria(criteria)}
       <div class="library-notifications" aria-label="Library notifications">
         ${this.cachedUnverified ? html`<p role="status">${this.loading ? "Checking cached Library…" : "Cached Library could not be refreshed. Use Refresh cached data to retry."}</p>` : nothing}
@@ -3482,7 +3498,7 @@ export class KaleidescapeLibrary extends LitElement {
             : nothing
         }
         ${
-          this.collectionToast
+          admin && this.collectionToast
             ? html`<div
                 class=${`collection-toast library-notification notification-${this.collectionToastSeverity}`}
                 role="status"
@@ -3589,6 +3605,7 @@ export class KaleidescapeLibrary extends LitElement {
             this.cachedUnverified,
             this.client,
             this.scope,
+            this.showManagement,
             this.coverQueue ?? this.covers,
             this.info?.collection_jobs,
             this.movieStatusLabels,

@@ -277,17 +277,17 @@ it("routes compact calendar Options and Add viewing to the shared dialogs", asyn
   await mount();
   modalClose(calendarRoot().querySelector("dialog")!).click();
   await panel.updateComplete;
-  const shortcuts = root().querySelector("kaleidescape-journal-calendar")!;
-  shortcuts
-    .querySelector<HTMLButtonElement>('[aria-label="Journal options"]')!
+  root()
+    .querySelector<HTMLButtonElement>('[aria-controls="journal-more"]')!
     .click();
+  button(root(), "Journal options…").click();
   const options = root().querySelector(
     "kaleidescape-journal-options",
   )!.shadowRoot!;
   expect(options.querySelector("dialog")!.open).toBe(true);
   expect(options.textContent).not.toContain("Refresh Journal");
   modalClose(options).click();
-  shortcuts
+  root()
     .querySelector<HTMLButtonElement>('[aria-label="Add viewing"]')!
     .click();
   await vi.waitFor(() => expect(editor().open).toBe(true));

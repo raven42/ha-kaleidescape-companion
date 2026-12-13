@@ -21,7 +21,10 @@
   </style>
   <aside>
     UI test fixture · Fictional records · Changes stay in this page's memory ·
-    <a href="?library=1">Administrator Library</a> ·
+    <a href="?library=1&amp;companion_page=journal&amp;companion_month=2026-10"
+      >Journal</a
+    >
+    · <a href="?library=1">Administrator Library</a> ·
     <a href="?library=1&amp;role=reader">Household reader Library</a> ·
     <a href="?library=1&amp;titles=1200">1,200-title Library</a> ·
     <a href="?settings=1&amp;companion_page=settings">Settings workspace</a> ·
@@ -39,6 +42,9 @@
     import { JournalClient } from "../src/core/api.ts";
     const parameters = new URLSearchParams(location.search);
     const transport = new FixtureTransport();
+    if (parameters.get("companion_page") === "journal") {
+      transport.journalPreferences.view = "calendar";
+    }
     if (parameters.get("database") === "1") {
       transport.databaseLibraryRows = [
         {

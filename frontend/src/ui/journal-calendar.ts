@@ -19,12 +19,13 @@ import type { CalendarStatus } from "./journal-view";
 import { calendarStyles } from "./journal-calendar.styles";
 import { HoverGate, placePreview, previewContent } from "./movie-preview";
 export { previewPosition } from "./movie-preview";
+import { actionIcon } from "./action-icons";
 import { closeButton, dismissBackdrop } from "./dialog";
 import "../library/library";
 import { unifiedMovieDialog, watchMovieDialogMode } from "./movie-dialog-mode";
 
 export function dayKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 export function calendarMonth(
@@ -110,6 +111,9 @@ export class JournalCalendar extends LitElement {
     editable: { type: Boolean },
     rememberUrl: { type: Boolean },
     detailsOnly: { type: Boolean },
+    month: { attribute: false },
+    active: { type: Boolean },
+    journalNavigation: { type: Boolean },
   };
   static styles = [styles, libraryStyles, calendarStyles];
   client?: JournalClient;
@@ -133,7 +137,9 @@ export class JournalCalendar extends LitElement {
   private fittedSize = 180;
   private resizeObserver?: ResizeObserver;
   private layoutFrame?: number;
-  private month = calendarMonth();
+  month = calendarMonth();
+  active = true;
+  journalNavigation = false;
   private items: CalendarViewing[] = [];
   private totals?: { viewing_count: number; watched_seconds: number };
   private loading = false;
@@ -206,14 +212,18 @@ export class JournalCalendar extends LitElement {
         void this.openViewing(row);
       }
     });
-    if (this.detailsOnly) return;
+    if (this.detailsOnly || this.hasAttribute("data-fullscreen")) return;
     window.addEventListener("resize", this.scheduleLayout);
     window.visualViewport?.addEventListener("resize", this.scheduleLayout);
-    this.rememberMonth();
     this.requestUpdate();
   }
   protected updated() {
-    if (!this.isConnected || this.detailsOnly) return;
+    if (
+      !this.isConnected ||
+      this.detailsOnly ||
+      this.hasAttribute("data-fullscreen")
+    )
+      return;
     if (!this.resizeObserver) {
       this.resizeObserver = new ResizeObserver(this.scheduleLayout);
       this.resizeObserver.observe(this);
@@ -260,7 +270,7 @@ export class JournalCalendar extends LitElement {
         0,
       ).getDate();
       const weeks = Math.ceil((first.getDay() + days) / 7);
-      const size = Math.max(48, Math.floor((viewport - top - reserve) / weeks));
+      const size = Math.max(52, Math.floor((viewport - top - reserve) / weeks));
       if (size !== this.fittedSize) {
         this.fittedSize = size;
         this.requestUpdate();
@@ -276,7 +286,7 @@ export class JournalCalendar extends LitElement {
       this.privacy = privacy;
       this.boundClient = this.client;
     }
-    if (this.detailsOnly) return;
+    if (this.detailsOnly || !this.active) return;
     const signature = JSON.stringify([
       privacy,
       this.scope?.revision,
@@ -288,6 +298,7 @@ export class JournalCalendar extends LitElement {
     ]);
     if (signature === this.signature) return;
     this.signature = signature;
+    if (changed.has("month")) this.rememberMonth();
     this.monthLoad = this.load();
   }
   disconnectedCallback() {
@@ -380,17 +391,21 @@ export class JournalCalendar extends LitElement {
   /** Footer status is owned by the enclosing Journal, not a second calendar bar. */
   private notifyStatus() {
     if (!this.isConnected) return;
+    const monthKey = dayKey(this.month).slice(0, 7);
     const detail: CalendarStatus = {
       month: this.month.toLocaleDateString(undefined, {
         month: "long",
         year: "numeric",
       }),
+      monthStart: this.month,
       monthName: this.month.toLocaleDateString(undefined, { month: "long" }),
       count: this.totals?.viewing_count,
       watchedSeconds: this.totals?.watched_seconds,
       loading: this.loading,
       error: this.error,
-      empty: !this.items.length,
+      empty: !this.items.some((row) =>
+        calendarDays(row).some(({ day }) => day.startsWith(monthKey)),
+      ),
     };
     this.dispatchEvent(
       new CustomEvent("calendar-status", {
@@ -420,7 +435,6 @@ export class JournalCalendar extends LitElement {
       this.month.getMonth() + delta,
       1,
     );
-    this.rememberMonth();
     this.requestUpdate();
   }
   private swipeGrid() {
@@ -567,7 +581,6 @@ export class JournalCalendar extends LitElement {
     if (this.swipeAnimating) return;
     const now = new Date();
     this.month = new Date(now.getFullYear(), now.getMonth(), 1);
-    this.rememberMonth();
     this.requestUpdate();
   }
   private rememberMonth() {
@@ -730,6 +743,7 @@ export class JournalCalendar extends LitElement {
         else show(null, "Movie details are unavailable.");
       },
       hover,
+      this.journalNavigation ? 325 : 500,
     );
   }
   private positionPreview = () => {
@@ -888,6 +902,19 @@ export class JournalCalendar extends LitElement {
     );
     this.requestUpdate();
   }
+  private inspectEntry() {
+    if (!this.selected || !this.journalNavigation || this.disabled) return;
+    const id = this.selected.id;
+    this.closeDetails();
+    this.dispatchEvent(
+      new CustomEvent("inspect-viewing", {
+        detail: id,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    this.requestUpdate();
+  }
   private editViewing() {
     if (
       !this.selected ||
@@ -1004,6 +1031,7 @@ export class JournalCalendar extends LitElement {
               </div>`
             : nothing
         }
+        ${viewing && this.journalNavigation ? html`<button type="button" ?disabled=${this.disabled} @click=${this.inspectEntry}>View Journal Entry</button>` : nothing}
         ${
           viewing && this.editable && this.scope?.permissions.edit
             ? html`<div class="dialog-footer">
@@ -1040,7 +1068,8 @@ export class JournalCalendar extends LitElement {
                 this.detailError = event.detail;
                 this.requestUpdate();
               }}
-            ></kaleidescape-library>`
+              >${this.journalNavigation ? html`<button slot="journal-entry" type="button" ?disabled=${this.disabled} @click=${this.inspectEntry}>View Journal Entry</button>` : nothing}</kaleidescape-library
+            >`
           : nothing
       }`;
   }
@@ -1050,9 +1079,10 @@ export class JournalCalendar extends LitElement {
       month = this.month.getMonth();
     const first = new Date(year, month, 1),
       days = new Date(year, month + 1, 0).getDate();
-    const count = Math.ceil((first.getDay() + days) / 7) * 7;
+    const weeks = Math.ceil((first.getDay() + days) / 7);
+    const fitPanel = this.fitScreen && this.hasAttribute("data-fullscreen");
     const cells = Array.from(
-      { length: count },
+      { length: weeks * 7 },
       (_, index) => new Date(year, month, index - first.getDay() + 1),
     );
     const byDay = new Map<string, { row: CalendarViewing; phase: string }[]>();
@@ -1066,62 +1096,68 @@ export class JournalCalendar extends LitElement {
           ?disabled=${this.disabled || (year <= 100 && month === 0)}
           @click=${() => this.move(-1)}
         >
-          ←
+          ${actionIcon("previous")}
         </button>
-        <slot name="mobile-add"></slot>
         <h2 aria-live="polite">
-          <span class="month-full"
-            >${this.month.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span
-          >
-          <span class="month-compact"
-            >${Array.from(
-              this.month.toLocaleDateString(undefined, { month: "short" }),
-            )
-              .slice(0, 3)
-              .join("")}
-            ${year}</span
-          >
+          <label class="month-picker">
+            <span
+              >${this.month.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span
+            >
+            <input
+              type="month"
+              aria-label="Choose month and year"
+              min="0100-01"
+              max="9998-12"
+              .value=${dayKey(this.month).slice(0, 7)}
+              ?disabled=${this.disabled}
+              @click=${(event: Event) => {
+                const input = event.target as HTMLInputElement;
+                try {
+                  input.showPicker?.();
+                } catch {
+                  /* Native input remains keyboard-editable. */
+                }
+              }}
+              @change=${(event: Event) => {
+                const value = (event.target as HTMLInputElement).value;
+                if (
+                  /^\d{4}-(0[1-9]|1[0-2])$/.test(value) &&
+                  Number(value.slice(0, 4)) >= 100 &&
+                  Number(value.slice(0, 4)) <= 9998
+                )
+                  this.month = calendarMonth(`?companion_month=${value}`);
+              }}
+            />
+          </label>
         </h2>
+        <button
+          aria-label="Next month"
+          ?disabled=${this.disabled || (year >= 9998 && month === 11)}
+          @click=${() => this.move(1)}
+        >
+          ${actionIcon("next")}
+        </button>
         <button
           type="button"
           aria-label="Go to current month"
           ?disabled=${this.disabled}
           @click=${this.today}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="5" width="18" height="16" rx="2" />
-            <path
-              d="M7 3v4M17 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"
-            />
-          </svg>
-        </button>
-        <slot name="mobile-options"></slot>
-        <button
-          aria-label="Next month"
-          ?disabled=${this.disabled || (year >= 9998 && month === 11)}
-          @click=${() => this.move(1)}
-        >
-          →
+          Today
         </button>
       </div>
-      <div class="calendar-scroll">
+      <div class="calendar-scroll" ?data-fit=${fitPanel}>
         <div
           class="month-grid"
           @pointerdown=${this.swipeDown}
           @pointermove=${this.swipeMove}
           @pointerup=${(event: PointerEvent) => this.swipeEnd(event)}
           @pointercancel=${(event: PointerEvent) => this.swipeEnd(event, true)}
-          style=${`--calendar-day-size:${this.fitScreen ? this.fittedSize : this.daySize}px`}
+          style=${
+            fitPanel
+              ? `--calendar-weeks:${weeks}`
+              : `--calendar-day-size:${this.fitScreen ? this.fittedSize : this.daySize}px`
+          }
           aria-label="Viewing calendar"
           aria-busy=${this.loading}
         >

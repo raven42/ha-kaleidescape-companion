@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import type { JournalInfo } from "../core/api";
+import { toolbarSearch, viewSelector } from "../ui/browse-toolbar";
 import { actionIcon } from "../ui/action-icons";
 import { applicationNavigation, ToolbarPopovers } from "../ui/app-navigation";
 
@@ -46,7 +47,7 @@ export class LibraryToolbar extends LitElement {
   };
   scope?: JournalInfo;
   actions!: LibraryActions;
-  advanced = false;
+  advanced?: boolean;
   navigationLocked = false;
   sidebarAvailable = false;
   ready = false;
@@ -76,58 +77,20 @@ export class LibraryToolbar extends LitElement {
     );
   }
   private search() {
-    return html`<form
-        role="search"
-        id="library-search"
-        class="inline-library-search"
-        ?inert=${!this.expanded}
-        aria-hidden=${!this.expanded}
-        @submit=${(event: Event) => {
-          event.preventDefault();
-          this.actions.search(this.query, true);
-        }}
-      >
-        <input
-          name="library_query"
-          type="search"
-          aria-label="Search titles, actors or directors"
-          placeholder="Search titles, actors or directors"
-          maxlength="500"
-          .value=${live(this.query)}
-          @input=${(event: Event) => {
-            this.query = (event.target as HTMLInputElement).value;
-            this.actions.search(this.query, false);
-          }}
-        />
-        <button
-          type="button"
-          class="clear-query"
-          ?hidden=${!this.query && !this.appliedQuery}
-          @click=${() => {
-            this.query = "";
-            this.actions.search("", true);
-            this.querySelector<HTMLInputElement>(
-              '[name="library_query"]',
-            )?.focus();
-          }}
-        >
-          Clear<span class="visually-hidden"> search</span>
-        </button>
-      </form>
-      <button
-        type="button"
-        class="toolbar-button"
-        id="library-search-button"
-        aria-label=${this.expanded ? "Close search" : "Search Library"}
-        title=${this.expanded ? "Close search" : "Search Library"}
-        aria-controls="library-search"
-        aria-expanded=${this.expanded}
-        data-active=${!!this.appliedQuery}
-        ?disabled=${!this.ready}
-        @click=${() => this.setSearch(!this.expanded)}
-      >
-        ${actionIcon(this.expanded ? "clear" : "search")}
-      </button>`;
+    return toolbarSearch(
+      "Library",
+      "library_query",
+      "Search titles, actors or directors",
+      this.expanded,
+      this.ready,
+      this.query,
+      this.appliedQuery,
+      (query, immediate) => {
+        this.query = query;
+        this.actions.search(query, immediate);
+      },
+      (open) => this.setSearch(open),
+    );
   }
   private sortMenu() {
     const label = SORTS.find(([key]) => key === this.sort)?.[1] ?? "Title";
@@ -210,29 +173,19 @@ export class LibraryToolbar extends LitElement {
         class="menu-popover"
         ?hidden=${this.menus.open !== "library-more"}
       >
-        <fieldset class="view-selector" ?disabled=${!this.ready}>
-          <legend>View</legend>
-          <div class="view-segments">
-            ${(["covers", "list"] as const).map(
-              (mode) =>
-                html`<label>
-                  <input
-                    type="radio"
-                    name="library_view"
-                    value=${mode}
-                    .checked=${this.view === mode}
-                    @change=${() => {
-                      this.menus.close(true);
-                      this.actions.view(mode);
-                    }}
-                  />
-                  <span
-                    >${actionIcon(mode === "covers" ? "grid" : "list")}${mode === "covers" ? "Cover" : "List"}</span
-                  >
-                </label>`,
-            )}
-          </div>
-        </fieldset>
+        ${viewSelector(
+          "library_view",
+          this.view,
+          [
+            ["covers", "Cover", "grid"],
+            ["list", "List", "list"],
+          ],
+          this.ready,
+          (mode) => {
+            this.menus.close(true);
+            this.actions.view(mode);
+          },
+        )}
         <div class="menu-group">
           <button
             type="button"
@@ -262,7 +215,7 @@ export class LibraryToolbar extends LitElement {
             Refresh cached data
           </button>
           ${
-            this.scope?.permissions.edit
+            this.advanced !== false && this.scope?.permissions.edit
               ? html`<button
                   type="button"
                   ?disabled=${!this.ready || this.syncBusy}
@@ -297,7 +250,7 @@ export class LibraryToolbar extends LitElement {
     >
       ${applicationNavigation(this, this.menus, "library", {
         library: !!this.scope?.library_enabled,
-        admin: this.advanced && !!this.scope?.permissions.edit,
+        admin: !!this.advanced && !!this.scope?.permissions.edit,
         locked: this.navigationLocked,
         sidebar: this.sidebarAvailable,
       })}

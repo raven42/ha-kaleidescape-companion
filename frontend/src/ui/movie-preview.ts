@@ -131,6 +131,34 @@ export class HoverGate<T> {
     } else fetch();
   }
 }
+export function previewHeading(
+  title: string,
+  movie: Pick<
+    CalendarMovie,
+    "rating" | "duration_seconds" | "genres" | "actors"
+  > | null,
+  fallbackRuntime: number | null = null,
+  year?: number | null,
+  artwork?: unknown,
+  error = "",
+) {
+  const runtime = movie?.duration_seconds ?? fallbackRuntime;
+  const facts = [
+    year,
+    movie?.rating,
+    runtime == null ? null : `${Math.round(runtime / 60)} min`,
+  ].filter(Boolean);
+  return html`<div class="preview-heading">
+    <div class="preview-poster">${artwork}</div>
+    <div class="preview-metadata">
+      <strong>${title}</strong>
+      ${facts.length ? html`<p>${facts.join(" · ")}</p>` : ""}
+      ${movie?.genres?.length ? html`<p>${movie.genres.join(", ")}</p>` : ""}
+      ${movie?.actors?.length ? html`<p class="preview-cast"><strong>Cast:</strong> ${movie.actors.slice(0, 5).join(", ")}</p>` : ""}
+      ${error ? html`<p>${error}</p>` : ""}
+    </div>
+  </div>`;
+}
 export function previewContent(
   title: string,
   movie: Pick<
@@ -145,22 +173,8 @@ export function previewContent(
 ) {
   const runtime = movie?.duration_seconds ?? fallbackRuntime;
   if (variant === "list") {
-    const facts = [
-      year,
-      movie?.rating,
-      runtime == null ? null : `${Math.round(runtime / 60)} min`,
-    ].filter(Boolean);
-    return html`<div class="preview-heading">
-        <div class="preview-poster">${artwork}</div>
-        <div class="preview-metadata">
-          <strong>${title}</strong>
-          ${facts.length ? html`<p>${facts.join(" · ")}</p>` : ""}
-          ${movie?.genres?.length ? html`<p>${movie.genres.join(", ")}</p>` : ""}
-          ${movie?.actors?.length ? html`<p class="preview-cast"><strong>Cast:</strong> ${movie.actors.slice(0, 5).join(", ")}</p>` : ""}
-          ${error ? html`<p>${error}</p>` : ""}
-        </div>
-      </div>
-      ${movie?.synopsis ? html`<p class="preview-synopsis">${movie.synopsis}</p>` : ""}`;
+    return html`${previewHeading(title, movie, fallbackRuntime, year, artwork, error)}
+    ${movie?.synopsis ? html`<p class="preview-synopsis">${movie.synopsis}</p>` : ""}`;
   }
   return html`<strong>${title}</strong> ${
       error
@@ -219,5 +233,31 @@ export const moviePreviewStyles = css`
   }
   .movie-preview p {
     margin: 6px 0 0;
+  }
+  .list-preview .preview-heading {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .list-preview .preview-poster {
+    flex: 0 0 110px;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 5px;
+  }
+  .list-preview .preview-metadata {
+    min-width: 0;
+  }
+  .list-preview .preview-cast,
+  .list-preview .preview-synopsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .list-preview .preview-cast {
+    -webkit-line-clamp: 3;
+  }
+  .list-preview .preview-synopsis {
+    -webkit-line-clamp: 5;
   }
 `;

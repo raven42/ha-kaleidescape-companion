@@ -53,6 +53,7 @@ USER_OPERATIONS = frozenset(
         "journal/get",
         "journal/calendar",
         "journal/calendar/get",
+        "journal/calendar/year",
         "library/info",
         "library/list",
         "library/versions",
@@ -90,7 +91,20 @@ def async_register_commands(hass: HomeAssistant) -> None:
         "info": {},
         "about/sensors": scoped,
         "journal/create": {**mutations, p.Required("data"): dict},
-        "journal/get": {**scoped, p.Required("viewing_id"): str},
+        "journal/get": {
+            **scoped,
+            p.Required("viewing_id"): str,
+            p.Optional("timeline"): bool,
+        },
+        "journal/calendar/year": {
+            **scoped,
+            p.Required("year"): int,
+            p.Required("timezone"): str,
+            p.Optional("query", default=""): str,
+            p.Optional("status"): str,
+            p.Optional("fuzzy", default=False): bool,
+            p.Optional("title_id"): str,
+        },
         "journal/calendar": {
             **scoped,
             p.Required("start"): str,
@@ -230,6 +244,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         "purchases/auto_match": scoped,
         "library/viewings": {
             **scoped,
+            p.Optional("focus"): str,
             p.Required("title_id"): str,
             p.Optional("query", default=""): str,
             p.Optional("status"): str,
@@ -376,6 +391,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         },
         "journal/list": {
             **scoped,
+            p.Optional("focus"): str,
             p.Optional("query"): str,
             p.Optional("status"): str,
             p.Optional("limit"): int,
@@ -904,6 +920,7 @@ async def async_handle(
                             descending=msg["descending"],
                             fuzzy=msg["fuzzy"],
                             library_scope=(library.source, msg["title_id"]),
+                            focus=msg.get("focus"),
                         )
                         if not admin:
                             result["items"] = [
@@ -1225,7 +1242,11 @@ async def async_handle(
                         msg["confirmation"],
                         actor_id=user.id,
                     )
-                case "journal/calendar" | "journal/calendar/get":
+                case (
+                    "journal/calendar"
+                    | "journal/calendar/get"
+                    | "journal/calendar/year"
+                ):
                     entry = hass.config_entries.async_get_entry(msg["entry_id"])
                     enabled = entry is not None and (entry.options or entry.data).get(
                         "library_enabled", False
@@ -1234,7 +1255,17 @@ async def async_handle(
                         get_library(hass, msg["entry_id"], runtime) if enabled else None
                     )
                     source = library.source if library else None
-                    if operation.endswith("/get"):
+                    if operation.endswith("/year"):
+                        result = await repository.async_journal_year(
+                            msg["year"],
+                            msg["timezone"],
+                            msg["query"],
+                            msg.get("status"),
+                            msg["fuzzy"],
+                            source,
+                            msg.get("title_id"),
+                        )
+                    elif operation.endswith("/get"):
                         result = await repository.async_calendar_details(
                             msg["viewing_id"], source
                         )
@@ -1252,6 +1283,15 @@ async def async_handle(
                     result = await repository.async_get(msg["viewing_id"])
                     if not admin:
                         result = public_viewing(result)
+                    if msg.get("timeline"):
+                        evidence = await repository.async_sessions(msg["viewing_id"])
+                        result["timeline"] = {
+                            "items": [
+                                {k: row[k] for k in ("started_at", "watched_seconds")}
+                                for row in evidence["items"]
+                            ],
+                            "has_more": evidence["has_more"],
+                        }
                 case "journal/sessions":
                     result = await repository.async_sessions(msg["viewing_id"])
                 case "now_playing":
@@ -1267,6 +1307,7 @@ async def async_handle(
                         sort=msg.get("sort", "completed_at"),
                         descending=msg.get("descending", True),
                         fuzzy=msg.get("fuzzy", False),
+                        focus=msg.get("focus"),
                     )
                     if not admin:
                         result["items"] = [

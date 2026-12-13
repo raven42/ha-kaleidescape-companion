@@ -19,20 +19,31 @@ scans and intermissions do not accrue time. A credits indication completes a
 viewing only after the configured minimum main-content time. Missing runtime can
 delay recording when the minimum-runtime filter is enabled.
 
-Open **Journal** to browse the list or calendar. Search temporarily displays a
-list; clearing it restores your selected view. **Today** returns the calendar to
-the current month. A partial viewing may resume for the same player/content
-within the configured window; a completed viewing followed by playback is a
-rewatch. Same titles alone do not merge records.
+Open **Journal → More** to choose **Calendar**, **List** or **Year**. The choice
+saves for your HA user and display profile. Search for a title or filter by
+completion status from the toolbar in any view.
 
-In list view, select an entry to see its viewing details. If the entry has a
-Library link, select the movie title in the details pane to open movie details.
-Choose the number of entries per page in **Journal → Options**; All shows all
-matching entries up to the 10,000-entry and 32 MiB safety limits.
+- **Calendar** shows the posters for each day. Select the month heading to jump
+  to another month, or **Today** to return to the current local month. Open a
+  poster and choose **View Journal Entry** to inspect that particular viewing,
+  including when you have watched the same movie more than once.
+- **List** opens with your selected viewing or the most recent match. Select a
+  row to see its recorded times and sessions. On a phone, **Back to viewings**
+  returns to the list. A linked movie title opens its Library details.
+- **Year** shows all twelve months. Brighter days have more viewings. Select a
+  month to open its poster calendar. **More → Viewing insights** shows monthly
+  viewing counts, recorded watch time and completion rate for the selected year
+  and filters.
 
-The calendar footer can show viewing counts for the selected month, the current
-year to date, and all time. Use **Journal → Options** to show or hide each total
-for your current display profile.
+**More → Journal options** controls the movie details dialog and settings for
+the active view. In List, choose the page size or **All** (up to 10,000 entries
+and 32 MiB). In Calendar, choose the poster size, month fitting, hover preview
+and footer counts. Those footer counts cover the selected month, current year to
+date and all time across the entire Journal. **More → Journal status** shows
+totals and, for administrators in Advanced mode, storage diagnostics.
+
+A partial viewing may resume for the same player and content within the
+configured window. Playback after completion creates a separate viewing.
 
 If no viewing appears, confirm the three source entities, tracking state and
 usable runtime before retrying playback. Interrupted observations preserve
