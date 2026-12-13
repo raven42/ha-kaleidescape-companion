@@ -1,3 +1,4 @@
+import { journalButton as button } from "./journal-helpers";
 /** Both Journal editors require exact Library selection for movie changes. */
 import { afterEach, expect, it, vi } from "vitest";
 import "../src/ui/panel";
@@ -8,11 +9,6 @@ import { titlePicker } from "./manual-helpers";
 
 let panel: KaleidescapePanel;
 afterEach(() => panel?.remove());
-const button = (root: ParentNode, text: string) =>
-  [...root.querySelectorAll<HTMLButtonElement>("button")].find(
-    (node) => node.textContent?.trim() === text,
-  )!;
-
 it.each(["list", "calendar"])(
   "requires a Library suggestion and updates the exact movie link from the %s editor",
   async (view) => {
@@ -67,16 +63,16 @@ it.each(["list", "calendar"])(
           false,
         ),
       );
-      button(calendar.shadowRoot!, "Edit viewing").click();
+      button(calendar.shadowRoot!, "Edit viewing")!.click();
     } else {
       await vi.waitFor(() =>
         expect(button(root, "The Lantern Voyage")).toBeDefined(),
       );
-      button(root, "The Lantern Voyage").click();
+      button(root, "The Lantern Voyage")!.click();
       await vi.waitFor(() =>
         expect(button(root, "Edit viewing")).toBeDefined(),
       );
-      button(root, "Edit viewing").click();
+      button(root, "Edit viewing")!.click();
     }
     const editor = root.querySelector<HTMLDialogElement>("#journal-editor")!;
     await vi.waitFor(() => expect(editor.open).toBe(true));

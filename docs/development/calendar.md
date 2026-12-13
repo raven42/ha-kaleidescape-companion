@@ -2,12 +2,11 @@
 
 ## Journal month view
 
-Open **Journal → Options → View type** to switch between the entry list and a
-monthly calendar. This choice saves immediately for your HA user. Previous and
-next arrows move one month; **Today** returns to the current local month. The
-calendar grid also accepts horizontal touch swipes: left for the next month and
-right for the previous month. The grid and covers follow the gesture, then the
-new month slides into view; reduced-motion settings skip the transitions.
+Open **Journal → More → Calendar**. The mode saves immediately for the HA user's
+display profile. The month heading opens a month picker. Previous and next move
+one month, and **Today** returns to the current local month. The grid supports
+horizontal touch swipes with reduced-motion support.
+
 Vertical scrolling and cover taps remain available. The selected
 `companion_month=YYYY-MM` stays in the URL across reloads and reopening.
 Invalid/missing months start at the current month. This view reads the local
@@ -16,20 +15,18 @@ household readers share the same calendar.
 
 With Calendar view enabled, Options also offers **Calendar size** (60–320 px day
 rows, initially 180 px) and **Fit month to screen**. Dragging the slider updates
-covers immediately and saves when released. Fit sizes the rows to the available
-viewport height, accounting for the header, footer and number of weeks; it
-follows window resizing and month navigation. Turning Fit off restores the saved
-slider size. Extremely small screens may still require scrolling to keep dates
-and covers usable. These choices save separately for each HA user and display
+covers immediately and saves when released. In the Journal panel, Fit divides
+the space below the weekdays and above the footer equally among the month's
+four, five or six weeks. The posters scale with their cells when the phone
+rotates or the available height changes. Turning Fit off restores the saved row
+height and lets the calendar scroll. Dashboard cards size themselves within
+their own layout. These choices save separately for each HA user and display
 profile.
 
-Qualifying playback appears on its browser-local date, including incomplete
-viewings unless excluded by the Library movie filter. An active search
-temporarily displays list results, using the saved fuzzy-search preference,
-without changing the saved Calendar view. Clear it with the desktop input's
-clear button or the mobile search field to return to the selected month. The
-status filter is available in list view and does not filter the calendar; its
-selection is retained when returning to the list. Deleted entries are excluded.
+Qualifying playback appears on its browser-local date. The Journal shares title
+search, completion status and the Library movie filter across Calendar, List,
+Year and Insights. Deleted entries are excluded.
+
 Each viewing has a poster; same-day posters overlap diagonally with about 15% of
 each rear cover exposed. Hover or keyboard focus brings that poster forward and
 animates it to 105% of its normal size. Poster stacks keep portrait proportions
@@ -48,12 +45,22 @@ The optional **Show movie preview on hover or focus** setting is off by default
 and saved per user and display profile. A preview shows rating, runtime, genres,
 up to five cast members and synopsis, with placeholders for unavailable data. It
 reads the same authenticated, source-scoped calendar details as the compact
-dialog. A hover starts the read after 400 ms and shows the preview after 500 ms
-once the data arrives; keyboard focus starts the read immediately. Leaving the
-cover cancels a pending preview. It never contacts the device or an external
-provider. Synopsis is public Library metadata and is bounded by the existing
-display snapshot limit. Escape dismisses the preview. On touch devices, open the
-poster normally for details.
+dialog. Journal hover previews open after 325 ms when data is available. The
+dashboard card uses 500 ms. The read starts 100 ms before the hover delay
+expires, or immediately on keyboard focus. Leaving the cover cancels a pending
+preview. It never contacts the device or an external provider. Synopsis is
+public Library metadata and is bounded by the existing display snapshot limit.
+Escape dismisses the preview. On touch devices, open the poster normally for
+details.
+
+In Year, each month is one tab stop. Hover or focus previews the month's
+matching movie titles. Hovering a highlighted date shows the viewing and its
+linked cover and movie facts. Left/Right steps through active dates and the
+month summary. Up/Down steps through same-day viewings. Clicking or pressing
+Enter opens the month. Year previews reuse the filtered month read and local
+poster-date rules. A linked movie detail is requested only when its viewing is
+previewed. Moving to another year, changing scope or filters, or refreshing
+invalidates the preview data.
 
 A day qualifies for a partial poster when a recorded session on that day meets
 the configured minimum partial viewing time (ten minutes by default). A
@@ -93,7 +100,9 @@ movie details instead. When Library is disabled or the exact link is
 unavailable, the compact viewing details remain available. The compact dialog
 shows artwork, rating, cast, directors, genres, runtime, year, format/version
 badges, watched minutes and status; it omits purchase and detection details.
-Close, Escape or a backdrop click dismisses the popup.
+**View Journal Entry** carries the poster's viewing ID to List from either
+Journal dialog. The dashboard card keeps its standalone movie details. Close,
+Escape or a backdrop click dismisses the popup.
 
 Administrators in Advanced mode can choose **edit** in the expanded Journal
 heading of the full dialog, then choose an entry if there is more than one, or

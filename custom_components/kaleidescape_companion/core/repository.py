@@ -1677,6 +1677,30 @@ class JournalRepository:
             title_id,
         )
 
+    async def async_journal_year(
+        self,
+        year,
+        timezone,
+        query="",
+        viewing_status=None,
+        fuzzy=False,
+        source=None,
+        title_id=None,
+    ):
+        from .journal_calendar import year_activity
+
+        return await self._call(
+            self._search_read,
+            year_activity,
+            year,
+            timezone,
+            query,
+            viewing_status,
+            fuzzy,
+            source,
+            title_id,
+        )
+
     async def async_calendar_details(self, viewing_id, source=None):
         from .journal_calendar import details
 
@@ -1693,6 +1717,7 @@ class JournalRepository:
         descending: bool = True,
         fuzzy: bool = False,
         library_scope: tuple[str, str] | None = None,
+        focus: str | None = None,
     ) -> dict:
         """Return a bounded page bound to dataset revision and filters."""
         text(query, 500, empty=True)
@@ -1700,6 +1725,8 @@ class JournalRepository:
             status(viewing_status)
         if type(limit) is not int or not 1 <= limit <= 100:
             raise invalid("limit must be between 1 and 100")
+        if focus not in (None, "latest"):
+            focus = identifier(focus)
         if cursor is not None:
             text(cursor, 4096)
         if (
@@ -1718,6 +1745,7 @@ class JournalRepository:
             descending,
             fuzzy,
             library_scope,
+            focus,
         )
 
     def _list(
@@ -1730,6 +1758,7 @@ class JournalRepository:
         descending=True,
         fuzzy=False,
         library_scope=None,
+        focus=None,
     ) -> dict:
         return self._search_read(
             journal_store.list_viewings,
@@ -1741,6 +1770,7 @@ class JournalRepository:
             descending,
             fuzzy,
             library_scope,
+            focus,
         )
 
     async def async_export(self, export_format: str) -> Path:

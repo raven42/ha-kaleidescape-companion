@@ -12,26 +12,31 @@ The page order is **Now Playing | Library | Journal | Database | Settings**. The
 native default landing-page option is used without an allowed selected tab;
 `companion_page` preserves the tab in the URL. Disabled/inaccessible pages fall
 back to an available household view. Administrator Basic/Advanced is a saved
-presentation preference: Basic uses the household renderer, while Advanced
-exposes management. The header switch shows the current mode as Basic or
-Advanced. Library, Journal, Database and Settings use the Companion header. Now
-Playing fills the available panel with a dedicated marquee. Its application menu
-contains the accessible pages and the Basic/Advanced switch for administrators.
+presentation preference. Toggling updates management controls and navigation in
+place, retaining the open menu, search, selection and page position. Leaving
+Advanced from Database or Settings opens the configured household landing page.
+A Library search using a maintenance filter reloads its results when Basic
+removes that filter. Now Playing, Library and Journal fill the available
+viewport and share application menu navigation. HA's custom-panel host reserves
+the phone's safe area around all three views. Their toolbars and footers sit
+inside that space. Administrators can reach the Basic/Advanced switch in these
+views. Database and Settings use the Companion header.
+
 Backend HA permissions remain authoritative.
 
 | Surface     | UI responsibility                                                                                               | Feature contract                                        |
 | ----------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Now Playing | Permitted HA playback display/artwork; administrators also see recording context; optional remote/player choice | [Controls](playback-controls.md), [journal](journal.md) |
 | Library     | Shared cached list/covers, search/filter/options, version detail dialogs; admin edits and provider review       | [Library](library.md), [metadata](metadata.md)          |
-| Journal     | Shared list/month view and details; administrator manual create/correct/delete                                  | [Journal](journal.md), [calendar](calendar.md)          |
+| Journal     | Calendar, List and Year, session details and Insights; administrator create/correct/delete                      | [Journal](journal.md), [calendar](calendar.md)          |
 | Database    | Administrator inspection, supported edits/deletion and reviewed imports/exports                                 | [Data management](data-management.md)                   |
 | Settings    | Shared configuration, provider/control/calendar opt-ins, personal settings and configuration transfer           | This document and the relevant feature designs          |
 
-The Journal list combines a sticky toolbar, selectable entries and details with
-a compact footer. Narrow layouts stack regions; Calendar uses compact month
-controls. Ordinary users see no notes, source/session identifiers, purchase
-prices or raw diagnostics. Administrators retain detailed operational context in
-Advanced mode. The calendar card is implemented, independent of HA publishing.
+The Journal toolbar exposes search, filters, an administrator add action and
+More. List uses adjacent history and detail panes on larger screens and a detail
+dialog on phones. More includes Journal options, Insights and status. Household
+readers see session start times and watched durations. The status dialog
+reserves storage diagnostics for Advanced mode.
 
 ## Settings and persistence ownership
 
@@ -147,7 +152,7 @@ but no longer determine behavior.
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `interface`      | Administrator Basic/Advanced presentation                                                                                  |
 | `library`        | List/covers, page size, badge style, cover/cast presentation, sort/direction, column widths and administrator cost display |
-| `journal`        | List/calendar, day size and fit-to-screen                                                                                  |
+| `journal`        | Calendar/List/Year, page size, calendar sizing, hover preview, footer totals and movie details                             |
 | `database`       | Table, count mode, system-table visibility and per-table sort/order                                                        |
 | `search`         | Legacy personal fuzzy-search values retained for compatibility; no longer used by the views                                |
 | `library_random` | One random seed shared across the user's display profiles                                                                  |
@@ -202,26 +207,22 @@ equality comparisons stay exact. Matching for imports/provider identity has its
 own [title-matching contract](title-matching.md); fuzzy display search cannot
 authorize a movie launch or silently merge identities.
 
-Journal Options saves list/calendar (Calendar for new profiles), 60–320 pixel
-day height (default 180) and fit-to-screen (default off). Slider release saves
-the size; fitting temporarily uses the available viewport and disabling it
-restores the saved value. Month selection is retained as
-`companion_month=YYYY-MM` in the panel URL, falling back to the current local
-month; the month remains available when navigating away and back. It is not a
-personal settings field. Dashboard month navigation remains local to the card.
-Search/status state and displayed month must not be confused with persisted
-layout.
+The Journal More menu saves Calendar, List or Year (Calendar for new profiles).
+Journal options saves 60–320 pixel day height (default 180) and fit-to-screen
+(default off). Slider release saves the size; fitting temporarily uses the
+available viewport and disabling it restores the saved value. Month selection is
+retained as `companion_month=YYYY-MM` in the panel URL, falling back to the
+current local month; the month remains available when navigating away and back.
+It is not a personal settings field. Dashboard month navigation remains local to
+the card. Search/status state and displayed month must not be confused with
+persisted layout.
 
-An active Journal search temporarily shows list results without changing the
-saved view. The desktop and mobile search fields have clear buttons. Clearing
-restores the preferred list/calendar view and the selected month while retaining
-other filters. Calendar's **Today** button returns to the current local month.
-
-On mobile, the Journal list has a compact sticky toolbar and pagination footer.
-The calendar combines month navigation and actions in one row. Both views have a
-search field in the footer; list status and sorting are in Journal options.
-Selecting a viewing opens its details in a modal, while larger layouts retain
-the split view. Both administrator and household reader views use this layout.
+Search expands in the Journal toolbar. Closing it keeps the query applied to the
+current presentation. Completion status and Library movie filters also follow
+view switches. List sorting and pagination apply only to List. Year keeps its
+own year selection. Selecting a miniature month opens that month in Calendar.
+The month footer retains its unfiltered counters; Year and Insights show
+filtered totals for the year being browsed.
 
 ## Now Playing
 

@@ -14,23 +14,63 @@ export const calendarStyles = css`
     gap: 12px;
     padding: 16px 20px;
   }
-  .month-compact,
-  .month-bar slot {
-    display: none;
-  }
-  .month-bar > button[aria-label="Next month"] {
-    order: 2;
-  }
-  .month-bar > button[aria-label="Go to current month"] {
-    order: 3;
-  }
   .month-bar h2 {
     margin: 0;
+    font-size: clamp(15px, 3cqi, 22px);
+  }
+  .month-bar > button {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    min-height: 40px;
+    border: 0;
+    background: transparent;
+    padding: 8px;
+  }
+  .month-bar > button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .month-bar > button:last-child {
+    margin-inline-start: auto;
+    color: var(--accent);
+  }
+  .month-picker {
+    position: relative;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    min-height: 40px;
+    font: inherit;
+  }
+  .month-picker input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .month-picker:focus-within {
+    outline: 2px solid var(--accent);
+    border-radius: 4px;
+  }
+  :host([data-fullscreen]) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  :host([data-fullscreen]) .calendar-scroll {
     flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    text-align: center;
-    font-size: 20px;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  :host([data-fullscreen]) .calendar-scroll[data-fit] {
+    overflow: clip;
+  }
+  :host([hidden]) {
+    display: none;
   }
   .calendar-scroll {
     overflow-x: hidden;
@@ -41,6 +81,10 @@ export const calendarStyles = css`
     grid-template-columns: repeat(7, minmax(0, 1fr));
     width: 100%;
     min-width: 0;
+  }
+  .calendar-scroll[data-fit] .month-grid {
+    height: 100%;
+    grid-template-rows: auto repeat(var(--calendar-weeks), minmax(0, 1fr));
   }
   .weekday {
     text-align: center;
@@ -55,6 +99,10 @@ export const calendarStyles = css`
     height: var(--calendar-day-size);
     border-top: 1px solid var(--line);
     border-inline-end: 1px solid var(--line);
+  }
+  .calendar-scroll[data-fit] .day {
+    height: auto;
+    container-type: size;
   }
   .day.other-month {
     opacity: 0.35;
@@ -78,8 +126,8 @@ export const calendarStyles = css`
     height: 24px;
     padding: 0;
     border-radius: 50%;
-    background: var(--accent);
-    color: var(--text-primary-color, #fff);
+    outline: 1px solid var(--accent);
+    color: var(--accent);
     font-weight: 700;
   }
   .cover-stack {
@@ -93,6 +141,9 @@ export const calendarStyles = css`
     );
     margin-inline: auto;
     isolation: isolate;
+  }
+  .calendar-scroll[data-fit] .cover-stack {
+    width: min(calc(100% - 10px), calc(100cqh * 2 / 3));
   }
   .poster {
     position: absolute;
@@ -276,63 +327,6 @@ export const calendarStyles = css`
       font-size: 11px;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-  }
-  @media (max-width: 700px) {
-    .month-bar slot {
-      display: contents;
-    }
-    .month-bar .month-full {
-      display: none;
-    }
-    .month-bar .month-compact {
-      display: inline;
-    }
-    .month-bar {
-      flex-wrap: nowrap;
-      gap: 3px;
-      padding: 6px;
-    }
-    .month-bar h2 {
-      order: 2;
-      white-space: nowrap;
-      font-size: 15px;
-      flex: 1 1 auto;
-    }
-    .month-bar > button {
-      flex: 0 0 36px;
-      width: 36px;
-      min-width: 0;
-      min-height: 36px;
-      padding: 6px;
-    }
-    .month-bar > button[aria-label="Previous month"] {
-      order: 0;
-    }
-    .month-bar ::slotted([slot="mobile-add"]) {
-      order: 1;
-    }
-    .month-bar > button[aria-label="Go to current month"] {
-      order: 3;
-    }
-    .month-bar ::slotted([slot="mobile-options"]) {
-      order: 4;
-    }
-    .month-bar > button[aria-label="Next month"] {
-      order: 5;
-    }
-    .month-bar {
-      position: sticky;
-      top: var(
-        --calendar-sticky-top,
-        max(
-          var(--companion-sticky-top, 0px),
-          var(--companion-viewport-top, 0px),
-          env(safe-area-inset-top, 0px)
-        )
-      );
-      z-index: 10;
-      background: var(--surface);
     }
   }
   @media (max-width: 600px) {

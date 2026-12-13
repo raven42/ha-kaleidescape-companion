@@ -17,12 +17,14 @@ it has no separate user database or frontend password.
 | Journal edits, purchases, Database, imports and exports     | Administrators                                                                         |
 | Personal Library and Journal Options                        | The signed-in user's own preferences                                                   |
 
-The header's **Basic / Advanced** switch is an administrator presentation
-choice. Basic displays the household interface; Advanced exposes management
-surfaces. Switching modes does not change the HA account's permissions.
-Household users do not gain management access by changing a URL or a saved
-preference. HA separately controls access to Companion entities and automation
-actions; a hidden panel button is not an entity-permission rule.
+Administrators can switch between **Basic** and **Advanced** in the Journal and
+Library **More** menus or the Now Playing application menu. The menu stays open
+as the management controls appear or disappear. Switching to Basic from Database
+or Settings opens the configured household landing page. Home Assistant
+continues to enforce the signed-in account's permissions. Household users do not
+gain management access by changing a URL or a saved preference. HA separately
+controls access to Companion entities and automation actions; a hidden panel
+button is not an entity-permission rule.
 
 ## Save shared configuration
 

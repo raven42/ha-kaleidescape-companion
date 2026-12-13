@@ -65,41 +65,43 @@ and shared viewing/movie facts are visible where the feature permits them. The
 Library's group viewing summaries include completion times for household
 readers, matching the shared calendar's viewing facts. Calendar responses also
 include session start times, watched durations and starting playback positions
-when known, so household readers can see partial viewing days. Now Playing also
-checks source entity read permission before showing playback. A newer position
-from an existing verified control read can update the timeline for the same
-entity, title, runtime and playback mode. The control runtime keeps this
-observation in memory and clears it on pause or unload. Inline controls require
-the displayed entity to match the selected control player and use the existing
-guarded command path. Now Playing can also return public Library movie metadata
-for an exact source-scoped playback identity match after source entity
-permission is checked; it rechecks access and identity after the database read.
-Exact-match poster and backdrop keys use the authenticated Library artwork
-route. Optional built-in playback and movie-location sensors for other selected
-players require individual read permission. Administrators and HA backups can
-access the full stored dataset; tombstones are not secure erasure. The Watch
-Soon indicator, like Favorite, exposes source collection membership for
-available movie groups even when that collection name is hidden from lists. The
-consolidated Movie status filter can also select those memberships and the
-reader-visible Recently Added classification. Movie status also exposes
-membership in New, Played or Paused even when those collection names are hidden;
-the personal label preference changes only naming. Separate personal audio and
-video badge toggles change presentation only and do not restrict Library data
-access. The Recently Added badge also reveals whether a movie has a linked
-purchase within the administrator-configured window; all Library readers see the
-badge. Library list and version responses include a per-movie
-missing-metadata/artwork flag, which exposes the same classification available
-through the reader-accessible API filter. The Basic interface hides and clears
-the maintenance filter, while the Advanced interface offers it to
-administrators; this is presentation rather than a new authorization boundary.
-The corresponding warning overlay remains administrator-only. Movie purchase
-history and Journal editing controls are shown only to administrators in
-Advanced mode, including in dialogs opened from Journal. Backend authorization
-remains the enforcement boundary. After a completed Library sync, the Home
-Assistant persistent notification for missing metadata or artwork exposes
-affected movie titles and their missing categories to users who can read HA
-notifications. It contains no private purchase details, and titles are rendered
-as text.
+when known, so household readers can see partial viewing days. The optional List
+timeline exposes only session starts and watched seconds. Annual Journal reads
+return aggregate counts and watch times, including daily activity, under the
+same entry, dataset and account checks. Now Playing also checks source entity
+read permission before showing playback. A newer position from an existing
+verified control read can update the timeline for the same entity, title,
+runtime and playback mode. The control runtime keeps this observation in memory
+and clears it on pause or unload. Inline controls require the displayed entity
+to match the selected control player and use the existing guarded command path.
+Now Playing can also return public Library movie metadata for an exact
+source-scoped playback identity match after source entity permission is checked;
+it rechecks access and identity after the database read. Exact-match poster and
+backdrop keys use the authenticated Library artwork route. Optional built-in
+playback and movie-location sensors for other selected players require
+individual read permission. Administrators and HA backups can access the full
+stored dataset; tombstones are not secure erasure. The Watch Soon indicator,
+like Favorite, exposes source collection membership for available movie groups
+even when that collection name is hidden from lists. The consolidated Movie
+status filter can also select those memberships and the reader-visible Recently
+Added classification. Movie status also exposes membership in New, Played or
+Paused even when those collection names are hidden; the personal label
+preference changes only naming. Separate personal audio and video badge toggles
+change presentation only and do not restrict Library data access. The Recently
+Added badge also reveals whether a movie has a linked purchase within the
+administrator-configured window; all Library readers see the badge. Library list
+and version responses include a per-movie missing-metadata/artwork flag, which
+exposes the same classification available through the reader-accessible API
+filter. The Basic interface hides and clears the maintenance filter, while the
+Advanced interface offers it to administrators; this is presentation rather than
+a new authorization boundary. The corresponding warning overlay remains
+administrator-only. Movie purchase history and Journal editing controls are
+shown only to administrators in Advanced mode, including in dialogs opened from
+Journal. Backend authorization remains the enforcement boundary. After a
+completed Library sync, the Home Assistant persistent notification for missing
+metadata or artwork exposes affected movie titles and their missing categories
+to users who can read HA notifications. It contains no private purchase details,
+and titles are rendered as text.
 
 Library searches and selected filters are stored in the panel URL, not saved as
 new user preferences. Their text can be exposed through browser history, shared

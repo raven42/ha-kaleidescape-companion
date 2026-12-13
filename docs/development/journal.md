@@ -159,15 +159,47 @@ assembled from bounded requests. All is limited to 10,000 entries and 32 MiB; an
 oversized result reports an error instead of presenting an incomplete list.
 Search supports case-folded literal matching and the saved fuzzy option. Sorts
 include completion date (partials first) and title. A stale content revision
-requires refresh; personal preference writes do not change that revision. An
-active search temporarily displays the list without changing the saved Journal
-view. Clear the search in the desktop input or with the mobile search chip to
-return to the selected view; other filters remain active. Calendar's Today
-button returns to the current local month. User-facing error codes distinguish
-stale, busy, storage and permission failures. The command schemas in
+requires refresh; personal preference writes do not change that revision. Title
+search, completion status and Library movie filters apply across all three
+presentations. List may request a `focus` on the first page. The worker resolves
+the preferred viewing ID within the matching set, falling back to the latest
+end, completion or start time independently of sort order. A selected record
+outside the displayed page gets its own labeled row. Calendar's **View Journal
+Entry** requests the poster's exact viewing ID. With `timeline: true`,
+`journal/get` also returns up to the latest 100 sessions' start times and
+watched seconds. The UI sorts these chronologically. Advanced uses the existing
+administrator session endpoint for additional evidence.
+
+User-facing error codes distinguish stale, busy, storage and permission
+failures. The command schemas in
 [ui/websocket.py](../../custom_components/kaleidescape_companion/ui/websocket.py)
 are the exact request reference. Continuous journal push subscriptions remain
 future work; do not promise real-time updates on every mounted screen.
+
+## Annual activity and Insights
+
+`journal/calendar/year` takes a year, browser IANA timezone and the same search,
+status and optional Library movie filters as the month read. One bounded
+repository read returns 12 monthly totals, local dates with activity and
+aggregate movie counts. Year and Insights reuse this result for the same
+dataset, revision and filters.
+
+- Each visible, nondeleted viewing is one record. Repeat viewings count
+  separately. Completed records belong to their local end date, falling back to
+  completion and then start. Partial records belong to their local start date.
+  Both the count and the full recorded watched time belong to that month, even
+  across midnight or a year boundary. Runtime is never used to estimate watched
+  time.
+- A shaded day counts each viewing once on that date, using the same qualifying
+  session starts and completion day as the poster calendar. A viewing can appear
+  on several days while contributing to only one month's viewing count. Older or
+  manual records without sessions use their recorded time on the start day.
+- Unique movies use linked Library source/group identities across versions.
+  Unlinked records still count toward viewings and watch time. Insights labels
+  the identified subset when a reliable movie count is incomplete.
+- Completion rate is completed records divided by all matching records. An empty
+  year shows zero counts and no rate. Insights charts show record counts and
+  recorded hours for each month of the indicated year.
 
 ## Exports, backups and restore
 

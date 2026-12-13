@@ -93,6 +93,7 @@ def list_viewings(
     descending: bool = True,
     fuzzy: bool = False,
     library_scope: tuple[str, str] | None = None,
+    focus: str | None = None,
 ) -> dict:
     """Bind keyset pagination to this dataset, revision, filters and search mode."""
     meta = db.execute("SELECT dataset_id, revision FROM schema_metadata").fetchone()
@@ -135,6 +136,17 @@ def list_viewings(
     if viewing_status:
         predicates.append("status = ?")
         values.append(viewing_status)
+    focused = {}
+    if focus and not cursor:
+        # Resolve across every matching page, independently of the display order.
+        row = db.execute(
+            f"SELECT {','.join(sorted(PUBLIC_FIELDS))} FROM viewings "
+            f"WHERE {' AND '.join(predicates)} ORDER BY (id=?) DESC, "
+            "julianday(coalesce(ended_at,completed_at,started_at)) DESC, id DESC "
+            "LIMIT 1",
+            (*values, focus),
+        ).fetchone()
+        focused["focused"] = public_viewing(row) if row else None
     if cursor:
         try:
             decoded = json.loads(
@@ -202,6 +214,7 @@ def list_viewings(
         "revision": meta["revision"],
         "items": [record(row) for row in rows[:limit]],
         "next_cursor": next_cursor,
+        **focused,
     }
 
 

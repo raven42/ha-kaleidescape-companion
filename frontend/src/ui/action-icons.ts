@@ -2,6 +2,7 @@
 import { css, html, svg } from "lit";
 
 export type ActionIcon =
+  | "calendar"
   | "grid"
   | "list"
   | "menu"
@@ -27,6 +28,7 @@ export type ActionIcon =
   | "next";
 export function actionIcon(kind: ActionIcon) {
   const paths = {
+    calendar: svg`<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h2m3 0h2"/>`,
     grid: svg`<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
     list: svg`<path d="M9 5h12M9 12h12M9 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/>`,
     menu: svg`<path d="M4 6h16M4 12h16M4 18h16"/>`,

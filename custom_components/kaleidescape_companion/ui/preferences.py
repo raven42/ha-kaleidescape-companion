@@ -270,8 +270,8 @@ def validate_journal(patch, previous=None):
     if not isinstance(patch, dict) or set(patch) - JOURNAL_DEFAULTS.keys():
         raise invalid("Unknown Journal preferences")
     values = {**JOURNAL_DEFAULTS, **(previous or {}), **patch}
-    if values["view"] not in ("list", "calendar"):
-        raise invalid("Choose List or Calendar")
+    if values["view"] not in ("list", "calendar", "year"):
+        raise invalid("Choose List, Calendar or Year")
     count = values["page_size"]
     if not (type(count) is int and count in (10, 25, 100, 500)) and count != "all":
         raise invalid("Choose 10, 25, 100, 500, or All")

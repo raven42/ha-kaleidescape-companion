@@ -515,32 +515,6 @@ export const libraryStyles = css`
     overflow: hidden;
     animation: list-preview-in 150ms ease-out;
   }
-  .list-preview .preview-heading {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-  }
-  .list-preview .preview-poster {
-    flex: 0 0 110px;
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    border-radius: 5px;
-  }
-  .list-preview .preview-metadata {
-    min-width: 0;
-  }
-  .list-preview .preview-cast,
-  .list-preview .preview-synopsis {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .list-preview .preview-cast {
-    -webkit-line-clamp: 3;
-  }
-  .list-preview .preview-synopsis {
-    -webkit-line-clamp: 5;
-  }
   @keyframes list-preview-in {
     from {
       opacity: 0;

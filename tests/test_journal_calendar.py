@@ -125,6 +125,79 @@ class JournalCalendarTest(unittest.IsolatedAsyncioTestCase):
             {"started_at", "watched_seconds", "start_position_seconds"},
         )
 
+        year = await self.repository.async_journal_year(2026, "UTC")
+        self.assertEqual(year["days"], {"2026-10-31": 1, "2026-11-01": 1})
+        self.assertEqual(
+            year["months"][9], {"partial": 1, "completed": 0, "watched_seconds": 1860}
+        )
+        self.assertEqual(year["months"][10]["watched_seconds"], 0)
+        self.assertEqual(year["unidentified_viewings"], 1)
+
+    async def test_year_counts_rewatches_versions_and_local_year_boundaries(self):
+        await self.seed([{**row, "duration_seconds": 7200} for row in metadata.ROWS])
+        zone = "America/Chicago"
+        await self.create("2027-01-01T04:30:00Z")  # Starts Dec 31, ends Jan 1.
+        await self.create("2027-01-01T14:00:00Z", handle="0-S_B123BC45")
+        await self.create("2027-01-01T20:00:00Z", handle="0-S_C123BC45")
+        await self.create("2027-01-03T17:00:00Z", status="partial", watched_seconds=180)
+        prior = await self.repository.async_journal_year(2026, zone)
+        self.assertEqual(prior["days"], {"2026-12-31": 1})
+        self.assertEqual(sum(m["completed"] for m in prior["months"]), 0)
+        annual = await self.repository.async_journal_year(2027, zone)
+        self.assertEqual(len(annual["months"]), 12)
+        self.assertEqual(
+            annual["months"][0],
+            {"completed": 3, "partial": 1, "watched_seconds": 3 * 7200 + 180},
+        )
+        self.assertEqual(annual["unique_movies"], 2)
+        self.assertEqual(annual["unidentified_viewings"], 0)
+        self.assertEqual(annual["days"], {"2027-01-01": 3})
+        scoped = await self.repository.async_journal_year(
+            2027,
+            zone,
+            query="Voyge Europa",
+            fuzzy=True,
+            viewing_status="completed",
+            source=library.SOURCE,
+            title_id=library.title_id(library.SOURCE, metadata.HANDLE),
+        )
+        self.assertEqual(scoped["days"], {"2027-01-01": 2})
+        self.assertEqual(
+            scoped["months"][0],
+            {"completed": 2, "partial": 0, "watched_seconds": 14400},
+        )
+        self.assertEqual(scoped["unique_movies"], 1)
+        for y, tz in ((0, "UTC"), (9999, "UTC"), (2027, "Missing/City")):
+            with self.assert_error("invalid_request"):
+                await self.repository.async_journal_year(y, tz)
+
+    async def test_focused_list_row_uses_full_filtered_chronology(self):
+        await self.seed()
+        older = await self.create(
+            "2026-10-04T15:00:00Z", status="partial", watched_seconds=600
+        )
+        middle = await self.create("2026-10-18T15:00:00Z")
+        latest = await self.create("2026-11-01T15:00:00Z")
+        first = await self.repository.async_list(limit=1, focus="latest")
+        self.assertEqual(first["items"][0]["id"], older["id"])
+        self.assertEqual(first["focused"]["id"], latest["id"])
+        exact = await self.repository.async_list(limit=1, focus=middle["id"])
+        self.assertEqual(exact["focused"]["id"], middle["id"])
+        self.assertEqual(set(exact["focused"]), PUBLIC_FIELDS)
+        filtered = await self.repository.async_list(
+            viewing_status="partial", focus=middle["id"]
+        )
+        self.assertEqual(filtered["focused"]["id"], older["id"])
+        await self.repository.async_delete(
+            str(uuid4()), latest["id"], latest["revision"]
+        )
+        annual = await self.repository.async_journal_year(2026, "UTC")
+        self.assertEqual(annual["months"][10]["completed"], 0)
+        self.assertEqual(
+            (await self.repository.async_list(focus="latest"))["focused"]["id"],
+            middle["id"],
+        )
+
     async def test_half_open_local_range_handles_midnight_precision_and_deleted_rows(
         self,
     ):
@@ -370,7 +443,7 @@ class JournalCalendarTest(unittest.IsolatedAsyncioTestCase):
             str(uuid4()),
             0,
             {
-                "view": "calendar",
+                "view": "year",
                 "calendar_size": 90,
                 "page_size": 500,
                 "calendar_fit": True,
@@ -387,7 +460,7 @@ class JournalCalendarTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             (await self.repository.async_ui_preferences("a", area="journal"))["values"],
             {
-                "view": "calendar",
+                "view": "year",
                 "page_size": 500,
                 "calendar_size": 90,
                 "calendar_fit": True,
@@ -494,6 +567,70 @@ class JournalCalendarApiTest(unittest.IsolatedAsyncioTestCase):
             )["code"],
             "unauthorized",
         )
+
+    async def test_household_annual_activity_and_projected_timeline(self):
+        viewing = (await self.create())["result"]["viewing"]
+        reader = SimpleNamespace(id="reader", is_active=True, is_admin=False)
+        fields = {**self.scope, "year": 2026, "timezone": "UTC"}
+        annual = (await self.call("journal/calendar/year", user=reader, **fields))[
+            "result"
+        ]
+        self.assertEqual(
+            set(annual),
+            {
+                "year",
+                "months",
+                "days",
+                "unique_movies",
+                "unidentified_viewings",
+                "revision",
+            },
+        )
+        self.assertNotIn(viewing["id"], json.dumps(annual))
+        self.assertEqual(
+            sum(m["partial"] + m["completed"] for m in annual["months"]), 1
+        )
+        repo = self.entry.runtime_data.repository
+        evidence = {
+            "items": [
+                {
+                    "started_at": START,
+                    "watched_seconds": 720,
+                    "id": "private-session",
+                    "player_id": "private-player",
+                }
+            ],
+            "has_more": False,
+        }
+        with patch.object(repo, "async_sessions", return_value=evidence):
+            detail = (
+                await self.call(
+                    "journal/get",
+                    user=reader,
+                    **self.scope,
+                    viewing_id=viewing["id"],
+                    timeline=True,
+                )
+            )["result"]
+            self.assertEqual(set(detail), PUBLIC_FIELDS | {"timeline"})
+            self.assertEqual(
+                detail["timeline"]["items"],
+                [{"started_at": START, "watched_seconds": 720}],
+            )
+        original = repo.async_journal_year
+
+        async def revoked(*args):
+            result = await original(*args)
+            reader.is_active = False
+            return result
+
+        with patch.object(repo, "async_journal_year", revoked):
+            self.assertEqual(
+                (await self.call("journal/calendar/year", user=reader, **fields))[
+                    "code"
+                ],
+                "unauthorized",
+            )
 
     async def test_access_and_source_are_rechecked_after_worker_await(self):
         viewing = (await self.create())["result"]["viewing"]

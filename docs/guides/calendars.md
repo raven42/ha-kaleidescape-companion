@@ -14,19 +14,16 @@ viewing information.
 
 ## Browse the local Journal calendar
 
-Any active signed-in HA user can choose **Journal → Options → View type →
-Calendar**. With at least one recorded or manually entered viewing, navigate to
-its month and open its poster. Expect the viewing's local date and details;
-administrators use Advanced mode for editing. See
-[Journal setup](journal-and-library.md) if there are no viewings yet.
-
-Use previous/next month, **Today**, or a horizontal swipe on the calendar to
-navigate. **Calendar size** changes day height from 60–320 pixels; **Fit month
-to screen** adjusts the layout to the available screen. These display choices do
-not publish anything. A search temporarily shows the list; clear the search
-input or mobile search chip to return to the calendar with other filters
-preserved. Select **List** under **View type** to return to the list
-permanently.
+Open **Journal → More → Calendar** to browse viewing posters. Choose the month
+heading to jump to a month, use the arrows or swipe to move one month, or choose
+**Today** to return to the current local month. **More → Journal options**
+includes **Calendar size** (60–320 pixels per day row) and **Fit month to
+screen**. Turn on Fit to see every week and the footer together, including in
+landscape on a phone. Turn it off to scroll at your chosen cover size. Title
+search and the status filter apply directly to the posters. Open a poster for
+movie details and use **View Journal Entry** to inspect the original viewing.
+Administrators can edit in Advanced mode. See
+[Journal setup](journal-and-library.md) to start recording.
 
 On a phone or touch-first tablet, tap a day with multiple viewings to expand its
 covers, then select one to open its details. Tap outside the covers to return to
@@ -35,6 +32,13 @@ the calendar. A day with one viewing opens directly.
 For quick details, enable **Show movie preview on hover or focus** in Journal
 Options. Hover over or focus a cover to see its rating, runtime, genres, top
 cast and synopsis when available. Press Escape to dismiss the preview.
+
+In **Journal → More → Year**, hover over a month heading for a bulleted movie
+list. Hover over a highlighted day for cover art, movie details, viewing status,
+start and end times, and recorded watch time. If the day has several viewings,
+use the viewing selector. With a keyboard, focus a month, use Left/Right to move
+between watched dates and Up/Down to change viewings. Escape dismisses the
+preview. Click, tap or press Enter on a month to open its full calendar.
 
 A completed viewing spanning two dates has complementary cut posters on its
 start and completion dates. These represent one viewing. Month totals count it

@@ -1,3 +1,4 @@
+import { journalButton } from "./journal-helpers";
 import { chooseLibraryPage } from "./library-navigation";
 import { setUnifiedMovieDialog } from "../src/ui/movie-dialog-mode";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -14,9 +15,7 @@ async function waitFor(text: string) {
   await vi.waitFor(() => expect(content()).toContain(text));
 }
 function button(text: string) {
-  return [...reader.shadowRoot!.querySelectorAll("button")].find(
-    (item) => item.textContent?.trim() === text,
-  )!;
+  return journalButton(reader.shadowRoot!, text)!;
 }
 beforeEach(async () => {
   setUnifiedMovieDialog(true);
@@ -52,7 +51,9 @@ it("keeps rows compact and exposes timing only in the independent detail region"
 });
 
 it("renders titles and timing as text without management controls or private metadata", async () => {
-  expect(content()).toContain("Explore your viewing history.");
+  expect(reader.shadowRoot!.querySelector("header h1")?.textContent).toBe(
+    "Journal",
+  );
   expect(content()).not.toContain("fictional viewing for interface testing");
   expect(content()).not.toContain("fictional-source");
   expect(reader.shadowRoot!.querySelector("textarea")).toBeNull();
@@ -60,19 +61,20 @@ it("renders titles and timing as text without management controls or private met
     [...reader.shadowRoot!.querySelectorAll("button")].map(
       (item) => item.textContent,
     ),
-  ).not.toEqual(expect.arrayContaining(["Export JSON", "＋ Add viewing"]));
+  ).not.toEqual(expect.arrayContaining(["Export JSON", "Add viewing"]));
   transport.records[0].title = '<img src=x onerror="alert(1)">';
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await waitFor("<img");
   expect(reader.shadowRoot!.querySelectorAll("img")).toHaveLength(1);
   expect(
-    reader.shadowRoot!.querySelector("header img.companion-icon"),
+    reader.shadowRoot!.querySelector("header img.app-brand"),
   ).not.toBeNull();
   expect(
     transport.calls.every(
       (call) =>
         call.type.endsWith("/info") ||
         call.type.endsWith("/journal/list") ||
+        call.type.endsWith("/journal/get") ||
         (call.type.endsWith("/ui/preferences/get") &&
           ["search", "journal"].includes(String(call.area))),
     ),
@@ -90,13 +92,17 @@ it("filters titles and status and sends bounded page requests", async () => {
   select.value = "partial";
   select.dispatchEvent(new Event("change"));
   await vi.waitFor(() =>
-    expect(transport.calls.at(-1)).toMatchObject({ status: "partial" }),
+    expect(
+      transport.calls.filter((c) => c.type.endsWith("journal/list")).at(-1),
+    ).toMatchObject({ status: "partial" }),
   );
   reader
     .shadowRoot!.querySelector("form")!
     .dispatchEvent(new Event("submit", { cancelable: true }));
   await vi.waitFor(() =>
-    expect(transport.calls.at(-1)).toMatchObject({
+    expect(
+      transport.calls.filter((c) => c.type.endsWith("journal/list")).at(-1),
+    ).toMatchObject({
       query: "Quiet",
       status: "partial",
       limit: 25,
@@ -128,7 +134,7 @@ it("opens household-safe entry details without exposing administrator fields", a
 });
 it("clears records on denied access", async () => {
   transport.failure = "unauthorized";
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await waitFor("Access to this operation is denied");
   expect(content()).not.toContain("The Lantern Voyage");
 });
@@ -138,15 +144,15 @@ it("clears old pagination when a refresh cannot resolve the journal", async () =
     revision: 5,
     next_cursor: "fictional-cursor",
   });
-  button("Refresh").click();
-  await vi.waitFor(() => expect(button("Next").disabled).toBe(false));
+  button("Refresh viewings").click();
+  await vi.waitFor(() => expect(button("Next page").disabled).toBe(false));
   transport.failure = "not_ready";
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await waitFor("The integration is not loaded");
-  expect(button("Next").disabled).toBe(true);
+  expect(button("Next page")).toBeUndefined();
   expect(content()).not.toContain("The Lantern Voyage");
   transport.failure = null;
-  button("Refresh").click();
+  button("Retry connection").click();
   await waitFor("The Lantern Voyage");
 });
 it("ignores delayed records after the native HA connection is lost", async () => {
@@ -190,7 +196,7 @@ it("selects the reader for a non-admin standalone session", async () => {
       ).not.toBeNull(),
     );
     expect(panel.shadowRoot!.textContent).not.toContain("Export JSON");
-    expect(panel.shadowRoot!.textContent).not.toContain("＋ Add viewing");
+    expect(panel.shadowRoot!.textContent).not.toContain("Add viewing");
     expect(
       panel.shadowRoot!.querySelector("kaleidescape-now-playing"),
     ).toBeNull();
@@ -204,7 +210,7 @@ it("selects the reader for a non-admin standalone session", async () => {
 
 it("offers enabled Library browsing to readers without sync/settings and unmounts it on return", async () => {
   transport.options.library_enabled = true;
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await vi.waitFor(() => expect(button("Library").disabled).toBe(false));
   button("Library").click();
   await reader.updateComplete;
@@ -235,7 +241,7 @@ it("opens exact Library details in place for a household reader", async () => {
   transport.options.library_enabled = true;
   const title = transport.libraryTitles[0];
   transport.viewingLinks.set(transport.records[0].id, title.id);
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await vi.waitFor(() => expect(button("Library").disabled).toBe(false));
   await vi.waitFor(() => expect(button("The Lantern Voyage")).toBeDefined());
   button("The Lantern Voyage").click();
@@ -278,20 +284,19 @@ it("opens exact Library details in place for a household reader", async () => {
   );
   expect(journal.shadowRoot!.textContent).not.toContain("Edit Journal");
   expect(reader.shadowRoot!.querySelector(".entries-detail")).not.toBeNull();
-  expect(button("＋ Add viewing")).toBeUndefined();
+  expect(button("Add viewing")).toBeUndefined();
 });
 
-it("orders reader tabs and supports keyboard navigation between tabs and the fullscreen menu", async () => {
+it("orders household routes and restores keyboard focus between full-screen menus", async () => {
   transport.options.library_enabled = true;
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await vi.waitFor(() => expect(button("Library").disabled).toBe(false));
-  const tabs = reader.shadowRoot!.querySelector('[role="tablist"]')!;
+  button("Application menu").click();
+  const nav = reader.shadowRoot!.querySelector("nav")!;
   expect(
-    [...tabs.querySelectorAll("button")].map((tab) => tab.textContent!.trim()),
+    [...nav.querySelectorAll("button")].map((b) => b.textContent?.trim()),
   ).toEqual(["Now Playing", "Library", "Journal"]);
-  tabs.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
-  );
+  button("Library").click();
   await reader.updateComplete;
   const library = reader.shadowRoot!.querySelector("kaleidescape-library")!;
   await vi.waitFor(() =>
@@ -304,12 +309,9 @@ it("orders reader tabs and supports keyboard navigation between tabs and the ful
   ).toBe("Library");
   await chooseLibraryPage(library, "Journal");
   await reader.updateComplete;
-  expect(button("Journal").getAttribute("aria-selected")).toBe("true");
-  reader
-    .shadowRoot!.querySelector('[role="tablist"]')!
-    .dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
-    );
+  expect(button("Journal").getAttribute("aria-current")).toBe("page");
+  button("Application menu").click();
+  button("Now Playing").click();
   await reader.updateComplete;
   const marquee = reader.shadowRoot!.querySelector(
     "kaleidescape-now-playing",
@@ -344,13 +346,12 @@ it("offers household playback snapshots and nested controls", async () => {
 });
 
 it("keeps Library disabled without requests before opt-in and clears it on connection loss", async () => {
-  expect(button("Library").disabled).toBe(true);
-  button("Library").click();
+  expect(button("Library")).toBeUndefined();
   expect(transport.calls.some((call) => call.type.includes("/library/"))).toBe(
     false,
   );
   transport.options.library_enabled = true;
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await vi.waitFor(() => expect(button("Library").disabled).toBe(false));
   button("Library").click();
   await reader.updateComplete;
@@ -361,7 +362,7 @@ it("keeps Library disabled without requests before opt-in and clears it on conne
 });
 it("moves accepted Library playback to Now Playing for the same target", async () => {
   transport.options.library_enabled = true;
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await vi.waitFor(() => expect(button("Library").disabled).toBe(false));
   button("Library").click();
   await reader.updateComplete;
@@ -396,9 +397,7 @@ it("shows one compact basic footer without database health information", async (
   expect(text).not.toContain("This Month");
   expect(text.replace(/\s+/g, " ")).toContain("Watched Time ");
   expect(text).not.toMatch(/Revision|Schema|Recording|Storage ready|database/);
-  expect(
-    root.querySelector(".journal-filters kaleidescape-journal-options"),
-  ).not.toBeNull();
+  expect(root.querySelector("kaleidescape-journal-options")).not.toBeNull();
   expect(root.querySelector("[name=filter_status]")).not.toBeNull();
 });
 
@@ -415,16 +414,11 @@ it("opens mobile entry details as a dialog and applies list options", async () =
     button("The Lantern Voyage").click();
     await vi.waitFor(() => expect(detail.open).toBe(true));
     await vi.waitFor(() => expect(detail.textContent).toContain("Watched"));
-    detail.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
+    detail.querySelector<HTMLButtonElement>(".back-viewings")!.click();
     expect(detail.open).toBe(false);
-    const options = root.querySelector("kaleidescape-journal-options")!;
-    await vi.waitFor(() =>
-      expect(
-        options.shadowRoot!.querySelector('[name="mobile_journal_sort"]'),
-      ).not.toBeNull(),
-    );
-    const sort = options.shadowRoot!.querySelector<HTMLSelectElement>(
-      '[name="mobile_journal_sort"]',
+    button("Sort viewings").click();
+    const sort = root.querySelector<HTMLSelectElement>(
+      '[name="journal_sort"]',
     )!;
     sort.value = "title";
     sort.dispatchEvent(new Event("change"));

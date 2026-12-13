@@ -1,34 +1,13 @@
 import { focusPageNavigation } from "./app-navigation";
 import { CoverSession } from "../library/cover";
-import "./journal-shortcuts";
 import "../cards/cards";
-import "./journal-calendar";
 import { responsiveViewport } from "./viewport";
-import "./viewing-library";
-import type { ViewingLibrary } from "./viewing-library";
-/** Admin journal management, shared by the HA panel and isolated Vite preview. */
-import { counted } from "../core/text";
-import type { JournalCalendar } from "./journal-calendar";
-import type { CalendarStatus } from "./journal-view";
-import {
-  calendarNotice,
-  defaultCalendarTotals,
-  journalTotals,
-  mobileJournalSearch,
-} from "./journal-view";
+import { JournalContext, KaleidescapeJournal } from "./journal";
+import { journalStyles } from "./journal.styles";
 import { LitElement, html, nothing } from "lit";
-import { html as staticHtml, literal } from "lit/static-html.js";
-import { actionIcon } from "./action-icons";
 import type { PropertyValues } from "lit";
 import { ApiError, JournalClient, errorCode, errorMessage } from "../core/api";
-import type {
-  Hass,
-  JournalInfo,
-  JournalPageSize,
-  PreparedMutation,
-  SessionPage,
-  Viewing,
-} from "../core/api";
+import type { Hass, JournalInfo, PreparedMutation, Viewing } from "../core/api";
 import { changeDraft, draftData, draftFrom, renderDraftFields } from "./editor";
 import type { Draft } from "./editor";
 import { manualDraft, manualData } from "./manual-viewing";
@@ -36,15 +15,12 @@ import type { ManualDraft } from "./manual-viewing";
 import type { TitleSelection } from "./library-title-picker";
 import { styles } from "./styles";
 import { entryLayoutStyles } from "./entry-layout.styles";
-import { journalStyles, viewingDetails, viewingListRow } from "./journal-view";
 import { closeButton, dismissBackdrop } from "./dialog";
 import { landingPage, rememberPage, PAGES } from "./navigation";
 import { NavigationScroll } from "./navigation-scroll";
 import type { Page } from "./navigation";
 import { isLibraryLocation, readLibraryFilters } from "../library/url-filters";
 import "./reader";
-import "./journal-options";
-import type { JournalOptions, JournalOptionsValue } from "./journal-options";
 import type { LibraryCriterion } from "../library/criteria";
 import "../playback/now-playing";
 import "./settings";
@@ -53,9 +29,7 @@ import "../library/library";
 import type { KaleidescapeSettings } from "./settings";
 import type { KaleidescapeDatabase, DatabaseNavigationState } from "./database";
 import type { KaleidescapeLibrary } from "../library/library";
-import type { ViewingSummary } from "../core/api";
 import companionIcon from "./assets/companion-icon.png?inline";
-import type { KaleidescapeReader } from "./reader";
 import { PreferenceStore } from "./preference-store";
 import { viewModeSwitch } from "./view-mode";
 import { responsivePreferences } from "./profile-controller";
@@ -65,9 +39,6 @@ export class KaleidescapePanel extends LitElement {
     super();
     responsiveViewport(this, () => this.requestUpdate());
     responsivePreferences(this, () => {
-      const reader = this.renderRoot.querySelector<KaleidescapeReader>(
-        "kaleidescape-reader",
-      );
       if (
         !this.info?.permissions.edit ||
         !this.modeReady ||
@@ -80,7 +51,7 @@ export class KaleidescapePanel extends LitElement {
         this.dirty() ||
         this.hasOpenDialog() ||
         this.modePreferences?.unsettled ||
-        !(reader?.confirmNavigation() ?? true)
+        !this.discard()
       )
         return false;
       this.modePreferences?.dispose();
@@ -112,42 +83,19 @@ export class KaleidescapePanel extends LitElement {
   private haUser?: string;
   private generation = 0;
   private mutationEpoch = 0;
-  private listRequest = 0;
   private detailRequest = 0;
   private info: JournalInfo | null = null;
-  private rows: ViewingSummary[] = [];
   private selected: Viewing | null = null;
-  private linkedViewingId?: string;
   private editMovieId: string | null = null;
   private editTitleTouched = false;
   private draft: Draft | null = null;
   private initial: Draft | null = null;
   private manual: ManualDraft | null = null;
   private manualInitial = "";
-  private sort = "completed_at";
-  private descending = true;
-  private fuzzySearch = true;
-  private journalView: "list" | "calendar" = "list";
-  private calendarSize = 180;
-  private calendarFit = false;
-  private calendarHoverPreview = false;
-  private pageSize: JournalPageSize = 25;
-  private calendarTotals = { ...defaultCalendarTotals };
-  private calendarStatus?: CalendarStatus;
+  private journal = new JournalContext();
   private journalMovie?: { id: string; title: string };
   private libraryTitleId?: string;
   private libraryCriterion?: LibraryCriterion;
-  private journalReady = false;
-  private sessions: SessionPage | null = null;
-  private sessionError = "";
-  private query = "";
-  private status = "";
-  private searchText = "";
-  private filterStatus = "";
-  private cursor?: string;
-  private nextCursor: string | null = null;
-  private history: (string | undefined)[] = [];
-  private page = 1;
   private loading = false;
   private detailLoading = false;
   private saving = false;
@@ -172,28 +120,28 @@ export class KaleidescapePanel extends LitElement {
     if (
       event.type === "popstate" &&
       this.navigationReady &&
-      this.advancedView &&
       this.info?.permissions.edit
     ) {
       const page = landingPage(
         this.info.ui_defaults?.default_landing_page,
-        true,
+        this.advancedView,
         !!this.info.library_enabled,
       );
-      if (page !== this.activePage) {
-        void this.switchPage(page, undefined, true);
-        if (this.activePage !== page) rememberPage(this.activePage);
-      }
+      if (page !== this.activePage) void this.switchPage(page, undefined, true);
+      if (
+        new URLSearchParams(location.search).get("companion_page") !==
+        this.activePage
+      )
+        rememberPage(this.activePage);
       return;
     }
     if (
       this.navigationReady &&
-      this.advancedView &&
       this.info?.permissions.edit &&
       this.info.library_enabled &&
       this.activePage !== "library" &&
       isLibraryLocation() &&
-      readLibraryFilters(undefined, true)
+      readLibraryFilters(undefined, this.advancedView)
     )
       void this.switchPage("library");
   };
@@ -204,16 +152,11 @@ export class KaleidescapePanel extends LitElement {
       ${this.modeError ? html`<small role="alert">Mode preference did not save. <button @click=${() => this.modePreferences?.retry()}>Retry</button></small>` : nothing}
     </div>`;
   }
-  private hasOpenDialog(
-    root: ParentNode = this.renderRoot,
-    adminOnly = false,
-  ): boolean {
+  private hasOpenDialog(root: ParentNode = this.renderRoot): boolean {
     return [...root.querySelectorAll("*")].some(
       (node) =>
-        (node instanceof HTMLDialogElement &&
-          node.open &&
-          (!adminOnly || node.hasAttribute("data-admin-dialog"))) ||
-        (node.shadowRoot && this.hasOpenDialog(node.shadowRoot, adminOnly)),
+        (node instanceof HTMLDialogElement && node.open) ||
+        (node.shadowRoot && this.hasOpenDialog(node.shadowRoot)),
     );
   }
   private async changeMode() {
@@ -228,48 +171,32 @@ export class KaleidescapePanel extends LitElement {
       this.controlLocked
     )
       return;
-    const reader = this.renderRoot.querySelector<KaleidescapeReader>(
-      "kaleidescape-reader",
-    );
-    const advanced = !this.advancedView;
+    if (!this.discard()) return;
+    this.advancedView = !this.advancedView;
     const fallback =
-      !advanced &&
-      (["database", "settings"].includes(this.activePage) ||
-        this.hasOpenDialog(this.renderRoot, true));
-    if (
-      this.advancedView
-        ? !this.discard()
-        : !(reader?.confirmNavigation() ?? true)
-    )
-      return;
-    this.generation++;
-    this.listRequest++;
-    this.detailRequest++;
-    this.closeEditor();
-    this.rows = [];
-    this.selected = this.sessions = null;
-    this.cursor = undefined;
-    this.history = [];
-    this.nextCursor = null;
-    this.page = 1;
-    this.journalReady = false;
-    this.error = this.notice = "";
-    if (fallback)
-      this.activePage = landingPage(
-        this.info.ui_defaults?.default_landing_page,
-        false,
-        !!this.info.library_enabled,
-        false,
-      );
-    rememberPage(this.activePage);
-    this.advancedView = advanced;
-    this.modePreferences?.set({ advanced_view: advanced });
+      !this.advancedView && ["database", "settings"].includes(this.activePage);
+    if (!this.advancedView) {
+      this.closeEditor(true);
+      if (fallback) {
+        this.activePage = landingPage(
+          this.info.ui_defaults?.default_landing_page,
+          false,
+          !!this.info.library_enabled,
+          false,
+        );
+        rememberPage(this.activePage);
+      }
+    }
+    this.modePreferences?.set({ advanced_view: this.advancedView });
     this.requestUpdate();
-    if (advanced) await this.loadList();
-    await this.updateComplete;
-    this.renderRoot
-      .querySelector<HTMLButtonElement>(".view-mode-switch")
-      ?.focus();
+    if (fallback) {
+      await this.updateComplete;
+      await focusPageNavigation(
+        this,
+        this.activePage,
+        `page-${this.activePage}`,
+      );
+    }
   }
 
   protected willUpdate(changed: PropertyValues) {
@@ -318,49 +245,28 @@ export class KaleidescapePanel extends LitElement {
     this.advancedView = true;
     this.manual = null;
     this.manualInitial = "";
-    this.sort = "completed_at";
-    this.descending = true;
     this.generation++;
     this.info = null;
-    this.rows = [];
     this.selected = null;
     this.editMovieId = null;
     this.editTitleTouched = false;
     this.draft = null;
     this.initial = null;
-    this.sessions = null;
     this.pending = null;
-    this.history = [];
-    this.nextCursor = null;
-    this.cursor = undefined;
-    this.page = 1;
-    this.query = "";
-    this.status = "";
-    this.searchText = "";
-    this.filterStatus = "";
     this.confirmDelete = false;
     this.saving = false;
     this.loading = false;
     this.detailLoading = false;
-    this.sessionError = "";
     this.notice = "";
     this.playbackPlayer = "";
     this.activePage = "journal";
     this.databaseNavigation = undefined;
     this.navigationReady = false;
     this.settingsBusy = this.maintenanceBusy = false;
-    this.fuzzySearch = true;
-    this.journalView = "list";
-    this.calendarSize = 180;
-    this.calendarFit = false;
-    this.calendarHoverPreview = false;
-    this.pageSize = 25;
-    this.calendarTotals = { ...defaultCalendarTotals };
-    this.calendarStatus = undefined;
+    this.journal = new JournalContext();
     this.journalMovie = undefined;
     this.libraryTitleId = undefined;
     this.libraryCriterion = undefined;
-    this.journalReady = false;
   }
   private bind(api: JournalClient | null) {
     if (this.api === api) return;
@@ -413,6 +319,7 @@ export class KaleidescapePanel extends LitElement {
     fromHistory = false,
   ) {
     if (
+      (!this.advancedView && (page === "database" || page === "settings")) ||
       (page === "library" && !this.info?.library_enabled) ||
       (page === this.activePage &&
         !(page === "journal" && this.journalMovie)) ||
@@ -436,8 +343,7 @@ export class KaleidescapePanel extends LitElement {
     if (page === "journal") {
       this.journalMovie = target?.movie;
       if (target?.movie) {
-        this.query = this.searchText = "";
-        this.status = this.filterStatus = "";
+        this.journal = new JournalContext();
       }
     }
     this.activePage = page;
@@ -445,14 +351,6 @@ export class KaleidescapePanel extends LitElement {
     this.error = this.notice = "";
     this.requestUpdate();
     void this.updateComplete.then(() => this.navigationScroll.restore(page));
-    if (page === "journal") {
-      if (target?.movie) {
-        this.page = 1;
-        this.history = [];
-        this.cursor = undefined;
-      }
-      await this.loadList(this.cursor);
-    }
   }
   private pageKey(event: KeyboardEvent) {
     const pages = PAGES.filter(
@@ -485,7 +383,6 @@ export class KaleidescapePanel extends LitElement {
     const api = this.api,
       generation = ++this.generation;
     this.info = null;
-    this.rows = [];
     this.closeEditor();
     this.loading = true;
     this.error = "";
@@ -533,10 +430,14 @@ export class KaleidescapePanel extends LitElement {
         this.advancedView = values.advanced_view === true;
         this.modeReady = true;
       }
-      if (!this.navigationReady) {
+      if (
+        !this.navigationReady ||
+        (!this.advancedView &&
+          ["database", "settings"].includes(this.activePage))
+      ) {
         this.activePage = landingPage(
           this.info.ui_defaults?.default_landing_page,
-          true,
+          this.advancedView,
           !!this.info.library_enabled,
         );
         this.navigationReady = true;
@@ -546,10 +447,6 @@ export class KaleidescapePanel extends LitElement {
         this.activePage = "journal";
         rememberPage(this.activePage);
       }
-      this.history = [];
-      this.cursor = undefined;
-      this.page = 1;
-      if (this.advancedView) await this.loadList();
     } catch (error) {
       if (generation === this.generation) this.fail(error);
     } finally {
@@ -558,60 +455,6 @@ export class KaleidescapePanel extends LitElement {
         this.requestUpdate();
       }
     }
-  }
-  private async loadList(cursor?: string) {
-    if (!this.api || !this.info) return;
-    const api = this.api,
-      scope = this.info,
-      generation = this.generation,
-      request = ++this.listRequest;
-    this.loading = true;
-    this.error = "";
-    this.requestUpdate();
-    try {
-      const result = await api.listSized(
-        scope,
-        {
-          query: this.query,
-          status: this.status,
-          cursor,
-          sort: this.sort,
-          descending: this.descending,
-          fuzzy: this.fuzzySearch,
-          libraryTitleId: this.journalMovie?.id,
-          pageSize: this.pageSize,
-        },
-        () => generation === this.generation && request === this.listRequest,
-      );
-      if (generation !== this.generation || request !== this.listRequest)
-        return;
-      this.rows = result.items;
-      this.cursor = cursor;
-      this.nextCursor = result.next_cursor;
-      this.info = { ...this.info!, revision: result.revision };
-    } catch (error) {
-      if (generation === this.generation && request === this.listRequest) {
-        this.rows = [];
-        this.nextCursor = null;
-        this.fail(error);
-      }
-    } finally {
-      if (generation === this.generation && request === this.listRequest) {
-        this.loading = false;
-        this.requestUpdate();
-      }
-    }
-  }
-  private async selectJournalEntry(id: string) {
-    const selection = this.selectRecord(id);
-    await this.updateComplete;
-    if (window.innerWidth <= 700 && this.detailLoading) {
-      const dialog = this.renderRoot.querySelector<HTMLDialogElement>(
-        "dialog.journal-detail-dialog",
-      );
-      if (dialog && !dialog.open) dialog.showModal();
-    }
-    await selection;
   }
   private async selectRecord(id: string) {
     if (!this.api || !this.info || this.pending || !this.discard()) return;
@@ -633,16 +476,6 @@ export class KaleidescapePanel extends LitElement {
       this.timingAnchor = undefined;
       this.detailLoading = false;
       this.requestUpdate();
-      try {
-        const sessions = await api.sessions(scope, id);
-        if (generation === this.generation && request === this.detailRequest)
-          this.sessions = sessions;
-      } catch (error) {
-        if (generation === this.generation && request === this.detailRequest) {
-          if (errorCode(error) === "unauthorized") this.fail(error);
-          else this.sessionError = "Session details could not be loaded.";
-        }
-      }
     } catch (error) {
       if (generation === this.generation && request === this.detailRequest)
         this.fail(error);
@@ -653,10 +486,12 @@ export class KaleidescapePanel extends LitElement {
       }
     }
   }
-  private closeEditor() {
+  private closeEditor(onlyEditor = false) {
     this.timingAnchor = undefined;
     this.renderRoot
-      .querySelectorAll<HTMLDialogElement>("dialog")
+      .querySelectorAll<HTMLDialogElement>(
+        onlyEditor ? "#journal-editor, #journal-delete" : "dialog",
+      )
       .forEach((dialog) => dialog.close());
     this.manual = null;
     this.manualInitial = "";
@@ -666,13 +501,11 @@ export class KaleidescapePanel extends LitElement {
     this.editTitleTouched = false;
     this.draft = null;
     this.initial = null;
-    this.sessions = null;
-    this.sessionError = "";
     this.confirmDelete = false;
     this.detailLoading = false;
   }
   private newRecord() {
-    if (this.pending || !this.discard()) return;
+    if (!this.advancedView || this.pending || !this.discard()) return;
     this.closeEditor();
     this.draft = draftFrom();
     this.initial = { ...this.draft };
@@ -811,9 +644,10 @@ export class KaleidescapePanel extends LitElement {
         this.selected = result.viewing;
         this.manual = null;
       }
-      this.page = 1;
-      this.history = [];
-      await this.loadList();
+      this.info = { ...this.info!, revision: result.revision };
+      this.renderRoot
+        .querySelector<KaleidescapeJournal>("kaleidescape-journal")
+        ?.afterWrite(result.viewing.id, !!result.viewing.deleted_at);
       // A failed refresh must not turn a confirmed commit into another write.
       try {
         const { entries } = await api.info();
@@ -860,16 +694,6 @@ export class KaleidescapePanel extends LitElement {
       "Retry discarded. Check the journal before recreating the change.";
     await this.refresh();
   }
-  private date(value: string | null) {
-    if (!value) return "—";
-    return new Date(value).toLocaleString(undefined, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
-  }
-  private bytes(value: number) {
-    return `${(value / 1024 / 1024).toFixed(value < 1024 * 1024 ? 2 : 1)} MiB`;
-  }
   private async refreshInfo() {
     if (!this.api) return;
     const generation = this.generation;
@@ -903,7 +727,7 @@ export class KaleidescapePanel extends LitElement {
                 .client=${this.api}
                 .scope=${this.info}
                 .draft=${this.manual}
-                .fuzzySearch=${this.fuzzySearch}
+                .fuzzySearch=${this.info?.ui_defaults?.fuzzy_search !== false}
                 .disabled=${this.saving || !!this.pending}
                 @draft-change=${(event: CustomEvent<ManualDraft>) => {
                   this.manual = event.detail;
@@ -920,7 +744,7 @@ export class KaleidescapePanel extends LitElement {
                     .initialTitle=${this.initial?.title ?? ""}
                     .value=${this.editMovieId ?? ""}
                     .requireRuntime=${false}
-                    .fuzzySearch=${this.fuzzySearch}
+                    .fuzzySearch=${this.info?.ui_defaults?.fuzzy_search !== false}
                     .disabled=${this.saving || !!this.pending || !this.info?.library_enabled}
                     @title-selection=${(event: CustomEvent<TitleSelection>) => {
                       if (!this.draft) return;
@@ -951,9 +775,9 @@ export class KaleidescapePanel extends LitElement {
   }
   private async editCalendarViewing(id: string) {
     if (
+      !this.advancedView ||
       !this.info?.permissions.edit ||
       this.activePage !== "journal" ||
-      this.journalView !== "calendar" ||
       this.loading ||
       this.saving ||
       this.pending ||
@@ -1067,489 +891,37 @@ export class KaleidescapePanel extends LitElement {
       ?.close();
     this.requestUpdate();
   }
-  private renderEvidence() {
-    return html`
-      ${
-        this.selected
-          ? html`<details>
-              <summary>Record details & sessions</summary>
-              <div class="metadata">
-                Record ${this.selected.id}<br />Origin: ${this.selected.origin}
-                · Revision ${this.selected.revision}<br />Updated
-                ${this.date(this.selected.updated_at)}<br />Completion:
-                ${this.selected.completion_reason ?? "Not completed"}
-              </div>
-              ${
-                this.sessionError
-                  ? html`<p>${this.sessionError}</p>`
-                  : this.sessions
-                    ? this.sessions.items.length
-                      ? html` ${this.sessions.items.map((session) => html`<div class="session">${this.date(session.started_at)}<br />${(session.watched_seconds / 60).toFixed(2)} min watched · ${session.credits_confirmed ? "Credits confirmed" : "Credits unconfirmed"} · ${counted(session.gap_count, "timing gap")}<br />${session.end_reason ?? "Open session"}</div>`)}
-                        ${this.sessions.has_more ? html`<small>Showing the latest 100 sessions.</small>` : nothing}`
-                      : html`<p class="muted">
-                          No recorded sessions for this entry.
-                        </p>`
-                    : html`<p class="muted">
-                        Session details have not been loaded. Reopen the entry
-                        to load them.
-                      </p>`
-              }
-            </details>`
-          : nothing
-      }
-    `;
-  }
-  private clearJournalSearch() {
-    this.query = this.searchText = "";
-    this.page = 1;
-    this.history = [];
-    void this.loadList();
-    this.requestUpdate();
-  }
-  private renderJournal() {
-    const calendarView = this.journalView === "calendar" && !this.query.trim();
-    const detailTag =
-      window.innerWidth <= 700 ? literal`dialog` : literal`section`;
-    const blocked = this.loading || this.saving || !!this.pending;
-    const systemDetails = html`<span class="journal-system-details"
-      >${this.bytes(this.info?.database_bytes ?? 0)} /
-      ${this.bytes(this.info?.database_limit_bytes ?? 0)} database · Journaling:
-      ${this.info?.tracking_enabled ? "Enabled" : "Manual only"} ·
-      ${this.info?.backup_in_progress ? "Backing up" : "Storage ready"} · Schema
-      ${this.info?.schema_version} · Revision ${this.info?.revision}</span
-    >`;
-    return html`<section
-      class=${`card journal${calendarView ? " journal-calendar-mode" : ""}`}
-      aria-label="Journal"
-    >
-      <div class="entries-header">
-        ${
-          !calendarView
-            ? html`<kaleidescape-journal-shortcuts
-                @journal-refresh=${() => this.refresh()}
-                .disabled=${blocked}
-                .allowAdd=${true}
-                .count=${this.info?.viewing_count ?? 0}
-                .filtered=${!!this.journalMovie}
-                .filterLabel=${this.journalMovie ? `Viewings for ${this.journalMovie.title}` : ""}
-                @journal-add=${this.newRecord}
-                @journal-clear-movie=${() => this.switchPage("journal")}
-                @journal-open-options=${() => this.renderRoot.querySelector<JournalOptions>("kaleidescape-journal-options")?.open()}
-              ></kaleidescape-journal-shortcuts>`
-            : nothing
+  private renderJournal(blocked: boolean) {
+    return html`<kaleidescape-journal
+      .client=${this.api}
+      .scope=${this.info}
+      .context=${this.journal}
+      .movie=${this.journalMovie}
+      .advanced=${this.advancedView}
+      .sidebar=${!!this.hass && this.narrow}
+      .narrow=${window.innerWidth <= 700}
+      .locked=${blocked}
+      .modeControl=${this.modeControl(blocked)}
+      @marquee-navigate=${this.navigateFromMenu}
+      @journal-refresh=${() => this.refresh()}
+      @access-denied=${() => this.fail(new ApiError("unauthorized"))}
+      @journal-add=${this.newRecord}
+      @edit-viewing=${(e: CustomEvent<string>) => this.editCalendarViewing(e.detail)}
+      @journal-edit=${(e: CustomEvent<Viewing>) => {
+        if (this.advancedView && !blocked && this.discard()) {
+          this.selected = e.detail;
+          this.editRecord();
         }
-        ${this.journalMovie ? html`<p class="journal-movie-filter">Viewings for ${this.journalMovie.title} <button ?disabled=${blocked} @click=${() => this.switchPage("journal")}>Show all viewings</button></p>` : nothing}
-        ${this.query.trim() ? html`<button type="button" class="journal-search-chip" aria-label=${`Clear search: ${this.query}`} ?disabled=${blocked} @click=${this.clearJournalSearch}><span>${this.query}</span><span aria-hidden="true">×</span></button>` : nothing}
-        <form
-          class="filters journal-filters"
-          @submit=${(event: Event) => {
-            event.preventDefault();
-            this.query = this.searchText = this.searchText.trim();
-            this.status = this.filterStatus;
-            this.page = 1;
-            this.history = [];
-            void this.loadList();
-          }}
-        >
-          <label
-            >Search titles<span class="journal-search-input"
-              ><input
-                name="search"
-                type="search"
-                maxlength="500"
-                .value=${this.searchText}
-                ?disabled=${blocked}
-                @input=${(event: Event) => {
-                  this.searchText = (event.target as HTMLInputElement).value;
-                  if (!this.searchText && this.query) this.clearJournalSearch();
-                }}
-              />${this.query.trim() ? html`<button type="button" class="journal-clear-search" aria-label="Clear Journal search" title="Clear search" ?disabled=${blocked} @click=${this.clearJournalSearch}>×</button>` : nothing}</span
-            ></label
-          >
-          <div class="journal-filter-tools">
-            ${
-              !calendarView
-                ? html`<label
-                    >Status<select
-                      name="filter_status"
-                      .value=${this.status}
-                      ?disabled=${blocked}
-                      @change=${(event: Event) => {
-                        this.status = this.filterStatus = (
-                          event.target as HTMLSelectElement
-                        ).value;
-                        this.page = 1;
-                        this.history = [];
-                        void this.loadList();
-                      }}
-                    >
-                      <option value="">All</option>
-                      <option value="partial">Partial</option>
-                      <option value="completed">Completed</option>
-                    </select></label
-                  >`
-                : nothing
-            }
-            <label ?hidden=${calendarView}
-              >Sort by<select
-                name="journal_sort"
-                .value=${this.sort}
-                ?disabled=${blocked}
-                @change=${(event: Event) => {
-                  this.sort = (event.target as HTMLSelectElement).value;
-                  this.page = 1;
-                  this.history = [];
-                  void this.loadList();
-                }}
-              >
-                <option value="completed_at">
-                  Completed date · partial first
-                </option>
-                <option value="title">Title</option>
-              </select></label
-            >
-            <button
-              type="button"
-              ?hidden=${calendarView}
-              ?disabled=${blocked}
-              @click=${() => {
-                this.descending = !this.descending;
-                this.page = 1;
-                this.history = [];
-                void this.loadList();
-              }}
-            >
-              ${this.descending ? "Descending ↓" : "Ascending ↑"}
-            </button>
-          </div>
-          <button class="journal-search-button" ?disabled=${blocked}>
-            Search
-          </button>
-          <div class="journal-toolbar">
-            <button
-              type="button"
-              class="primary"
-              ?disabled=${blocked || !this.journalReady}
-              @click=${this.newRecord}
-            >
-              ＋ Add viewing
-            </button>
-            <button
-              type="button"
-              ?hidden=${calendarView}
-              ?disabled=${blocked}
-              @click=${() => this.refresh()}
-            >
-              Refresh
-            </button>
-            <kaleidescape-journal-options
-              .mobileCompact=${true}
-              .listStatus=${this.status}
-              .listSort=${this.sort}
-              .listDescending=${this.descending}
-              .showListFilters=${!calendarView}
-              @journal-list-filters=${(
-                event: CustomEvent<{
-                  status: string;
-                  sort: string;
-                  descending: boolean;
-                }>,
-              ) => {
-                this.status = this.filterStatus = event.detail.status;
-                this.sort = event.detail.sort;
-                this.descending = event.detail.descending;
-                this.page = 1;
-                this.history = [];
-                void this.loadList();
-              }}
-              .client=${this.api}
-              .scope=${this.info}
-              .disabled=${blocked}
-              @access-denied=${() => this.fail(new ApiError("unauthorized"))}
-              @journal-options=${(event: CustomEvent<JournalOptionsValue>) => {
-                this.journalReady = true;
-                this.journalView = event.detail.view;
-                this.calendarSize = event.detail.calendar_size;
-                this.calendarFit = event.detail.calendar_fit;
-                this.calendarHoverPreview = event.detail.calendar_hover_preview;
-                this.calendarTotals = event.detail;
-                const changed =
-                  this.fuzzySearch !== event.detail.fuzzy_search ||
-                  this.pageSize !== event.detail.page_size;
-                this.fuzzySearch = event.detail.fuzzy_search;
-                this.pageSize = event.detail.page_size;
-                if (changed) {
-                  this.history = [];
-                  this.page = 1;
-                  void this.loadList();
-                }
-                this.requestUpdate();
-              }}
-            ></kaleidescape-journal-options>
-          </div>
-        </form>
-      </div>
-      ${
-        calendarView
-          ? html`<kaleidescape-journal-calendar
-              @calendar-status=${(event: CustomEvent<CalendarStatus>) => {
-                this.calendarStatus = event.detail;
-                this.requestUpdate();
-              }}
-              .client=${this.api ?? undefined}
-              .scope=${this.info ?? undefined}
-              .query=${this.query}
-              .status=${""}
-              .fuzzy=${this.fuzzySearch}
-              .libraryTitleId=${this.journalMovie?.id}
-              .daySize=${this.calendarSize}
-              .fitScreen=${this.calendarFit}
-              .hoverPreview=${this.calendarHoverPreview}
-              .disabled=${blocked || this.detailLoading}
-              .editable=${true}
-              @edit-viewing=${(event: CustomEvent<string>) => this.editCalendarViewing(event.detail)}
-              @browse-library=${(event: CustomEvent<LibraryCriterion>) => this.switchPage("library", { libraryCriterion: event.detail })}
-              @access-denied=${() => this.fail(new ApiError("unauthorized"))}
-              ><button
-                slot="mobile-add"
-                class="calendar-header-action"
-                type="button"
-                aria-label="Add viewing"
-                title="Add viewing"
-                ?disabled=${blocked || !this.journalReady}
-                @click=${this.newRecord}
-              >
-                ${actionIcon("add")}</button
-              ><button
-                slot="mobile-options"
-                class="calendar-header-action"
-                type="button"
-                aria-label="Journal options"
-                title="Journal options"
-                aria-haspopup="dialog"
-                ?disabled=${blocked}
-                @click=${() => this.renderRoot.querySelector<JournalOptions>("kaleidescape-journal-options")?.open()}
-              >
-                ${actionIcon("options")}
-              </button></kaleidescape-journal-calendar
-            >`
-          : html`
-              <div class="entries-layout">
-                <section class="entries-list" aria-label="Journal entries">
-                  <div class="card-head">
-                    <h2>Viewings (${this.info?.viewing_count ?? 0})</h2>
-                  </div>
-                  ${
-                    this.loading
-                      ? html`<div class="empty" role="status">
-                          Loading viewings…
-                        </div>`
-                      : this.rows.length
-                        ? html`<ul
-                            class="entry-list"
-                            tabindex="0"
-                            aria-label="Viewings"
-                          >
-                            ${this.rows.map((record) => viewingListRow(record, this.selected?.id, (id) => void this.selectJournalEntry(id), this.saving || !!this.pending))}
-                          </ul>`
-                        : html`<div class="empty">
-                            <strong
-                              >${this.query || this.status ? "No matching viewings" : "Your journal is empty"}</strong
-                            >
-                            <p>
-                              ${this.query || this.status ? "Try another title or status." : "Add a manual viewing or enable automatic journaling in the integration settings."}
-                            </p>
-                          </div>`
-                  }
-                </section>
-                ${staticHtml`<${detailTag}
-                  class="entries-detail journal-detail-dialog"
-                  @click=${dismissBackdrop}
-                  aria-label="Viewing details"
-                  tabindex="0"
-                >
-                  <div class="card-head">
-                    <h2>Viewing details</h2>
-                    ${window.innerWidth <= 700 ? closeButton(() => this.renderRoot.querySelector<HTMLDialogElement>("dialog.journal-detail-dialog")?.close()) : nothing}
-                    ${this.selected ? html`<span class="desktop-detail-actions"><button ?disabled=${blocked} @click=${this.editRecord}>Edit viewing</button><button class="danger" ?disabled=${blocked} @click=${this.openDelete}>Delete entry</button></span>` : nothing}
-                  </div>
-                  ${
-                    this.detailLoading
-                      ? html`<div class="empty" role="status">
-                          Loading entry…
-                        </div>`
-                      : this.selected
-                        ? html`${viewingDetails(
-                              this.selected,
-                              (value) => this.date(value),
-                              !blocked &&
-                                this.linkedViewingId === this.selected.id
-                                ? () =>
-                                    this.renderRoot
-                                      .querySelector<ViewingLibrary>(
-                                        "kaleidescape-viewing-library",
-                                      )
-                                      ?.openLibrary()
-                                : undefined,
-                            )}
-                            <div class="journal-detail-artwork-row">
-                              <kaleidescape-viewing-library
-                                .client=${this.api}
-                                .scope=${this.info}
-                                .viewingId=${this.selected.id}
-                                @viewing-library-link=${(
-                                  event: CustomEvent<{
-                                    viewingId: string;
-                                    linked: boolean;
-                                  }>,
-                                ) => {
-                                  if (
-                                    this.selected?.id !== event.detail.viewingId
-                                  )
-                                    return;
-                                  const id = event.detail.linked
-                                    ? event.detail.viewingId
-                                    : undefined;
-                                  if (this.linkedViewingId !== id) {
-                                    this.linkedViewingId = id;
-                                    this.requestUpdate();
-                                  }
-                                }}
-                                .disabled=${blocked}
-                                .advanced=${true}
-                                @access-denied=${() => this.fail(new ApiError("unauthorized"))}
-                                @browse-library=${(event: CustomEvent<LibraryCriterion>) => this.switchPage("library", { libraryCriterion: event.detail })}
-                              ></kaleidescape-viewing-library>
-                              <div class="journal-detail-actions">
-                                <button
-                                  type="button"
-                                  aria-label="Edit viewing"
-                                  title="Edit viewing"
-                                  ?disabled=${blocked}
-                                  @click=${this.editRecord}
-                                >
-                                  ${actionIcon("edit")}</button
-                                ><button
-                                  type="button"
-                                  class="danger"
-                                  aria-label="Delete entry"
-                                  title="Delete entry"
-                                  ?disabled=${blocked}
-                                  @click=${this.openDelete}
-                                >
-                                  ${actionIcon("delete")}
-                                </button>
-                              </div>
-                            </div>
-                            ${
-                              this.selected.notes
-                                ? html`<h3>Notes</h3>
-                                    <p class="journal-notes">
-                                      ${this.selected.notes}
-                                    </p>`
-                                : nothing
-                            }
-                            ${this.renderEvidence()}`
-                        : html`<div class="empty">
-                            <strong>Select an entry</strong>
-                            <p>Review its details or add a manual viewing.</p>
-                          </div>`
-                  }
-                </${detailTag}>`}
-              </div>
-            `
-      }
-      <footer class="entries-footer journal-status">
-        ${
-          calendarView
-            ? html`${journalTotals(
-                this.info,
-                this.calendarStatus,
-                true,
-                this.calendarTotals,
-              )}${systemDetails}`
-            : html`<span class="journal-full-total">
-                  ${journalTotals(this.info)} · ${systemDetails}</span
-                ><span class="journal-mobile-total"
-                  >Total Viewings ${this.info?.viewing_count ?? 0}</span
-                >`
-        }${
-          calendarView
-            ? calendarNotice(this.calendarStatus, () => {
-                void this.renderRoot
-                  .querySelector<JournalCalendar>(
-                    "kaleidescape-journal-calendar",
-                  )
-                  ?.refresh();
-              })
-            : nothing
+      }}
+      @journal-delete=${(e: CustomEvent<Viewing>) => {
+        if (this.advancedView && !blocked) {
+          this.selected = e.detail;
+          this.openDelete();
         }
-
-        <div class="pagination" ?hidden=${calendarView}>
-          <small
-            >${this.pageSize === "all" ? "All entries" : `Page ${this.page} · Up to ${this.pageSize} entries`}</small
-          >
-          <div class="actions">
-            <button
-              aria-label="First page"
-              title="First page"
-              ?disabled=${blocked || this.page === 1}
-              @click=${() => {
-                this.page = 1;
-                this.history = [];
-                void this.loadList();
-              }}
-            >
-              <span class="journal-page-text">First</span
-              ><span class="journal-page-icon">${actionIcon("first")}</span>
-            </button>
-            <button
-              aria-label="Previous page"
-              title="Previous page"
-              ?disabled=${blocked || !this.history.length}
-              @click=${() => {
-                this.page--;
-                void this.loadList(this.history.pop());
-              }}
-            >
-              <span class="journal-page-text">Previous</span
-              ><span class="journal-page-icon">${actionIcon("previous")}</span>
-            </button>
-            <button
-              aria-label="Next page"
-              title="Next page"
-              ?disabled=${blocked || !this.nextCursor}
-              @click=${() => {
-                this.history.push(this.cursor);
-                if (this.history.length > 200) this.history.shift();
-                this.page++;
-                void this.loadList(this.nextCursor!);
-              }}
-            >
-              <span class="journal-page-text">Next</span
-              ><span class="journal-page-icon">${actionIcon("next")}</span>
-            </button>
-          </div>
-        </div>
-        ${calendarView && this.journalMovie ? html`<button class="journal-mobile-movie-clear" type="button" ?disabled=${blocked} @click=${() => this.switchPage("journal")}>Show all viewings</button>` : nothing}
-        ${mobileJournalSearch(
-          this.searchText,
-          blocked,
-          (value) => {
-            this.searchText = value;
-            if (!value && this.query) this.clearJournalSearch();
-            this.requestUpdate();
-          },
-          () => {
-            this.query = this.searchText = this.searchText.trim();
-            this.page = 1;
-            this.history = [];
-            void this.loadList();
-          },
-          () => this.clearJournalSearch(),
-        )}
-      </footer>
-    </section> `;
+      }}
+      @journal-clear-movie=${() => this.switchPage("journal")}
+      @browse-library=${(e: CustomEvent<LibraryCriterion>) => this.switchPage("library", { libraryCriterion: e.detail })}
+    ></kaleidescape-journal>`;
   }
   private renderJournalDialogs() {
     const retry =
@@ -1629,21 +1001,6 @@ export class KaleidescapePanel extends LitElement {
         <p role="status">${this.error || "Loading view preference…"}</p>
         ${this.error ? html`<button @click=${() => this.refresh()}>Retry</button>` : nothing}
       </main>`;
-    if (this.info?.permissions.edit && !this.advancedView)
-      return html`<kaleidescape-reader
-        .hass=${this.hass}
-        .client=${this.hass ? undefined : this.client}
-        .narrow=${this.narrow}
-        @page-changed=${(event: CustomEvent<Page>) => {
-          if (["library", "journal", "now-playing"].includes(event.detail))
-            this.activePage = event.detail;
-        }}
-        @control-lock=${(event: CustomEvent<boolean>) => {
-          this.controlLocked = event.detail;
-          this.requestUpdate();
-        }}
-        >${this.modeControl(this.controlLocked)}</kaleidescape-reader
-      >`;
     const blocked =
       this.loading ||
       this.saving ||
@@ -1659,6 +1016,7 @@ export class KaleidescapePanel extends LitElement {
       return html`<main class="marquee-shell">
         <kaleidescape-now-playing
           marquee
+          .advanced=${this.advancedView}
           .client=${this.api}
           .scope=${this.info}
           .sidebarAvailable=${!!this.hass && this.narrow}
@@ -1679,9 +1037,11 @@ export class KaleidescapePanel extends LitElement {
       </main>`;
     }
     const library = this.activePage === "library" && !!this.info && !!this.api;
-    return html`<main class=${library ? "marquee-shell library-shell" : ""}>
+    const journal = this.activePage === "journal" && !!this.info && !!this.api;
+    const fullscreen = library || journal;
+    return html`<main class=${fullscreen ? "marquee-shell library-shell" : ""}>
       ${
-        library
+        fullscreen
           ? nothing
           : html`<header>
                 ${this.hass && this.narrow ? html`<button class="menu" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
@@ -1746,16 +1106,16 @@ export class KaleidescapePanel extends LitElement {
                   this.playbackPlayer = event.detail;
                   void this.switchPage("now-playing");
                 }}
-                role=${library ? "region" : "tabpanel"}
-                aria-label=${library ? "Library" : nothing}
-                aria-labelledby=${library ? nothing : `page-${this.activePage}`}
+                role=${fullscreen ? "region" : "tabpanel"}
+                aria-label=${library ? "Library" : journal ? "Journal" : nothing}
+                aria-labelledby=${fullscreen ? nothing : `page-${this.activePage}`}
               >
                 ${
                   this.activePage === "library"
                     ? html`<kaleidescape-library
                         .client=${this.api}
                         .scope=${this.info}
-                        .advanced=${true}
+                        .advanced=${this.advancedView}
                         .sidebarAvailable=${!!this.hass && this.narrow}
                         .navigationLocked=${blocked}
                         @marquee-navigate=${this.navigateFromMenu}
@@ -1813,11 +1173,11 @@ export class KaleidescapePanel extends LitElement {
                               });
                             }}
                           ></kaleidescape-settings>`
-                        : this.renderJournal()
+                        : this.renderJournal(blocked)
                 }
               </section>`
       }
-      ${this.info ? this.renderJournalDialogs() : nothing}
+      ${this.info && this.advancedView ? this.renderJournalDialogs() : nothing}
     </main>`;
   }
 }

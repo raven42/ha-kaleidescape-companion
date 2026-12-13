@@ -1426,6 +1426,65 @@ export class FixtureTransport implements Transport {
       };
       this.purgeResults.set(request, receipt);
       result = receipt;
+    } else if (operation === "journal/calendar/year") {
+      const year = Number(message.year);
+      const months = Array.from({ length: 12 }, () => ({
+        completed: 0,
+        partial: 0,
+        watched_seconds: 0,
+      }));
+      const days: Record<string, number> = {};
+      const movies = new Set<string>();
+      const selected = this.libraryTitles.find(
+        (title) => title.id === message.title_id,
+      );
+      let unidentified = 0;
+      for (const row of this.records) {
+        const linked = this.libraryTitles.find(
+          (title) => title.id === this.viewingLinks.get(row.id),
+        );
+        if (
+          row.deleted_at ||
+          !matches(row.title, String(message.query ?? ""), !!message.fuzzy) ||
+          (message.status && row.status !== message.status) ||
+          (message.title_id &&
+            (!selected ||
+              !linked ||
+              this.groupKey(linked) !== this.groupKey(selected)))
+        )
+          continue;
+        const start = new Date(row.started_at);
+        const date =
+          row.status === "completed" && row.ended_at
+            ? new Date(row.ended_at)
+            : start;
+        if (date.getFullYear() === year) {
+          const month = months[date.getMonth()];
+          month[row.status]++;
+          month.watched_seconds += row.watched_seconds;
+          if (linked) movies.add(this.groupKey(linked));
+          else unidentified++;
+        }
+        const keys = new Set<string>();
+        for (const d of [
+          ...(row.watched_seconds >= 600 ? [start] : []),
+          ...(row.status === "completed" ? [date] : []),
+        ]) {
+          if (d.getFullYear() === year)
+            keys.add(
+              `${year}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+            );
+        }
+        for (const key of keys) days[key] = (days[key] ?? 0) + 1;
+      }
+      result = {
+        year,
+        months,
+        days,
+        unique_movies: movies.size,
+        unidentified_viewings: unidentified,
+        revision: this.revision,
+      };
     } else if (
       operation === "journal/calendar" ||
       operation === "journal/calendar/get"
@@ -1543,6 +1602,18 @@ export class FixtureTransport implements Transport {
       const offset = Number(message.cursor ?? 0);
       const limit = Number(message.limit ?? 25);
       result = {
+        ...(message.focus
+          ? {
+              focused:
+                rows.find((r) => r.id === message.focus) ??
+                [...rows].sort(
+                  (a, b) =>
+                    Date.parse(b.ended_at ?? b.started_at) -
+                    Date.parse(a.ended_at ?? a.started_at),
+                )[0] ??
+                null,
+            }
+          : {}),
         items: rows.slice(offset, offset + limit),
         revision: this.revision,
         next_cursor:
@@ -1551,6 +1622,11 @@ export class FixtureTransport implements Transport {
     } else if (operation === "journal/get") {
       result = this.records.find((row) => row.id === message.viewing_id);
       if (!result) throw new ApiError("not_found");
+      if (message.timeline)
+        result = {
+          ...(result as Viewing),
+          timeline: { items: [], has_more: false },
+        };
     } else if (operation === "journal/sessions")
       result = {
         items: [

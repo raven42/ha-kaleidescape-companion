@@ -1,3 +1,4 @@
+import { journalButton, journalPage } from "./journal-helpers";
 import { modalClose } from "./dialog-helpers";
 import { setUnifiedMovieDialog } from "../src/ui/movie-dialog-mode";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,16 +21,19 @@ async function waitFor(text: string) {
   await vi.waitFor(() => expect(panel.shadowRoot!.textContent).toContain(text));
 }
 function button(text: string): HTMLButtonElement {
-  const element = [...panel.shadowRoot!.querySelectorAll("button")].find(
-    (item) => item.textContent?.trim() === text,
-  );
+  const element =
+    journalButton(panel.shadowRoot!, text) ??
+    [...panel.shadowRoot!.querySelectorAll("button")].find(
+      (item) => item.textContent?.trim() === text,
+    );
   expect(element, `button ${text}`).toBeTruthy();
   return element!;
 }
 function page(
   id: "now-playing" | "journal" | "library" | "database" | "settings",
 ) {
-  panel.shadowRoot!.querySelector<HTMLButtonElement>(`#page-${id}`)!.click();
+  (journalPage(panel.shadowRoot!, id) ??
+    panel.shadowRoot!.querySelector<HTMLButtonElement>(`#page-${id}`))!.click();
 }
 function input(name: string, value: string) {
   const element = panel.shadowRoot!.querySelector<HTMLInputElement>(
@@ -121,7 +125,7 @@ describe("journal management", () => {
     modalClose(panel.shadowRoot!).click();
     await settle();
     expect(
-      root.querySelector(".entries-detail .journal-title")?.textContent,
+      root.querySelector(".entries-detail .journal-title")?.textContent?.trim(),
     ).toBe("The Lantern Voyage");
     expect(root.querySelector("form.editor")).toBeNull();
   });
@@ -160,7 +164,7 @@ describe("journal management", () => {
     expect(transport.records[0].watched_seconds).toBe(6600);
   });
   it("creates a manual entry and requires explicit deletion confirmation", async () => {
-    button("＋ Add viewing").click();
+    button("Add viewing").click();
     await settle();
     await selectManual(panel.shadowRoot!, transport, "A fictional new entry");
     await save();
@@ -222,7 +226,7 @@ describe("journal management", () => {
     expect(transport.records).toHaveLength(2);
   });
   it("reports missing secure randomness when saving without mislabeling the form values", async () => {
-    button("＋ Add viewing").click();
+    button("Add viewing").click();
     await settle();
     await selectManual(panel.shadowRoot!, transport, "Valid fictional entry");
     vi.stubGlobal("crypto", undefined);
@@ -303,7 +307,7 @@ describe("journal management", () => {
           return result;
         },
       );
-      button("＋ Add viewing").click();
+      button("Add viewing").click();
       await settle();
       await selectManual(panel.shadowRoot!, transport, "Saved once");
       await save();
@@ -327,11 +331,11 @@ describe("journal management", () => {
     const payload =
       '<img src=x onerror="window.stolen=true"><script>attack()</script>';
     transport.records[0].title = payload;
-    button("Refresh").click();
+    button("Refresh viewings").click();
     await waitFor(payload);
     expect(panel.shadowRoot!.querySelectorAll("img")).toHaveLength(1);
     expect(
-      panel.shadowRoot!.querySelector("header img.companion-icon"),
+      panel.shadowRoot!.querySelector("header img.app-brand"),
     ).not.toBeNull();
     expect(panel.shadowRoot!.querySelector("script,iframe")).toBeNull();
     await selectViewing(payload);
@@ -362,7 +366,7 @@ describe("journal management", () => {
         return original<T>(message);
       },
     );
-    button("The Lantern Voyage").click();
+    button("A Map of Quiet Places").click();
     await settle();
     const replacement = new FixtureTransport();
     replacement.records = [record({ title: "Different connection" })];
@@ -383,11 +387,11 @@ describe("journal management", () => {
         return result;
       },
     );
-    button("Refresh").click();
+    button("Refresh viewings").click();
     await settle();
     input("search", "Lantern");
     panel
-      .shadowRoot!.querySelector("form.filters")!
+      .shadowRoot!.querySelector("form[role=search]")!
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     await settle();
     expect(
@@ -398,7 +402,7 @@ describe("journal management", () => {
     expect(panel.shadowRoot!.textContent).not.toContain(
       "Midnight at the Observatory",
     );
-    button("Next").click();
+    button("Next page").click();
     await settle();
     expect(transport.calls.at(-1)).toMatchObject({
       cursor: "opaque-test-cursor",
@@ -450,7 +454,7 @@ it("displays whole-second dates and two-decimal minutes without rewriting untouc
     duration_seconds: 601.234567,
   });
   transport.records[0] = source;
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await settle();
   await selectViewing(source.title);
   const start = panel.shadowRoot!.querySelector<HTMLInputElement>(
@@ -486,10 +490,8 @@ it("keeps unsaved journal and settings changes when a tab switch is cancelled", 
   page("database");
   await settle();
   expect(
-    panel
-      .shadowRoot!.querySelector("#page-journal")!
-      .getAttribute("aria-selected"),
-  ).toBe("true");
+    journalPage(panel.shadowRoot!, "journal")?.getAttribute("aria-current"),
+  ).toBe("page");
   expect(
     panel.shadowRoot!.querySelector<HTMLTextAreaElement>(
       'textarea[name="notes"]',
@@ -519,6 +521,8 @@ it("keeps unsaved journal and settings changes when a tab switch is cancelled", 
 });
 
 it("navigates the page tabs with arrow keys, Home, and End", async () => {
+  page("database");
+  await settle();
   for (const [key, id] of [
     ["End", "settings"],
     ["ArrowLeft", "database"],
@@ -655,7 +659,7 @@ it("does not release a completed export after switching connections", async () =
 });
 
 it("requires confirmation to abandon an uncertain retry and inspect existing records", async () => {
-  button("＋ Add viewing").click();
+  button("Add viewing").click();
   await settle();
   await selectManual(panel.shadowRoot!, transport, "Unconfirmed entry");
   transport.failure = "busy";
@@ -672,7 +676,7 @@ it("requires confirmation to abandon an uncertain retry and inspect existing rec
     transport.calls.filter((call) => call.type.endsWith("/journal/create")),
   ).toHaveLength(writes);
   expect(panel.shadowRoot!.querySelector("textarea")).toBeNull();
-  expect(button("＋ Add viewing").disabled).toBe(false);
+  expect(button("Add viewing").disabled).toBe(false);
 });
 
 it("shows only all-time viewing totals in the list footer", () => {
@@ -686,7 +690,7 @@ it("opens the exact Library details over the selected Journal entry", async () =
   transport.options.library_enabled = true;
   const title = transport.libraryTitles[0];
   transport.viewingLinks.set(transport.records[0].id, title.id);
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await settle();
   await selectViewing("The Lantern Voyage", false);
   const link = panel.shadowRoot!.querySelector("kaleidescape-viewing-library")!;
@@ -717,12 +721,9 @@ it("opens the exact Library details over the selected Journal entry", async () =
 
 it("enables the Library tab after opting in and clears its content on navigation", async () => {
   transport.options.library_enabled = true;
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await settle();
-  expect(
-    panel.shadowRoot!.querySelector<HTMLButtonElement>("#page-library")!
-      .disabled,
-  ).toBe(false);
+  expect(journalPage(panel.shadowRoot!, "library")!.disabled).toBe(false);
   page("library");
   await settle();
   const library = panel.shadowRoot!.querySelector("kaleidescape-library")!;
@@ -746,8 +747,8 @@ it("applies shared search changes to an already-open New entry picker", async ()
   )!;
   await (options as unknown as { updateComplete: Promise<unknown> })
     .updateComplete;
-  await vi.waitFor(() => expect(button("＋ Add viewing").disabled).toBe(false));
-  button("＋ Add viewing").click();
+  await vi.waitFor(() => expect(button("Add viewing").disabled).toBe(false));
+  button("Add viewing").click();
   await settle();
   const manual = panel.shadowRoot!.querySelector(
     "kaleidescape-manual-viewing",
@@ -826,12 +827,9 @@ it("edits a Journal entry over Library without switching pages", async () => {
     transport.records[0].id,
     transport.libraryTitles[0].id,
   );
-  button("Refresh").click();
+  button("Refresh viewings").click();
   await vi.waitFor(() =>
-    expect(
-      panel.shadowRoot!.querySelector<HTMLButtonElement>("#page-library")!
-        .disabled,
-    ).toBe(false),
+    expect(journalPage(panel.shadowRoot!, "library")!.disabled).toBe(false),
   );
   page("library");
   await vi.waitFor(() =>
@@ -909,23 +907,16 @@ it("opens mobile journal entries in a dismissible dialog and applies list option
     expect(
       detail.querySelector(".card-head .journal-detail-actions"),
     ).toBeNull();
-    const artworkRow = detail.querySelector(".journal-detail-artwork-row")!;
-    expect(artworkRow.firstElementChild?.localName).toBe(
-      "kaleidescape-viewing-library",
-    );
     expect(
-      artworkRow.lastElementChild?.classList.contains("journal-detail-actions"),
-    ).toBe(true);
-    detail.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
+      detail.querySelector(".viewing-header kaleidescape-viewing-library"),
+    ).not.toBeNull();
+    detail.querySelector<HTMLButtonElement>(".back-viewings")!.click();
     expect(detail.open).toBe(false);
-    const options = root.querySelector("kaleidescape-journal-options")!;
-    await vi.waitFor(() =>
-      expect(
-        options.shadowRoot!.querySelector('[name="mobile_filter_status"]'),
-      ).not.toBeNull(),
-    );
-    const status = options.shadowRoot!.querySelector<HTMLSelectElement>(
-      '[name="mobile_filter_status"]',
+    root
+      .querySelector<HTMLButtonElement>('[aria-controls="journal-filters"]')!
+      .click();
+    const status = root.querySelector<HTMLSelectElement>(
+      '[name="filter_status"]',
     )!;
     status.value = "partial";
     status.dispatchEvent(new Event("change"));

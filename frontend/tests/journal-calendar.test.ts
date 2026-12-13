@@ -864,7 +864,7 @@ it.each(["kaleidescape-panel", "kaleidescape-reader"])(
 );
 
 it.each(["kaleidescape-panel", "kaleidescape-reader"])(
-  "restores Calendar view and switches back to the list through %s Options",
+  "keeps title search, status and month when switching %s via More",
   async (tag) => {
     const transport = new FixtureTransport();
     transport.journalPreferences.view = "calendar";
@@ -872,230 +872,75 @@ it.each(["kaleidescape-panel", "kaleidescape-reader"])(
       KaleidescapePanel | KaleidescapeReader;
     parent.client = transport.client();
     document.body.append(parent);
-    await vi.waitFor(() =>
-      expect(
-        parent!.shadowRoot!.querySelector("kaleidescape-journal-calendar"),
-      ).not.toBeNull(),
-    );
-    expect(parent.shadowRoot!.querySelector(".entries-layout")).toBeNull();
-    expect(parent.shadowRoot!.querySelector("[name=filter_status]")).toBeNull();
-    expect(
-      parent.shadowRoot!.querySelector<HTMLElement>(
-        ".journal-status .pagination",
-      )!.hidden,
-    ).toBe(true);
-    const options = parent.shadowRoot!.querySelector(
-      "kaleidescape-journal-options",
-    ) as JournalOptions;
-    options
-      .shadowRoot!.querySelector<HTMLInputElement>(
-        '[name="journal_view"][value="list"]',
-      )!
-      .click();
-    await vi.waitFor(() =>
-      expect(
-        parent!.shadowRoot!.querySelector(".entries-layout"),
-      ).not.toBeNull(),
-    );
-    expect(transport.journalPreferences.view).toBe("list");
-    expect(
-      parent.shadowRoot!.querySelector("[name=filter_status]"),
-    ).not.toBeNull();
-  },
-);
-
-it.each(["kaleidescape-panel", "kaleidescape-reader"])(
-  "temporarily shows the list for %s search and restores the preferred calendar",
-  async (tag) => {
-    const transport = new FixtureTransport();
-    transport.journalPreferences.view = "calendar";
-    parent = document.createElement(tag) as
-      KaleidescapePanel | KaleidescapeReader;
-    parent.client = transport.client();
-    document.body.append(parent);
-    await vi.waitFor(() =>
-      expect(
-        parent!.shadowRoot!.querySelector("kaleidescape-journal-calendar"),
-      ).not.toBeNull(),
-    );
     const root = parent.shadowRoot!;
-    expect(root.querySelector(".journal-search-chip")).toBeNull();
-    expect(root.querySelector(".journal-clear-search")).toBeNull();
-    expect(root.querySelector("[name=filter_status]")).toBeNull();
-    const month = root.querySelector("kaleidescape-journal-calendar")!;
     await vi.waitFor(() =>
       expect(
-        month.shadowRoot!.querySelector<HTMLButtonElement>(
-          '[aria-label="Next month"]',
-        )?.disabled,
-      ).toBe(false),
+        root.querySelector("kaleidescape-journal-calendar"),
+      ).not.toBeNull(),
     );
-    month
+    const calendar = root.querySelector<JournalCalendar>(
+      "kaleidescape-journal-calendar",
+    )!;
+    const click = (selector: string) =>
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+    calendar
       .shadowRoot!.querySelector<HTMLButtonElement>(
         '[aria-label="Next month"]',
       )!
       .click();
     await vi.waitFor(() =>
-      expect(month.shadowRoot!.textContent).toContain("November 2026"),
+      expect(calendar.shadowRoot!.textContent).toContain("November 2026"),
     );
-    const input = root.querySelector<HTMLInputElement>('input[name="search"]')!;
+    click("#journal-search-button");
+    await vi.waitFor(() =>
+      expect(root.activeElement?.getAttribute("name")).toBe("search"),
+    );
+    const input = root.querySelector<HTMLInputElement>('[name="search"]')!;
     input.value = "Lantern";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    input
-      .closest("form")!
-      .dispatchEvent(new Event("submit", { cancelable: true }));
-    await vi.waitFor(() =>
-      expect(root.querySelector(".entries-layout")).not.toBeNull(),
+    input.closest("form")!.requestSubmit();
+    await vi.waitFor(() => expect(calendar.query).toBe("Lantern"));
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
+    await vi.waitFor(() =>
+      expect(
+        root
+          .querySelector("#journal-search-button")
+          ?.getAttribute("data-active"),
+      ).toBe("true"),
+    );
+    click('[aria-controls="journal-filters"]');
     const status = root.querySelector<HTMLSelectElement>(
-      "[name=filter_status]",
+      '[name="filter_status"]',
     )!;
     status.value = "partial";
     status.dispatchEvent(new Event("change"));
-    await vi.waitFor(() =>
-      expect(
-        transport.calls
-          .filter((call) => call.type.endsWith("journal/list"))
-          .at(-1),
-      ).toMatchObject({ status: "partial" }),
+    await vi.waitFor(() => expect(calendar.status).toBe("partial"));
+    expect(root.querySelector(".entries-layout")).toBeNull();
+    expect(transport.calls.some((c) => c.type.endsWith("journal/list"))).toBe(
+      false,
     );
-    await parent!.updateComplete;
+    click('[aria-controls="journal-more"]');
+    click('[name="journal_view"][value="list"]');
     await vi.waitFor(() =>
-      expect(
-        root.querySelector<HTMLButtonElement>(".journal-search-chip")!.disabled,
-      ).toBe(false),
+      expect(transport.journalPreferences.view).toBe("list"),
     );
-    expect(root.querySelector("kaleidescape-journal-calendar")).toBeNull();
-    expect(root.querySelector(".journal-search-chip")!.textContent).toContain(
-      "Lantern",
-    );
-    expect(transport.journalPreferences.view).toBe("calendar");
-    root.querySelector<HTMLButtonElement>(".journal-search-chip")!.click();
-    await vi.waitFor(() =>
-      expect(
-        root.querySelector("kaleidescape-journal-calendar"),
-      ).not.toBeNull(),
+    expect(root.querySelector("#journal-more")?.hasAttribute("hidden")).toBe(
+      true,
     );
     expect(
-      root.querySelector("kaleidescape-journal-calendar")!.shadowRoot!
-        .textContent,
-    ).toContain("November 2026");
-    expect(root.querySelector(".journal-search-chip")).toBeNull();
-    expect(root.querySelector(".journal-clear-search")).toBeNull();
-    expect(root.querySelector("[name=filter_status]")).toBeNull();
-    expect(
-      root.querySelector<JournalCalendar>("kaleidescape-journal-calendar")!
-        .status,
-    ).toBe("");
-    expect(transport.journalPreferences.view).toBe("calendar");
-    expect(
-      transport.calls
-        .filter((call) => call.type.endsWith("journal/list"))
-        .at(-1),
-    ).toMatchObject({ query: "", status: "partial" });
-  },
-);
-
-it.each(["kaleidescape-panel", "kaleidescape-reader"])(
-  "keeps the selected list view when clearing a %s search",
-  async (tag) => {
-    const transport = new FixtureTransport();
-    transport.journalPreferences.view = "list";
-    parent = document.createElement(tag) as
-      KaleidescapePanel | KaleidescapeReader;
-    parent.client = transport.client();
-    document.body.append(parent);
-    await vi.waitFor(() =>
-      expect(
-        parent!.shadowRoot!.querySelector(".entries-layout"),
-      ).not.toBeNull(),
-    );
-    const root = parent.shadowRoot!;
-    const input = root.querySelector<HTMLInputElement>('input[name="search"]')!;
-    input.value = "Lantern";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input
-      .closest("form")!
-      .dispatchEvent(new Event("submit", { cancelable: true }));
-    await vi.waitFor(() =>
-      expect(
-        root.querySelector<HTMLButtonElement>(".journal-clear-search")
-          ?.disabled,
-      ).toBe(false),
-    );
-    root.querySelector<HTMLButtonElement>(".journal-clear-search")!.click();
-    await vi.waitFor(() =>
-      expect(root.querySelector(".journal-clear-search")).toBeNull(),
-    );
-    expect(root.querySelector(".entries-layout")).not.toBeNull();
-    expect(root.querySelector("kaleidescape-journal-calendar")).toBeNull();
-    expect(transport.journalPreferences.view).toBe("list");
-  },
-);
-
-it.each(["kaleidescape-panel", "kaleidescape-reader"])(
-  "switches %s to list results after a mobile calendar search",
-  async (tag) => {
-    const transport = new FixtureTransport();
-    transport.journalPreferences.view = "calendar";
-    parent = document.createElement(tag) as
-      KaleidescapePanel | KaleidescapeReader;
-    parent.client = transport.client();
-    document.body.append(parent);
-    await vi.waitFor(() =>
-      expect(
-        parent!.shadowRoot!.querySelector("kaleidescape-journal-calendar"),
-      ).not.toBeNull(),
-    );
-    const root = parent.shadowRoot!;
-    const month = root.querySelector("kaleidescape-journal-calendar")!;
-    expect(month.querySelector('[slot="mobile-options"]')).not.toBeNull();
-    expect(month.querySelector('[slot="mobile-add"]') !== null).toBe(
-      tag === "kaleidescape-panel",
-    );
-    expect(root.querySelector("kaleidescape-journal-shortcuts")).toBeNull();
-    expect(
-      month.shadowRoot!.querySelector('[aria-label="Previous month"]'),
-    ).not.toBeNull();
-    expect(
-      month.shadowRoot!.querySelector('[aria-label="Next month"]'),
-    ).not.toBeNull();
-    expect(month.shadowRoot!.querySelector(".month-compact")).not.toBeNull();
-    const input = root.querySelector<HTMLInputElement>(
-      ".journal-mobile-search input",
-    )!;
-    expect(input.closest("footer")).not.toBeNull();
-    input.value = "Quiet";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input
-      .closest("form")!
-      .dispatchEvent(new Event("submit", { cancelable: true }));
-    await vi.waitFor(() =>
-      expect(root.querySelector(".entries-layout")).not.toBeNull(),
-    );
-    await vi.waitFor(() =>
-      expect(
-        root.querySelector<HTMLInputElement>(".journal-mobile-search input")!
-          .value,
-      ).toBe("Quiet"),
-    );
-    await vi.waitFor(() =>
-      expect(
-        root.querySelector<HTMLButtonElement>(
-          '.journal-mobile-search [aria-label="Clear Journal search"]',
-        )?.disabled,
-      ).toBe(false),
-    );
-    root
-      .querySelector<HTMLButtonElement>(
-        '.journal-mobile-search [aria-label="Clear Journal search"]',
-      )!
-      .click();
-    await vi.waitFor(() =>
-      expect(
-        root.querySelector("kaleidescape-journal-calendar"),
-      ).not.toBeNull(),
-    );
+      transport.calls.filter((c) => c.type.endsWith("journal/list")).at(-1),
+    ).toMatchObject({ query: "Lantern", status: "partial" });
+    click('[aria-controls="journal-more"]');
+    click('[name="journal_view"][value="calendar"]');
+    await vi.waitFor(() => expect(calendar.hidden).toBe(false));
+    expect(calendar.month.getMonth()).toBe(10);
+    click("#journal-search-button");
+    click(".clear-query");
+    await vi.waitFor(() => expect(calendar.query).toBe(""));
+    expect(calendar.status).toBe("partial");
+    expect(root.querySelector("footer form")).toBeNull();
   },
 );
 

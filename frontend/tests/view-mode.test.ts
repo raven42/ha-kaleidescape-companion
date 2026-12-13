@@ -1,4 +1,5 @@
-/** Basic mode reuses household rendering; account permissions remain authoritative. */
+import { journalButton, journalPage } from "./journal-helpers";
+/** Shared views stay mounted across administrator presentation changes. */
 import { afterEach, expect, it, vi } from "vitest";
 import "../src/ui/panel";
 import type { KaleidescapePanel } from "../src/ui/panel";
@@ -10,6 +11,18 @@ const toggle = () =>
   root().querySelector<HTMLButtonElement>(
     '[role="switch"][aria-label="Advanced view"]',
   )!;
+function clickMode() {
+  const button = toggle();
+  button.dispatchEvent(
+    new PointerEvent("pointerdown", {
+      bubbles: true,
+      composed: true,
+      pointerType: "mouse",
+    }),
+  );
+  button.focus();
+  button.click();
+}
 async function mount(transport: FixtureTransport, reader = false) {
   history.replaceState(null, "", "?companion_page=journal");
   panel = document.createElement("kaleidescape-panel") as KaleidescapePanel;
@@ -34,19 +47,16 @@ async function mount(transport: FixtureTransport, reader = false) {
   if (!reader) await vi.waitFor(() => expect(toggle().disabled).toBe(false));
 }
 async function basicLibrary() {
-  await vi.waitFor(() =>
-    expect(root().querySelector("kaleidescape-reader")).toBeTruthy(),
-  );
-  const reader = root().querySelector("kaleidescape-reader")!;
-  await vi.waitFor(() =>
+  return vi.waitFor(() => {
+    expect(toggle().getAttribute("aria-checked")).toBe("false");
+    const library = root().querySelector("kaleidescape-library")!;
     expect(
-      reader
-        .shadowRoot!.querySelector("kaleidescape-library")
-        ?.shadowRoot?.querySelector('[aria-current="page"]')
+      library?.shadowRoot
+        ?.querySelector('[aria-current="page"]')
         ?.textContent?.trim(),
-    ).toBe("Library"),
-  );
-  return reader;
+    ).toBe("Library");
+    return library;
+  });
 }
 afterEach(() => {
   panel?.remove();
@@ -54,77 +64,56 @@ afterEach(() => {
   history.replaceState(null, "", "/");
 });
 
-it("saves Basic mode, hides management views, and restores Advanced mode", async () => {
+it("keeps the Journal menu, selected viewing and list in place while updating management access", async () => {
   const transport = new FixtureTransport();
   await mount(transport);
-  expect(root().querySelector("#page-database")).toBeTruthy();
-  expect(toggle().closest("header")).toBeTruthy();
-  expect(toggle().querySelector(".mode-label")?.textContent).toBe("Advanced");
-  expect(toggle().firstElementChild?.className).toBe("mode-label");
-  toggle().click();
-  await vi.waitFor(() =>
-    expect(root().querySelector("kaleidescape-reader")).toBeTruthy(),
-  );
-  const reader = root().querySelector("kaleidescape-reader")!;
-  expect(
-    reader.shadowRoot!.querySelector('header slot[name="view-mode"]'),
-  ).toBeTruthy();
-  expect(toggle().querySelector(".mode-label")?.textContent).toBe("Basic");
-  await vi.waitFor(() =>
-    expect(reader.shadowRoot!.textContent).toContain("Viewing details"),
-  );
-  expect(reader.shadowRoot!.textContent).not.toContain("Add viewing");
-  expect(reader.shadowRoot!.querySelectorAll('[role="tab"]')).toHaveLength(3);
-  expect(
-    root().querySelector("kaleidescape-settings,kaleidescape-database"),
-  ).toBeNull();
-  expect(transport.interfacePreferences.advanced_view).toBe(false);
-  toggle().click();
-  await vi.waitFor(() =>
-    expect(root().querySelector("#page-database")).toBeTruthy(),
-  );
-  expect(transport.interfacePreferences.advanced_view).toBe(true);
-  expect(toggle().querySelector(".mode-label")?.textContent).toBe("Advanced");
+  journalButton(root(), "More Journal actions")!.click();
+  const menu = root().querySelector<HTMLElement>("#journal-more")!;
+  await vi.waitFor(() => expect(menu.hidden).toBe(false));
+  const selected = await vi.waitFor(() => {
+    const row = root().querySelector('[data-id][aria-current="true"]');
+    expect(row).toBeTruthy();
+    expect(journalButton(root(), "Edit viewing")).toBeTruthy();
+    return row;
+  });
+  const switchButton = toggle();
+  const reads = () =>
+    transport.calls.filter(
+      (c) =>
+        c.type.endsWith("/journal/list") || c.type.endsWith("/journal/info"),
+    ).length;
+  const before = reads();
+  for (const advanced of [false, true]) {
+    clickMode();
+    await vi.waitFor(() => {
+      expect(transport.interfacePreferences.advanced_view).toBe(advanced);
+      expect(toggle().getAttribute("aria-checked")).toBe(String(advanced));
+    });
+    expect(menu.isConnected && !menu.hidden).toBe(true);
+    expect(root().activeElement).toBe(switchButton);
+    expect(toggle()).toBe(switchButton);
+    expect(toggle().querySelector(".mode-label")?.textContent).toBe(
+      advanced ? "Advanced" : "Basic",
+    );
+    expect(root().querySelector("header h1")?.textContent).toBe("Journal");
+    expect(root().querySelector("[role=tablist]")).toBeNull();
+    expect(root().querySelector('[data-id][aria-current="true"]')).toBe(
+      selected,
+    );
+    expect(!!journalButton(root(), "Add viewing")).toBe(advanced);
+    expect(!!journalButton(root(), "Edit viewing")).toBe(advanced);
+    expect(!!journalPage(root(), "database")).toBe(advanced);
+    expect(!!journalPage(root(), "settings")).toBe(advanced);
+    expect(reads()).toBe(before);
+  }
 });
 
-it("keeps the Journal header consistent in Basic and Advanced modes", async () => {
-  const page = "journal",
-    subtitle = "Explore your viewing history.";
+it("keeps Library results mounted and updates its warning badges and open More menu", async () => {
   const transport = new FixtureTransport();
+  transport.libraryTitles[0].scraper_conflict = true;
   transport.options.library_enabled = true;
   await mount(transport);
-  root().querySelector<HTMLButtonElement>(`#page-${page}`)!.click();
-  await vi.waitFor(() =>
-    expect(root().querySelector("header p")?.textContent?.trim()).toBe(
-      subtitle,
-    ),
-  );
-  expect(root().querySelector("header h1")?.textContent).toBe(
-    "Kaleidescape Companion",
-  );
-  expect(root().querySelector("header .eyebrow")).toBeNull();
-  await vi.waitFor(() => expect(toggle().disabled).toBe(false));
-  toggle().click();
-  await vi.waitFor(() =>
-    expect(root().querySelector("kaleidescape-reader")).toBeTruthy(),
-  );
-  const reader = root().querySelector("kaleidescape-reader")!;
-  await vi.waitFor(() =>
-    expect(
-      reader.shadowRoot!.querySelector("header p")?.textContent?.trim(),
-    ).toBe(subtitle),
-  );
-  expect(reader.shadowRoot!.querySelector("header h1")?.textContent).toBe(
-    "Kaleidescape Companion",
-  );
-  expect(reader.shadowRoot!.querySelector("header .eyebrow")).toBeNull();
-});
-
-it("uses the fullscreen Library toolbar and the More mode switch for both administrator views", async () => {
-  const transport = new FixtureTransport();
-  transport.options.library_enabled = true;
-  await mount(transport);
-  root().querySelector<HTMLButtonElement>("#page-library")!.click();
+  journalPage(root(), "library")!.click();
   const inspectLibrary = async (owner: ShadowRoot, advanced: boolean) => {
     const library = await vi.waitFor(() => {
       const view = owner.querySelector("kaleidescape-library")?.shadowRoot;
@@ -140,9 +129,10 @@ it("uses the fullscreen Library toolbar and the More mode switch for both admini
     const nav = library.querySelector("nav")!;
     for (const page of ["Settings", "Database"])
       expect(nav.textContent!.includes(page)).toBe(advanced);
-    library
-      .querySelector<HTMLButtonElement>('[aria-controls="library-more"]')!
-      .click();
+    if (advanced && library.querySelector<HTMLElement>("#library-more")!.hidden)
+      library
+        .querySelector<HTMLButtonElement>('[aria-controls="library-more"]')!
+        .click();
     await vi.waitFor(() =>
       expect(library.querySelector<HTMLElement>("#library-more")!.hidden).toBe(
         false,
@@ -159,12 +149,42 @@ it("uses the fullscreen Library toolbar and the More mode switch for both admini
     ).toBe(advanced);
   };
   await inspectLibrary(root(), true);
-  toggle().click();
-  const reader = await basicLibrary();
-  await inspectLibrary(reader.shadowRoot!, false);
-  toggle().click();
+  const library = root().querySelector("kaleidescape-library")!;
   await vi.waitFor(() =>
-    expect(root().querySelector("kaleidescape-reader")).toBeNull(),
+    expect(library.shadowRoot!.textContent).toContain("Voyage to Europa"),
+  );
+  expect(
+    library.shadowRoot!.querySelector(".scraper-conflict-icon"),
+  ).toBeTruthy();
+  const before = transport.calls.filter((c) =>
+    c.type.endsWith("library/list"),
+  ).length;
+  for (const advanced of [false, true]) {
+    clickMode();
+    await vi.waitFor(() =>
+      expect(toggle().getAttribute("aria-checked")).toBe(String(advanced)),
+    );
+    expect(root().querySelector("kaleidescape-library")).toBe(library);
+    expect(
+      library.shadowRoot!.querySelector<HTMLElement>("#library-more")!.hidden,
+    ).toBe(false);
+    await inspectLibrary(root(), advanced);
+    expect(!!library.shadowRoot!.querySelector(".scraper-conflict-icon")).toBe(
+      advanced,
+    );
+    expect(
+      transport.calls.filter((c) => c.type.endsWith("library/list")),
+    ).toHaveLength(before);
+  }
+  library
+    .shadowRoot!.querySelector("h1")!
+    .dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, composed: true }),
+    );
+  await vi.waitFor(() =>
+    expect(
+      library.shadowRoot!.querySelector<HTMLElement>("#library-more")!.hidden,
+    ).toBe(true),
   );
 });
 
@@ -172,7 +192,7 @@ it("uses the marquee menu and preserves the Basic/Advanced route split", async (
   const transport = new FixtureTransport();
   transport.options.library_enabled = true;
   await mount(transport);
-  root().querySelector<HTMLButtonElement>("#page-now-playing")!.click();
+  journalPage(root(), "now-playing")!.click();
   const openMenu = async (owner: ShadowRoot) => {
     await vi.waitFor(() =>
       expect(
@@ -193,20 +213,20 @@ it("uses the marquee menu and preserves the Basic/Advanced route split", async (
   expect(adminMenu.textContent).toContain("Database");
   expect(adminMenu.textContent).toContain("Settings");
   expect(adminMenu.querySelector('slot[name="view-mode"]')).toBeTruthy();
-  toggle().click();
-  await vi.waitFor(() =>
-    expect(root().querySelector("kaleidescape-reader")).toBeTruthy(),
-  );
-  const basicMenu = await openMenu(
-    root().querySelector("kaleidescape-reader")!.shadowRoot!,
-  );
-  expect(basicMenu.textContent).not.toContain("Database");
-  expect(basicMenu.textContent).not.toContain("Settings");
-  expect(basicMenu.textContent).toContain("Library");
-  toggle().click();
-  await vi.waitFor(() =>
-    expect(root().querySelector("kaleidescape-now-playing")).toBeTruthy(),
-  );
+  const reads = () =>
+    transport.calls.filter((c) => c.type.endsWith("/now_playing")).length;
+  await vi.waitFor(() => expect(reads()).toBeGreaterThan(0));
+  const before = reads();
+  for (const advanced of [false, true]) {
+    clickMode();
+    await vi.waitFor(() =>
+      expect(adminMenu.textContent!.includes("Database")).toBe(advanced),
+    );
+    expect(adminMenu.textContent!.includes("Settings")).toBe(advanced);
+    expect(adminMenu.textContent).toContain("Library");
+    expect(adminMenu.isConnected && !adminMenu.hidden).toBe(true);
+    expect(reads()).toBe(before);
+  }
 });
 
 it.each(["database", "settings"])(
@@ -216,16 +236,14 @@ it.each(["database", "settings"])(
     transport.options.library_enabled = true;
     transport.options.default_landing_page = "library";
     await mount(transport);
-    root().querySelector<HTMLButtonElement>(`#page-${page}`)!.click();
+    journalPage(root(), page)!.click();
     await vi.waitFor(() =>
       expect(root().querySelector(`kaleidescape-${page}`)).toBeTruthy(),
     );
     await vi.waitFor(() => expect(toggle().disabled).toBe(false));
     toggle().click();
-    const reader = await basicLibrary();
-    expect(
-      reader.shadowRoot!.querySelector("kaleidescape-library"),
-    ).toBeTruthy();
+    await basicLibrary();
+    expect(root().querySelector(`kaleidescape-${page}`)).toBeNull();
     expect(new URL(location.href).searchParams.get("companion_page")).toBe(
       "library",
     );
@@ -236,7 +254,8 @@ it("restores a saved Basic preference and never offers a mode switch to a regula
   const transport = new FixtureTransport();
   transport.interfacePreferences.advanced_view = false;
   await mount(transport);
-  expect(root().querySelector("kaleidescape-reader")).toBeTruthy();
+  expect(root().querySelector("kaleidescape-journal")).toBeTruthy();
+  expect(journalPage(root(), "settings")).toBeUndefined();
   expect(toggle().getAttribute("aria-checked")).toBe("false");
   panel.remove();
   await mount(new FixtureTransport(), true);
@@ -253,18 +272,15 @@ it("protects an unconfirmed control operation before leaving Advanced mode", asy
   await panel.updateComplete;
   expect(toggle().disabled).toBe(true);
   toggle().click();
-  expect(root().querySelector("kaleidescape-reader")).toBeNull();
+  expect(toggle().getAttribute("aria-checked")).toBe("true");
 });
 
-it("guards a dirty admin dialog and returns to the landing page after discarding", async () => {
+it("guards a dirty admin dialog and stays on Journal after discarding", async () => {
   const transport = new FixtureTransport();
   transport.options.library_enabled = true;
   transport.options.default_landing_page = "library";
   await mount(transport);
-  const click = (label: string) =>
-    [...root().querySelectorAll<HTMLButtonElement>("button")]
-      .find((node) => node.textContent!.trim() === label)!
-      .click();
+  const click = (label: string) => journalButton(root(), label)!.click();
   click("The Lantern Voyage");
   await vi.waitFor(() =>
     expect(
@@ -285,10 +301,13 @@ it("guards a dirty admin dialog and returns to the landing page after discarding
   window.confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
   toggle().click();
   await panel.updateComplete;
-  expect(root().querySelector("kaleidescape-reader")).toBeNull();
+  expect(toggle().getAttribute("aria-checked")).toBe("true");
   expect(notes.value).toBe("Fictional unsaved correction");
   toggle().click();
-  await basicLibrary();
+  await vi.waitFor(() =>
+    expect(toggle().getAttribute("aria-checked")).toBe("false"),
+  );
+  expect(root().querySelector("kaleidescape-journal")).toBeTruthy();
   expect(root().querySelector("#journal-editor")).toBeNull();
 });
 
@@ -298,15 +317,10 @@ it("uses normal-user Library controls in Basic mode", async () => {
   transport.options.default_landing_page = "library";
   transport.interfacePreferences.advanced_view = false;
   await mount(transport);
-  const reader = root().querySelector("kaleidescape-reader")!;
-  await vi.waitFor(() =>
-    expect(reader.shadowRoot!.querySelector("#reader-library")).toBeTruthy(),
-  );
-  reader
-    .shadowRoot!.querySelector<HTMLButtonElement>("#reader-library")!
-    .click();
+  await vi.waitFor(() => expect(journalPage(root(), "library")).toBeTruthy());
+  journalPage(root(), "library")!.click();
   const library = await vi.waitFor(() => {
-    const value = reader.shadowRoot!.querySelector("kaleidescape-library")!;
+    const value = root().querySelector("kaleidescape-library")!;
     expect(value?.shadowRoot?.textContent).toContain("Voyage to Europa");
     return value;
   });
@@ -350,8 +364,7 @@ it("removes the maintenance filter when moving to Basic and does not silently re
   );
   await vi.waitFor(() => expect(toggle().disabled).toBe(false));
   toggle().click();
-  const reader = await basicLibrary();
-  const library = reader.shadowRoot!.querySelector("kaleidescape-library")!;
+  const library = await basicLibrary();
   await vi.waitFor(() =>
     expect(
       library.shadowRoot!.querySelector(
@@ -390,7 +403,7 @@ it("keeps a shared view when leaving a non-admin Library dialog", async () => {
   transport.options.library_enabled = true;
   transport.options.default_landing_page = "journal";
   await mount(transport);
-  root().querySelector<HTMLButtonElement>("#page-library")!.click();
+  journalPage(root(), "library")!.click();
   const library = await vi.waitFor(() => {
     const value = root().querySelector("kaleidescape-library")!;
     expect(value?.shadowRoot?.textContent).toContain("Voyage to Europa");
@@ -406,5 +419,9 @@ it("keeps a shared view when leaving a non-admin Library dialog", async () => {
     ).toBe(true),
   );
   toggle().click();
-  await basicLibrary();
+  expect(await basicLibrary()).toBe(library);
+  expect(
+    library.shadowRoot!.querySelector<HTMLDialogElement>("#filter-dialog")!
+      .open,
+  ).toBe(true);
 });

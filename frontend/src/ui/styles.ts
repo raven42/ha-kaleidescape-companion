@@ -17,8 +17,8 @@ export const styles = css`
   :host(kaleidescape-reader) {
     background: var(--primary-background-color, #f5f7f6);
   }
-  :host(kaleidescape-panel) > main:not(.library-shell),
-  :host(kaleidescape-reader) > main:not(.library-shell) {
+  :host(kaleidescape-panel) > main:not(.marquee-shell),
+  :host(kaleidescape-reader) > main:not(.marquee-shell) {
     min-height: 100dvh;
   }
   * {
@@ -35,7 +35,7 @@ export const styles = css`
     max-width: none;
   }
   main.library-shell {
-    height: var(--companion-library-height, 100dvh);
+    height: var(--companion-panel-height, 100dvh);
     display: flex;
     flex-direction: column;
   }
@@ -401,6 +401,10 @@ export const styles = css`
   .mode-control {
     flex: none;
     margin-inline-start: auto;
+  }
+  .mode-control {
+    display: grid;
+    justify-items: end;
   }
   .view-mode-switch {
     display: inline-flex;

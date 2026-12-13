@@ -20,13 +20,9 @@ export const marqueeStyles = css`
     border-radius: var(--ha-card-border-radius, 12px);
   }
   :host([marquee]) .now-playing {
-    min-height: 100dvh;
-    min-height: var(--companion-viewport-height, 100dvh);
+    min-height: var(--companion-panel-height, 100dvh);
     border-radius: 0;
-    padding: max(12px, env(safe-area-inset-top))
-      max(var(--gutter), env(safe-area-inset-right))
-      max(12px, env(safe-area-inset-bottom))
-      max(var(--gutter), env(safe-area-inset-left));
+    padding: 12px var(--gutter);
   }
   :host([compact]) .now-playing {
     --gutter: 14px;
