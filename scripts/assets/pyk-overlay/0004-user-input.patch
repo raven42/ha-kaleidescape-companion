@@ -1,10 +1,8 @@
 diff --git a/kaleidescape/device.py b/kaleidescape/device.py
-index 116115c..64a21db 100644
+index bd6592d..2fa2dac 100644
 --- a/kaleidescape/device.py
 +++ b/kaleidescape/device.py
-@@ -258,6 +258,40 @@ class Device:
-         """Send scan_reverse command."""
-         await self._send(messages.ScanReverse)
+@@ -264,2 +264,36 @@ class Device:
  
 +    async def get_user_input(self) -> messages.UserInput:
 +        """Read the current user input prompt and entry."""
@@ -41,15 +39,11 @@ index 116115c..64a21db 100644
 +        await self._send(messages.Backspace)
 +
      async def select(self) -> None:
-         """Send select command."""
-         await self._send(messages.Select)
 diff --git a/kaleidescape/message.py b/kaleidescape/message.py
-index 05e6435..b9bd71c 100644
+index cbb3b8a..91b4d45 100644
 --- a/kaleidescape/message.py
 +++ b/kaleidescape/message.py
-@@ -766,6 +766,76 @@ class FriendlyName(Response):
-         return self._fields[0]
- 
+@@ -779,2 +779,72 @@ class FriendlyName(Response):
  
 +class GetUserInput(Request):
 +    """Request the current user input prompt and entry."""
@@ -122,5 +116,3 @@ index 05e6435..b9bd71c 100644
 +
 +
  class GetUiState(Request):
-     """Class for GET_UI_STATE messages."""
- 

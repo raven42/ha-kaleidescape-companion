@@ -1,23 +1,17 @@
 diff --git a/kaleidescape/connection.py b/kaleidescape/connection.py
-index 79b4fd2..7291688 100644
+index 77ecb29..6c2dfab 100644
 --- a/kaleidescape/connection.py
 +++ b/kaleidescape/connection.py
-@@ -146,7 +146,7 @@ class Connection:
-                         task = asyncio.create_task(self._deliver_event(response))
-                         self._event_tasks.add(task)
+@@ -170,3 +170,3 @@ class Connection:
                          task.add_done_callback(self._event_tasks.discard)
 -                elif response.device_id == const.LOCAL_CPDID:
 +                else:
                      if response.seq not in self._pending_requests:
-                         # Usually a late reply to a request that already timed out.
-                         _LOGGER.warning(
 diff --git a/kaleidescape/message.py b/kaleidescape/message.py
-index 0fa9275..1a37dea 100644
+index c597945..1f5e5fc 100644
 --- a/kaleidescape/message.py
 +++ b/kaleidescape/message.py
-@@ -29,6 +29,25 @@ registry: dict[str, type[Response]] = {}
- _LOGGER = logging.getLogger(__name__)
- 
+@@ -31,2 +31,21 @@ _LOGGER = logging.getLogger(__name__)
  
 +def _encode_field(value: str) -> str:
 +    """Escape delimiters and control characters in a request field."""
@@ -39,11 +33,7 @@ index 0fa9275..1a37dea 100644
 +
 +
  def register(cls):
-     """Decorator registering a message response class for factory use."""
-     registry[cls.name] = cls
-@@ -245,9 +264,15 @@ class Request(Message):
- 
-     log_invalid_request: bool = True
+@@ -242,5 +261,11 @@ class Request(Message):
  
 -    def __init__(self, zone: int = 0, fields: list[str] | None = None):
 -        """Initializes request."""
@@ -58,11 +48,7 @@ index 0fa9275..1a37dea 100644
 +        """Initialize a request, optionally targeting another component."""
 +        super().__init__(device_id, zone, fields=fields)
  
-         self.seq = -1
-         self._type = MESSAGE_TYPE_REQUEST
-@@ -326,10 +351,14 @@ class Request(Message):
-         self._event.set()
- 
+@@ -323,6 +348,10 @@ class Request(Message):
      def __str__(self) -> str:
 -        if self._message == "":
 -            seq = "!" if self.seq < 0 else str(self.seq)
@@ -77,5 +63,3 @@ index 0fa9275..1a37dea 100644
 +        target = self._device_id + (f".{self._zone:02}" if self._zone else "")
 +        self._message = f"{target}/{seq}/{self.name}:{fields}"
          return self._message
- 
-     def __repr__(self) -> str:

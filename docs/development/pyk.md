@@ -1,9 +1,10 @@
 # Pyk ownership and compatibility
 
 Companion currently bundles pykaleidescape from upstream `main` at
-`50df2869349667d1e68d429b9b619e32ede9879b` with three changes reviewed in
+`2d3861466ed2e1135af26a8493311232318782f5` with the four proposed changes from
+local `integration/combined-prs` at `a66ba32a588a18bef2b556006c0de6095b7b9619`,
+including the review fixes. The changes originated in
 [upstream issue #26](https://github.com/SteveEasley/pykaleidescape/issues/26).
-It also includes the proposed user-input and navigation support described below.
 The module reports upstream version `1.2.0`. The patch list and hashes identify
 the exact source included in the integration.
 
@@ -71,16 +72,18 @@ the
 
 ## Compatibility and upstream path
 
-The first three proposed pyk changes have independent branches based directly on
-the upstream commit above. The user-input branch builds on request routing for
-protocol field escaping.
+The first three proposed pyk changes have independent branches rebased onto the
+upstream commit above. The local combined branch applies their review changes
+and the user-input commit in order. User input depends on request routing for
+protocol field escaping. The recorded runtime diffs describe the combined
+branch, including its response-handler conflict resolution.
 
 | Branch                     | Scope                                                                                    |
 | -------------------------- | ---------------------------------------------------------------------------------------- |
-| `pr/connection-robustness` | Connection cleanup, request outcome errors, callback isolation and response handling.    |
-| `pr/request-routing`       | Outgoing field escaping, optional device ID and reply matching by sequence number.       |
-| `pr/documented-commands`   | Documented playback and navigation methods including the existing CANCEL alias for Back. |
-| `pr/user-input`            | User input events and keyboard, screensaver and navigation commands; depends on routing. |
+| `pr-connection-robustness` | Connection cleanup, request outcome errors, callback isolation and response handling.    |
+| `pr-request-routing`       | Outgoing field escaping, optional device ID and reply matching by sequence number.       |
+| `pr-documented-commands`   | Documented playback and navigation methods including the existing CANCEL alias for Back. |
+| `pr-user-input`            | User input events and keyboard, screensaver and navigation commands; depends on routing. |
 
 The [development guide](README.md) describes reconstructing the vendor directory
 from the pinned offline source and four runtime diffs. HA installs the manifest
