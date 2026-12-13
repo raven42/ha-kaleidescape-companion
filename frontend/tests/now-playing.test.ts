@@ -336,9 +336,9 @@ it("uses one bounded cover fetch per image version and revokes it on movie chang
     .mockResolvedValue(new Blob(["fictional"], { type: "image/jpeg" }));
   await mount(playing({ artwork_key: "cover-a" }));
   await flush();
-  expect(element.shadowRoot!.querySelector("img")?.src).toBe(
-    "blob:fictional-cover",
-  );
+  expect(
+    element.shadowRoot!.querySelector<HTMLImageElement>("img.poster")?.src,
+  ).toBe("blob:fictional-cover");
   expect(artwork).toHaveBeenCalledWith(
     "media_player.example",
     expect.any(AbortSignal),
@@ -468,9 +468,9 @@ it("shows household artwork while withholding administrator recorder context", a
   );
   await flush();
   expect(artwork).toHaveBeenCalledOnce();
-  expect(element.shadowRoot!.querySelector("img")?.src).toBe(
-    "blob:fictional-cover",
-  );
+  expect(
+    element.shadowRoot!.querySelector<HTMLImageElement>("img.poster")?.src,
+  ).toBe("blob:fictional-cover");
   expect(content()).toContain("The Lantern Voyage");
   expect(content()).not.toContain("Journaling enabled");
   expect(content()).not.toContain("min counted");

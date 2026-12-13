@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "../src/library/library";
 import type { KaleidescapeLibrary } from "../src/library/library";
 import type { LibraryPage } from "../src/core/api";
+import { ApiError } from "../src/core/api";
 import { FixtureTransport, info, libraryTitle } from "./fixture";
 import { readLibraryFilters } from "../src/library/url-filters";
 
@@ -321,7 +322,7 @@ it("keeps checkbox changes when closed and removes writer/studio filters", async
   modalClose(root()).click();
   await flush();
   field("library_query", "Midnight");
-  button("Search").click();
+  root().querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
   await flush();
   expect(
     transport.calls
@@ -353,7 +354,7 @@ it("keeps checkbox changes when closed and removes writer/studio filters", async
 
 it("clears applied and draft filters without changing sort, view or page size", async () => {
   field("library_query", "Midnight");
-  button("Search").click();
+  root().querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
   await flush();
   button("Filters").click();
   await flush();
@@ -368,7 +369,7 @@ it("clears applied and draft filters without changing sort, view or page size", 
   await flush();
   field("library_sort", "year");
   await flush();
-  button("Clear Filter").click();
+  button("Clear all").click();
   await flush();
   expect(
     transport.calls
@@ -393,8 +394,11 @@ it("clears applied and draft filters without changing sort, view or page size", 
   );
   modalClose(root()).click();
   await flush();
+  root().querySelector<HTMLButtonElement>("#library-search-button")!.click();
+  await flush();
   field("library_query", "Unsubmitted search");
-  button("Clear Filter").click();
+  await flush();
+  root().querySelector<HTMLButtonElement>(".clear-query")!.click();
   await flush();
   expect(
     root().querySelector<HTMLInputElement>('[name="library_query"]')!.value,
@@ -405,14 +409,14 @@ it("explains relevance ordering while retaining the selected sort", async () => 
   field("library_sort", "year");
   await flush();
   field("library_query", "Midnight");
-  button("Search").click();
+  root().querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
   await flush();
   expect(text()).toContain("Sort after search");
   expect(root().querySelector(".library-footer")!.textContent).toContain(
     "Relevance order",
   );
   expect(root().querySelector('th[aria-sort="ascending"]')).toBeNull();
-  button("Clear Filter").click();
+  button("Clear all").click();
   await flush();
   expect(text()).not.toContain("Sort after search");
   expect(root().querySelector(".library-footer")!.textContent).not.toContain(
@@ -611,7 +615,9 @@ it("renders untrusted title/filter metadata as text", async () => {
   title("<img src=x onerror=attack()>").click();
   await flush();
   expect(text()).toContain("<script>attack()</script>");
-  expect(root().querySelector("img,script")).toBeNull();
+  expect(
+    root().querySelector("img:not(.app-brand),script,[onerror]"),
+  ).toBeNull();
   modalClose(root()).click();
   button("Filters").click();
   await flush();
@@ -808,7 +814,7 @@ it("shares browsing without administrator controls and clears denied or disabled
   expect(button("Sync now")).toBeUndefined();
   expect(
     root()
-      .querySelector(".library-footer")!
+      .querySelector("#library-more")!
       .contains(button("Refresh cached data")),
   ).toBe(true);
   expect(text()).toContain("Voyage to Europa");
@@ -1058,7 +1064,7 @@ it("omits the Unwatched or New badge from covers while retaining Recently Added"
       .closest("tr")!
       .querySelector('[aria-label="Unwatched"]'),
   ).toBeTruthy();
-  button("Options").click();
+  button("Display options…").click();
   await flush();
   root()
     .querySelector<HTMLInputElement>(
@@ -1637,7 +1643,7 @@ it("overlays scraper conflicts independently of badges and persists the missing-
       .querySelector("tbody .scraper-conflict-icon")!
       .getAttribute("aria-label"),
   ).toContain("Scraper conflict");
-  button("Options").click();
+  button("Display options…").click();
   await flush();
   root()
     .querySelector<HTMLInputElement>(
@@ -1666,7 +1672,7 @@ it("overlays scraper conflicts independently of badges and persists the missing-
     "missing_metadata",
   ]);
   expect(root().querySelectorAll(".cover-tile")).toHaveLength(1);
-  button("Clear Filter").click();
+  button("Clear all").click();
   await flush();
   expect(readLibraryFilters(undefined, true)!.system_filters).toEqual([]);
 });
@@ -1711,7 +1717,7 @@ it("shows a missing-data warning without a scraper conflict across grouped versi
   expect(warning.getAttribute("aria-label")).toBe(
     "Missing metadata or artwork",
   );
-  button("Options").click();
+  button("Display options…").click();
   await flush();
   root()
     .querySelector<HTMLInputElement>(
@@ -1747,7 +1753,7 @@ it("shows a missing-data warning without a scraper conflict across grouped versi
     root().querySelector(".cover-tile .scraper-conflict-icon"),
   ).toBeTruthy();
   transport.missingMetadataArtwork.clear();
-  button("Clear Filter").click();
+  button("Clear all").click();
   await flush();
   expect(root().querySelector(".scraper-conflict-icon")).toBeNull();
 });
@@ -1768,7 +1774,7 @@ it("filters missing purchase information without adding a warning", async () => 
   ]);
   expect(root().querySelectorAll("tbody tr")).toHaveLength(1);
   expect(root().querySelector(".scraper-conflict-icon")).toBeNull();
-  button("Clear Filter").click();
+  button("Clear all").click();
   await flush();
   expect(readLibraryFilters(undefined, true)!.system_filters).toEqual([]);
 });
@@ -1783,7 +1789,7 @@ it("hides conflict overlays and system-button options from standard users", asyn
   };
   await flush();
   expect(root().querySelector(".scraper-conflict-icon")).toBeNull();
-  button("Options").click();
+  button("Display options…").click();
   await flush();
   root()
     .querySelector<HTMLInputElement>(
@@ -1898,15 +1904,89 @@ it("fetches cover hover details at 400 ms, waits for data, and cancels on exit",
   }
 });
 
-it("searches from the mobile footer and only shows clear for active filters", async () => {
-  const clear = root().querySelector<HTMLButtonElement>(
-    '[aria-label="Clear search and filters"]',
-  )!;
-  expect(clear.hidden).toBe(true);
+it("previews list rows after a delay, cancels stale hovers, and opens details on row click", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  const rows = root().querySelectorAll<HTMLTableRowElement>(
+    ".library-table tbody tr",
+  );
+  const first = rows[0],
+    second = rows[1];
+  const client = element.client!;
+  const original = client.libraryVersions.bind(client);
+  const fetch = vi.spyOn(client, "libraryVersions");
+  let release!: (value: Awaited<ReturnType<typeof original>>) => void;
+  fetch.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+  );
+  const response = await original(
+    element.scope!,
+    transport.libraryTitles[0].id,
+  );
+  vi.useFakeTimers();
+  try {
+    first.dispatchEvent(
+      new PointerEvent("pointerenter", { pointerType: "mouse" }),
+    );
+    await vi.advanceTimersByTimeAsync(249);
+    expect(fetch).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(101);
+    expect(fetch).toHaveBeenCalledOnce();
+    first.dispatchEvent(
+      new PointerEvent("pointerleave", { pointerType: "mouse" }),
+    );
+    release(response);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(root().querySelector(".list-preview")).toBeNull();
+    second.dispatchEvent(
+      new PointerEvent("pointerenter", { pointerType: "touch" }),
+    );
+    await vi.advanceTimersByTimeAsync(400);
+    expect(fetch).toHaveBeenCalledOnce();
+    second.dispatchEvent(
+      new PointerEvent("pointerenter", { pointerType: "mouse" }),
+    );
+    await vi.advanceTimersByTimeAsync(350);
+    await element.updateComplete;
+    const popup = root().querySelector(".list-preview")!;
+    expect(popup.textContent).toContain(
+      second.querySelector("button")!.textContent!.trim(),
+    );
+    expect(popup.querySelector("kaleidescape-library-cover")).toBeTruthy();
+    expect(root().querySelectorAll(".library-table tbody tr")[1]).toBe(second);
+    root()
+      .querySelector(".library-results")!
+      .dispatchEvent(new Event("scroll"));
+    await element.updateComplete;
+    expect(root().querySelector(".list-preview")).toBeNull();
+    second
+      .querySelector("td:nth-child(2)")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    await element.updateComplete;
+    expect(root().querySelector<HTMLDialogElement>("#title-dialog")!.open).toBe(
+      true,
+    );
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("searches inline and only offers Clear all with active criteria", async () => {
+  const clear = () =>
+    root().querySelector<HTMLButtonElement>(
+      '[aria-label="Clear search and filters"]',
+    )!;
+  expect(clear()).toBeNull();
   const summary = () =>
     root().querySelector(".footer-mobile-summary")!.textContent!.trim();
   expect(summary()).toMatch(/^Total \d+$/);
-  const form = root().querySelector<HTMLFormElement>(".mobile-library-search")!;
+  root().querySelector<HTMLButtonElement>("#library-search-button")!.click();
+  await flush();
+  const form = root().querySelector<HTMLFormElement>("#library-search")!;
   const query = form.querySelector<HTMLInputElement>("input")!;
   query.value = "Europa";
   query.dispatchEvent(new Event("input"));
@@ -1916,21 +1996,167 @@ it("searches from the mobile footer and only shows clear for active filters", as
     transport.calls.filter((c) => c.type.endsWith("library/list")).at(-1)
       ?.filters,
   ).toMatchObject({ query: "Europa" });
-  expect(clear.hidden).toBe(false);
+  expect(clear()).toBeTruthy();
   expect(summary()).toMatch(/^Matches \d+$/);
-  clear.click();
+  clear()!.click();
   await flush();
   expect(
     transport.calls.filter((c) => c.type.endsWith("library/list")).at(-1)
       ?.filters,
   ).toMatchObject({ query: "" });
-  expect(clear.hidden).toBe(true);
+  expect(clear()).toBeNull();
   expect(summary()).toMatch(/^Total \d+$/);
 });
 
-it("runs an administrator sync from the Library status bar", async () => {
+it("keeps the current page through a pending search and discards a reply during the next debounce", async () => {
+  const results = root().querySelector<HTMLElement>(".library-results")!;
+  const search = root().querySelector<HTMLButtonElement>(
+    "#library-search-button",
+  )!;
+  results.scrollTop = 185;
+  search.click();
+  await flush();
+  const list = vi.spyOn(element.client!, "libraryList");
+  let finish!: (page: LibraryPage) => void;
+  list.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  field("library_query", "First search");
+  root().querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
+  await flush();
+  expect(results.getAttribute("aria-busy")).toBe("true");
+  expect(results.textContent).toContain("Voyage to Europa");
+  field("library_query", "Midnight");
+  finish({
+    items: [libraryTitle({ title: "Obsolete reply" })],
+    offset: 0,
+    limit: 100,
+    total: 1,
+    revision: 1,
+    has_more: false,
+    facets: {},
+    truncated_facets: [],
+  });
+  await flush();
+  expect(results.textContent).toContain("Voyage to Europa");
+  expect(results.textContent).not.toContain("Obsolete reply");
+  expect(results.scrollTop).toBe(185);
+  const fieldElement = root().querySelector<HTMLInputElement>(
+    '[name="library_query"]',
+  )!;
+  fieldElement.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  await vi.waitFor(() =>
+    expect(list.mock.calls.at(-1)?.[1]?.query).toBe("Midnight"),
+  );
+  await flush();
+  expect(search.getAttribute("aria-expanded")).toBe("false");
+  expect(search.getAttribute("data-active")).toBe("true");
+  expect(results.textContent).toContain("Midnight");
+  expect(results.textContent).not.toContain("Voyage to Europa");
+  expect(results.scrollTop).toBe(0);
+  search.click();
+  await flush();
+  expect(fieldElement.value).toBe("Midnight");
+  expect(root().activeElement).toBe(fieldElement);
+  expect(list).toHaveBeenCalledTimes(2);
+});
+
+it("preserves results on a failed search and can clear an empty result after retry", async () => {
+  const results = root().querySelector<HTMLElement>(".library-results")!;
+  const list = vi
+    .spyOn(element.client!, "libraryList")
+    .mockRejectedValueOnce(new ApiError("timeout"));
+  root().querySelector<HTMLButtonElement>("#library-search-button")!.click();
+  await flush();
+  field("library_query", "No such fictional movie");
+  root().querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
+  await flush();
+  expect(results.textContent).toContain("Voyage to Europa");
+  expect(
+    root().querySelector(".library-notifications [role=alert]"),
+  ).toBeTruthy();
+  button("Refresh results").click();
+  await flush();
+  expect(list.mock.calls.at(-1)?.[1]?.query).toBe("No such fictional movie");
+  expect(results.textContent).toContain("No movies match");
+  const clear = results.querySelector<HTMLButtonElement>(".empty button")!;
+  expect(clear.textContent?.trim()).toBe("Clear search");
+  clear.click();
+  await flush();
+  expect(results.textContent).toContain("Voyage to Europa");
+});
+
+it("keeps the filter dialog open for live updates and restores opening selections on Cancel", async () => {
+  button("Filters").click();
+  await flush();
+  check("status", "unwatched");
+  await flush();
+  button("Apply").click();
+  button("Filters (1)").click();
+  await flush();
+  button("Reset filters").click();
+  await flush();
+  check("genre", "Science Fiction");
+  await flush();
+  expect(root().querySelector<HTMLDialogElement>("#filter-dialog")!.open).toBe(
+    true,
+  );
+  button("Cancel").click();
+  await flush();
+  expect(readLibraryFilters(undefined, true)!.status).toEqual(["unwatched"]);
+  expect(readLibraryFilters(undefined, true)!.genre).toEqual([]);
+  root()
+    .querySelector<HTMLButtonElement>(
+      '.library-criteria button[aria-label^="Remove Status"]',
+    )!
+    .click();
+  await flush();
+  expect(root().querySelector(".library-criteria")).toBeNull();
+});
+
+it("keeps application navigation available when preferences fail and recovers on retry", async () => {
+  const client = new FixtureTransport().client();
+  vi.spyOn(client, "uiPreferences").mockRejectedValueOnce(
+    new ApiError("timeout"),
+  );
+  element.client = client;
+  await flush();
+  expect(button("Retry Library")).toBeTruthy();
+  const menu = root().querySelector<HTMLButtonElement>("#app-menu-button")!;
+  menu.click();
+  await flush();
+  expect(root().querySelector<HTMLElement>("nav")!.hidden).toBe(false);
+  expect(
+    root()
+      .querySelector<HTMLElement>('nav [aria-current="page"]')
+      ?.textContent?.trim(),
+  ).toBe("Library");
+  expect(
+    root().querySelector<HTMLButtonElement>("#library-search-button")!.disabled,
+  ).toBe(true);
+  menu.click();
+  button("Retry Library").click();
+  await flush();
+  expect(root().querySelector("#app-menu-button")).toBe(menu);
+  expect(root().querySelector(".library-results")?.textContent).toContain(
+    "Voyage to Europa",
+  );
+});
+
+it("runs an administrator sync from More", async () => {
+  root()
+    .querySelector<HTMLButtonElement>('[aria-controls="library-more"]')!
+    .click();
+  await flush();
   const sync = button("Sync now");
-  expect(root().querySelector(".library-footer")!.contains(sync)).toBe(true);
+  expect(
+    root().querySelector("#library-more:not([hidden])")!.contains(sync),
+  ).toBe(true);
   expect(sync.disabled).toBe(false);
   sync.click();
   await vi.waitFor(() =>
@@ -1941,7 +2167,7 @@ it("runs an administrator sync from the Library status bar", async () => {
   await vi.waitFor(() => expect(text()).toContain("Library sync requested"));
 });
 
-it("connects mobile shortcuts and places refresh and sync in the status bar", async () => {
+it("opens filters and options and reshuffles from Sort", async () => {
   root()
     .querySelector<HTMLButtonElement>('[aria-label="Library filters"]')!
     .click();
@@ -1951,28 +2177,39 @@ it("connects mobile shortcuts and places refresh and sync in the status bar", as
   );
   modalClose(root().querySelector("#filter-dialog")!).click();
   root()
-    .querySelector<HTMLButtonElement>('[aria-label="Library options"]')!
+    .querySelector<HTMLButtonElement>('[aria-controls="library-more"]')!
     .click();
+  await flush();
+  button("Display options…").click();
   await flush();
   expect(
     root().querySelector<HTMLDialogElement>("#library-options")!.open,
   ).toBe(true);
-  field("library_mobile_sort", "random");
+  modalClose(root().querySelector("#library-options")!).click();
+  root()
+    .querySelector<HTMLButtonElement>('[aria-controls="library-sort"]')!
+    .click();
+  await flush();
+  field("library_sort", "random");
   await flush();
   const seed = transport.calls
     .filter((c) => c.type.endsWith("library/list"))
     .at(-1)?.filters as Record<string, unknown>;
-  root()
-    .querySelector<HTMLButtonElement>('[aria-label="Randomize Library"]')!
-    .click();
+  expect(root().querySelector<HTMLElement>("#library-sort")!.hidden).toBe(
+    false,
+  );
+  expect(
+    root().querySelector<HTMLSelectElement>('[name="library_sort"]')!.value,
+  ).toBe("random");
+  button("Randomize").click();
   await flush();
   const fresh = transport.calls
     .filter((c) => c.type.endsWith("library/list"))
     .at(-1)?.filters as Record<string, unknown>;
   expect(fresh.random_seed).not.toBe(seed.random_seed);
-  const footer = root().querySelector(".library-footer")!;
-  expect(footer.contains(button("Refresh cached data"))).toBe(true);
-  expect(footer.contains(button("Sync now"))).toBe(true);
+  const more = root().querySelector("#library-more")!;
+  expect(more.contains(button("Refresh cached data"))).toBe(true);
+  expect(more.contains(button("Sync now"))).toBe(true);
   expect(
     [
       ...root().querySelectorAll<HTMLButtonElement>("#library-options button"),
@@ -2138,7 +2375,7 @@ it("shows queued collection progress, completion and clears private status on ro
       .querySelector(".pending-collection-badge")
       ?.getAttribute("aria-label"),
   ).toBe("Collection change in progress: Favorites");
-  expect(root().querySelector(".library-footer")?.textContent).toContain(
+  expect(root().querySelector("#library-status")?.textContent).toContain(
     "1 queued",
   );
   transport.collectionJobs = [{ ...job, status: "confirmed" }];

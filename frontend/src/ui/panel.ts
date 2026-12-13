@@ -1,3 +1,4 @@
+import { focusPageNavigation } from "./app-navigation";
 import { CoverSession } from "../library/cover";
 import "./journal-shortcuts";
 import "../cards/cards";
@@ -46,7 +47,6 @@ import "./journal-options";
 import type { JournalOptions, JournalOptionsValue } from "./journal-options";
 import type { LibraryCriterion } from "../library/criteria";
 import "../playback/now-playing";
-import type { KaleidescapeNowPlaying } from "../playback/now-playing";
 import "./settings";
 import "./database";
 import "../library/library";
@@ -471,20 +471,14 @@ export class KaleidescapePanel extends LitElement {
               : -1;
     if (index < 0) return;
     event.preventDefault();
-    const switching = this.switchPage(pages[index].id);
-    // A Journal refresh may disable tabs while it runs; focus after it completes.
-    void switching
-      .then(() => this.updateComplete)
-      .then(() => {
-        if (this.activePage === "now-playing") {
-          this.renderRoot
-            .querySelector<KaleidescapeNowPlaying>("kaleidescape-now-playing")
-            ?.focusNavigation();
-        } else
-          this.renderRoot
-            .querySelector<HTMLButtonElement>(`#page-${this.activePage}`)
-            ?.focus();
-      });
+    void this.navigateAndFocus(pages[index].id);
+  }
+  private navigateFromMenu = (event: CustomEvent<Page>) =>
+    this.navigateAndFocus(event.detail);
+  private async navigateAndFocus(page: Page) {
+    await this.switchPage(page);
+    if (this.activePage === page)
+      await focusPageNavigation(this, page, `page-${page}`);
   }
   private async refresh(waitForReload = false) {
     if (!this.api || this.pending || !this.discard()) return;
@@ -1670,7 +1664,7 @@ export class KaleidescapePanel extends LitElement {
           .sidebarAvailable=${!!this.hass && this.narrow}
           .navigationLocked=${blocked}
           .playerId=${this.playbackPlayer}
-          @marquee-navigate=${(event: CustomEvent<Page>) => void this.switchPage(event.detail)}
+          @marquee-navigate=${this.navigateFromMenu}
           @control-lock=${(event: CustomEvent<boolean>) => {
             this.controlLocked = event.detail;
             this.requestUpdate();
@@ -1684,36 +1678,41 @@ export class KaleidescapePanel extends LitElement {
         ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
       </main>`;
     }
-    return html`<main>
-      <header>
-        ${this.hass && this.narrow ? html`<button class="menu" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
-        <img
-          class="companion-icon"
-          src=${companionIcon}
-          alt=""
-          aria-hidden="true"
-        />
-        <div class="grow">
-          <h1>Kaleidescape Companion</h1>
-          <p>
-            ${PAGES.find((page) => page.id === this.activePage)!.description}
-          </p>
-        </div>
-        ${this.info?.permissions.edit ? this.modeControl(blocked) : nothing}
-      </header>
+    const library = this.activePage === "library" && !!this.info && !!this.api;
+    return html`<main class=${library ? "marquee-shell library-shell" : ""}>
       ${
-        this.info?.permissions.edit
-          ? html`<div class="page-navigation">
-              <div
-                class="page-tabs"
-                role="tablist"
-                aria-label="Companion pages"
-                @keydown=${(event: KeyboardEvent) => this.pageKey(event)}
-              >
-                ${PAGES.map((page) => html`<button id=${`page-${page.id}`} role="tab" aria-selected=${this.activePage === page.id} aria-controls="companion-page" tabindex=${this.activePage === page.id ? "0" : "-1"} ?disabled=${blocked || (page.id === "library" && !this.info?.library_enabled)} title=${page.id === "library" && !this.info?.library_enabled ? "Enable library sync in Settings" : nothing} @click=${() => this.switchPage(page.id)}>${page.label}</button>`)}
-              </div>
-            </div>`
-          : nothing
+        library
+          ? nothing
+          : html`<header>
+                ${this.hass && this.narrow ? html`<button class="menu" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
+                <img
+                  class="companion-icon"
+                  src=${companionIcon}
+                  alt=""
+                  aria-hidden="true"
+                />
+                <div class="grow">
+                  <h1>Kaleidescape Companion</h1>
+                  <p>
+                    ${PAGES.find((page) => page.id === this.activePage)!.description}
+                  </p>
+                </div>
+                ${this.info?.permissions.edit ? this.modeControl(blocked) : nothing}
+              </header>
+              ${
+                this.info?.permissions.edit
+                  ? html`<div class="page-navigation">
+                      <div
+                        class="page-tabs"
+                        role="tablist"
+                        aria-label="Companion pages"
+                        @keydown=${(event: KeyboardEvent) => this.pageKey(event)}
+                      >
+                        ${PAGES.map((page) => html`<button id=${`page-${page.id}`} role="tab" aria-selected=${this.activePage === page.id} aria-controls="companion-page" tabindex=${this.activePage === page.id ? "0" : "-1"} ?disabled=${blocked || (page.id === "library" && !this.info?.library_enabled)} title=${page.id === "library" && !this.info?.library_enabled ? "Enable library sync in Settings" : nothing} @click=${() => this.switchPage(page.id)}>${page.label}</button>`)}
+                      </div>
+                    </div>`
+                  : nothing
+              }`
       }
       ${this.error ? html`<div class="error" role="alert">${this.error}${this.lastError === "conflict" && this.selected ? html` <button ?disabled=${blocked} @click=${this.reloadSelected}>Reload entry</button>` : nothing}</div>` : nothing}
       ${this.notice ? html`<div class="notice" role="status">${this.notice}</div>` : nothing}
@@ -1747,8 +1746,9 @@ export class KaleidescapePanel extends LitElement {
                   this.playbackPlayer = event.detail;
                   void this.switchPage("now-playing");
                 }}
-                role="tabpanel"
-                aria-labelledby=${`page-${this.activePage}`}
+                role=${library ? "region" : "tabpanel"}
+                aria-label=${library ? "Library" : nothing}
+                aria-labelledby=${library ? nothing : `page-${this.activePage}`}
               >
                 ${
                   this.activePage === "library"
@@ -1756,6 +1756,9 @@ export class KaleidescapePanel extends LitElement {
                         .client=${this.api}
                         .scope=${this.info}
                         .advanced=${true}
+                        .sidebarAvailable=${!!this.hass && this.narrow}
+                        .navigationLocked=${blocked}
+                        @marquee-navigate=${this.navigateFromMenu}
                         .coverQueue=${this.coverSession.queue}
                         .pageCache=${this.coverSession.pages}
                         .cacheUser=${this.hass?.user?.id}
@@ -1766,7 +1769,8 @@ export class KaleidescapePanel extends LitElement {
                           this.activePage = "journal";
                           void this.refresh();
                         }}
-                      ></kaleidescape-library>`
+                        >${this.modeControl(blocked)}</kaleidescape-library
+                      >`
                     : this.activePage === "database"
                       ? html`<kaleidescape-database
                           .client=${this.api}

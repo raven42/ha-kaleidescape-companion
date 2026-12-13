@@ -518,7 +518,7 @@ it("switches display profiles after resizing without moving a pending write to a
     expect(reads.mock.calls.some((call) => call[3] === "desktop")).toBe(true);
     expect(reads.mock.calls.some((call) => call[3] === "mobile")).toBe(true);
     element
-      .shadowRoot!.querySelector<HTMLInputElement>('[name="show_titles"]')!
+      .shadowRoot!.querySelector<HTMLInputElement>('[name="show_format"]')!
       .click();
     await vi.waitFor(() =>
       expect(

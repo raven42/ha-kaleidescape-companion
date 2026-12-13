@@ -86,7 +86,7 @@ it("uses whole rows and reanchors paging when the viewport column count changes"
     )!
     .click();
   await flush();
-  resize(1214); // Eight 150px covers with seven 2px gaps.
+  resize(1228); // Eight 150px covers with seven 4px gaps.
   await vi.waitFor(() =>
     expect(calls().at(-1)!.filters).toMatchObject({ limit: 96, offset: 0 }),
   );
@@ -97,7 +97,7 @@ it("uses whole rows and reanchors paging when the viewport column count changes"
   button("Next").click();
   await flush();
   expect(calls().at(-1)!.filters).toMatchObject({ limit: 96, offset: 192 });
-  resize(1062); // Seven columns: the page containing title 96 starts at 49.
+  resize(1074); // Seven columns: the page containing title 96 starts at 49.
   await vi.waitFor(() =>
     expect(calls().at(-1)!.filters).toMatchObject({ limit: 98, offset: 98 }),
   );
@@ -120,7 +120,7 @@ it("recomputes complete rows for cover-size and page-size changes, capped at 100
     )!
     .click();
   await flush();
-  resize(1214);
+  resize(1228);
   await vi.waitFor(
     () => expect(calls().at(-1)!.filters).toMatchObject({ limit: 96 }),
     { timeout: 5000 },
@@ -190,7 +190,7 @@ it("shows only actual remaining titles on the final cover page, with no duplicat
     )!
     .click();
   await flush();
-  resize(1214);
+  resize(1228);
   await vi.waitFor(() =>
     expect(calls().at(-1)!.filters).toMatchObject({ limit: 96 }),
   );
@@ -227,11 +227,11 @@ it("ignores a stale resized page and cancels pending layout work on unmount", as
       resolve = done;
     }),
   );
-  resize(1214);
+  resize(1228);
   await vi.waitFor(() =>
     expect(list.mock.calls.at(-1)?.[1]).toMatchObject({ limit: 96 }),
   );
-  resize(1062);
+  resize(1074);
   await vi.waitFor(() =>
     expect(calls().at(-1)!.filters).toMatchObject({ limit: 98 }),
   );
@@ -249,7 +249,7 @@ it("ignores a stale resized page and cancels pending layout work on unmount", as
   });
   await flush();
   expect(root().textContent).not.toContain("Stale resized reply");
-  resize(758);
+  resize(766);
   const count = calls().length;
   element.remove();
   await new Promise((resolve) => setTimeout(resolve, 150));
@@ -265,13 +265,99 @@ it("coalesces rapid layout changes and cancels a resize that returns to the curr
     .click();
   await flush();
   const before = calls().length;
-  for (const width of [1214, 1062, 910, 758]) resize(width);
+  for (const width of [1228, 1074, 920, 766]) resize(width);
   await new Promise((resolve) => setTimeout(resolve, 150));
   expect(calls()).toHaveLength(before);
-  resize(1214);
-  resize(1062);
+  resize(1228);
+  resize(1074);
   await vi.waitFor(() =>
     expect(calls().at(-1)!.filters).toMatchObject({ limit: 98 }),
   );
   expect(calls()).toHaveLength(before + 1);
+});
+
+it("keeps the visible covers, scroll and list request stable while browsing toolbar controls", async () => {
+  await titles(3000);
+  root()
+    .querySelector<HTMLInputElement>(
+      'input[name="library_view"][value="covers"]',
+    )!
+    .click();
+  await flush();
+  for (const [width, columns] of [
+    [1228, 8],
+    [764, 4],
+    [390, 2],
+    [320, 2],
+  ]) {
+    resize(width);
+    await vi.waitFor(() =>
+      expect(
+        root().querySelector(".cover-grid")?.getAttribute("style"),
+      ).toContain(`--cover-columns: ${columns}`),
+    );
+  }
+  await vi.waitFor(() =>
+    expect(calls().at(-1)?.filters).toMatchObject({ limit: 100 }),
+  );
+  await flush();
+  const results = root().querySelector<HTMLElement>(".library-results")!;
+  const first = results.querySelector(".cover-tile")!;
+  const initialCalls = calls().length;
+  const renderMovies = vi.spyOn(
+    element as unknown as { renderMovies(): unknown },
+    "renderMovies",
+  );
+  results.scrollTop = 540;
+  const click = (selector: string) =>
+    root().querySelector<HTMLButtonElement>(selector)!.click();
+  click("#library-search-button");
+  await flush();
+  expect(root().activeElement).toBe(
+    root().querySelector('[name="library_query"]'),
+  );
+  root().activeElement!.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      composed: true,
+    }),
+  );
+  await flush();
+  expect(root().activeElement?.id).toBe("library-search-button");
+  click('[aria-controls="library-sort"]');
+  await flush();
+  expect(root().activeElement?.getAttribute("name")).toBe("library_sort");
+  click('[aria-controls="library-more"]');
+  await flush();
+  expect(root().querySelector<HTMLElement>("#library-sort")!.hidden).toBe(true);
+  expect(root().querySelector<HTMLElement>("#library-more")!.hidden).toBe(
+    false,
+  );
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  await flush();
+  expect(root().activeElement?.getAttribute("aria-controls")).toBe(
+    "library-more",
+  );
+  click("#app-menu-button");
+  await flush();
+  results.dispatchEvent(
+    new PointerEvent("pointerdown", { bubbles: true, composed: true }),
+  );
+  await flush();
+  expect(root().querySelector<HTMLElement>("nav")!.hidden).toBe(true);
+  expect(results.querySelector(".cover-tile")).toBe(first);
+  expect(results.scrollTop).toBe(540);
+  expect(renderMovies).not.toHaveBeenCalled();
+  expect(calls()).toHaveLength(initialCalls);
+  (first as HTMLButtonElement).click();
+  await flush();
+  root()
+    .querySelector<HTMLButtonElement>('#title-dialog [aria-label="Close"]')!
+    .click();
+  await flush();
+  expect(results.scrollTop).toBe(540);
+  expect(results.querySelector(".cover-tile")).toBe(first);
 });

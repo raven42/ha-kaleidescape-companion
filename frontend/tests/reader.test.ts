@@ -1,3 +1,4 @@
+import { chooseLibraryPage } from "./library-navigation";
 import { setUnifiedMovieDialog } from "../src/ui/movie-dialog-mode";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "../src/ui/panel";
@@ -212,11 +213,13 @@ it("offers enabled Library browsing to readers without sync/settings and unmount
     expect(library.shadowRoot!.textContent).toContain("Voyage to Europa"),
   );
   expect(library.shadowRoot!.textContent).not.toContain("Sync now");
-  expect(button("Settings")).toBeUndefined();
+  expect(library.shadowRoot!.querySelector("nav")!.textContent).not.toContain(
+    "Settings",
+  );
   expect(
     transport.calls.some((call) => call.type.endsWith("/library/sync")),
   ).toBe(false);
-  button("Journal").click();
+  await chooseLibraryPage(library, "Journal");
   await reader.updateComplete;
   expect(reader.shadowRoot!.querySelector("kaleidescape-library")).toBeNull();
   await waitFor("The Lantern Voyage");
@@ -278,7 +281,7 @@ it("opens exact Library details in place for a household reader", async () => {
   expect(button("＋ Add viewing")).toBeUndefined();
 });
 
-it("orders reader tabs Now Playing, Library then Journal and follows that order with Home and End", async () => {
+it("orders reader tabs and supports keyboard navigation between tabs and the fullscreen menu", async () => {
   transport.options.library_enabled = true;
   button("Refresh").click();
   await vi.waitFor(() => expect(button("Library").disabled).toBe(false));
@@ -290,15 +293,23 @@ it("orders reader tabs Now Playing, Library then Journal and follows that order 
     new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
   );
   await reader.updateComplete;
-  expect(button("Library").getAttribute("aria-selected")).toBe("true");
-  tabs.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "End", bubbles: true }),
+  const library = reader.shadowRoot!.querySelector("kaleidescape-library")!;
+  await vi.waitFor(() =>
+    expect(library.shadowRoot!.activeElement?.id).toBe("app-menu-button"),
   );
+  expect(
+    library
+      .shadowRoot!.querySelector('[aria-current="page"]')
+      ?.textContent?.trim(),
+  ).toBe("Library");
+  await chooseLibraryPage(library, "Journal");
   await reader.updateComplete;
   expect(button("Journal").getAttribute("aria-selected")).toBe("true");
-  tabs.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
-  );
+  reader
+    .shadowRoot!.querySelector('[role="tablist"]')!
+    .dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
+    );
   await reader.updateComplete;
   const marquee = reader.shadowRoot!.querySelector(
     "kaleidescape-now-playing",

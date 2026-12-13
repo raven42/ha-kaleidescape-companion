@@ -2,6 +2,10 @@
 import { css, html, svg } from "lit";
 
 export type ActionIcon =
+  | "grid"
+  | "list"
+  | "menu"
+  | "more"
   | "add"
   | "collection"
   | "refresh"
@@ -23,6 +27,10 @@ export type ActionIcon =
   | "next";
 export function actionIcon(kind: ActionIcon) {
   const paths = {
+    grid: svg`<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
+    list: svg`<path d="M9 5h12M9 12h12M9 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/>`,
+    menu: svg`<path d="M4 6h16M4 12h16M4 18h16"/>`,
+    more: svg`<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g>`,
     add: svg`<path d="M12 4v16M4 12h16"/>`,
     search: svg`<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>`,
     filter: svg`<path d="M3 5h18l-7 8v6l-4 2v-8z"/>`,

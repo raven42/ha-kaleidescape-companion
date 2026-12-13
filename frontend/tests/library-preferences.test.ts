@@ -68,7 +68,7 @@ it("restores view and sort from preferences and search from the URL", async () =
   change(root, "library_page_size", "25");
   await flush();
   change(root, "library_query", "Voyage");
-  button(root, "Search").click();
+  root.querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
   await flush();
   change(root, "library_sort", "year");
   await flush();
@@ -122,7 +122,10 @@ it("reshuffles Random sorting, preserves its seed through filtering and reload, 
     transport.calls.filter((call) => call.type.endsWith("library/list")).at(-1)
       ?.filters,
   ).toMatchObject({ sort: "random", random_seed: next });
-  button(root, "Clear Filter").click();
+  change(root, "library_query", "Voyage");
+  root.querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
+  await flush();
+  button(root, "Clear all").click();
   await flush();
   expect(
     transport.calls.filter((call) => call.type.endsWith("library/list")).at(-1)
@@ -166,7 +169,7 @@ it("keeps purchase totals out of options and persists the optional footer cost",
       call.type.endsWith("library/purchases/summary"),
     ),
   ).toBe(false);
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   expect(root.querySelector(".purchase-details")).toBeNull();
   expect(root.querySelector(".library-footer")!.textContent).not.toContain(
     "Library cost",
@@ -351,7 +354,7 @@ it("keeps immediately applied facets in the URL across close and remount", async
     .filter((call) => call.type.endsWith("/library/list"))
     .at(-1)!;
   expect(last.filters).toMatchObject({ status: ["watched"] });
-  button(root, "Clear Filter").click();
+  button(root, "Clear all").click();
   await flush();
   expect(transport.uiPreferences.status).toEqual([]);
 });
@@ -389,9 +392,11 @@ it("normalizes collection aliases from the URL without saving old filters", asyn
   ).toEqual(["Fav-orites"]);
   expect(transport.uiPreferences.recently_added).toBe(true);
   await vi.waitFor(() =>
-    expect(root.querySelector(".library-tools button")).toBeTruthy(),
+    expect(root.querySelector('[aria-label="Library filters"]')).toBeTruthy(),
   );
-  root.querySelector<HTMLButtonElement>(".library-tools button")!.click();
+  root
+    .querySelector<HTMLButtonElement>('[aria-label="Library filters"]')!
+    .click();
   await flush();
   for (const value of [
     "watched",
@@ -615,7 +620,7 @@ it("switches Library badges between icons and text and restores the choice", asy
   expect(
     root.querySelector(".library-summary-line .status-badge svg"),
   ).toBeTruthy();
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   expect(
     root.querySelector<HTMLSelectElement>('[name="library_badge_style"]')!
@@ -657,7 +662,7 @@ it("switches Library badges between icons and text and restores the choice", asy
   expect(root.querySelector(".cover-text-flag")?.textContent?.trim()).toBe(
     "Played",
   );
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   expect(
     root.querySelector<HTMLSelectElement>('[name="library_badge_style"]')!
@@ -776,7 +781,7 @@ it("controls audio and video badges independently in list and cover views", asyn
     libraryTitle({ formats: ["4K HDR10 Dolby Atmos DTS:X"] }),
   ];
   let root = await mount(transport);
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   const toggle = (name: string) =>
     root.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
@@ -802,7 +807,7 @@ it("controls audio and video badges independently in list and cover views", asyn
   root = await mount(transport);
   expect(root.querySelector(".library-table .format-four-k")).toBeNull();
   expect(root.querySelector(".library-table .format-atmos")).toBeTruthy();
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   toggle("show_format").click();
   toggle("show_audio_format").click();
@@ -831,20 +836,92 @@ it("controls audio and video badges independently in list and cover views", asyn
   expect(root.querySelector(".cover-formats")).toBeNull();
 });
 
+it("switches views from More while preserving search and display preferences", async () => {
+  const transport = new FixtureTransport();
+  let root = await mount(transport);
+  change(root, "library_query", "Voyage");
+  root.querySelector<HTMLFormElement>("#library-search")!.requestSubmit();
+  await flush();
+  const menuButton = () =>
+    root.querySelector<HTMLButtonElement>('[aria-controls="library-more"]')!;
+  const menu = () => root.querySelector<HTMLElement>("#library-more")!;
+  const mode = (value: string) =>
+    root.querySelector<HTMLInputElement>(
+      `[name="library_view"][value="${value}"]`,
+    )!;
+  menuButton().click();
+  await flush();
+  expect(menu().hidden).toBe(false);
+  expect(mode("list").checked).toBe(true);
+  const before = transport.calls.filter((call) =>
+    call.type.endsWith("/library/list"),
+  ).length;
+  mode("covers").click();
+  await flush();
+  expect(menu().hidden).toBe(true);
+  expect(mode("covers").checked).toBe(true);
+  expect(root.activeElement).toBe(menuButton());
+  expect(
+    root.querySelector<HTMLInputElement>('[name="library_query"]')!.value,
+  ).toBe("Voyage");
+  expect(transport.uiPreferences.view).toBe("covers");
+  expect(
+    transport.calls.filter((call) => call.type.endsWith("/library/list")),
+  ).toHaveLength(before);
+  expect(root.querySelector("#library-options [name=library_view]")).toBeNull();
+  const options = root.querySelector<HTMLDialogElement>("#library-options")!;
+  menuButton().click();
+  await flush();
+  button(root, "Display options…").click();
+  await flush();
+  expect(options.open).toBe(true);
+  expect(
+    options.querySelector(
+      '[aria-labelledby="options-cover"] [name=show_titles]',
+    ),
+  ).toBeTruthy();
+  options.querySelector<HTMLInputElement>('[name="show_titles"]')!.click();
+  await flush();
+  modalClose(root).click();
+  menuButton().click();
+  await flush();
+  mode("list").click();
+  await flush();
+  expect(root.querySelector("#options-cover")).toBeNull();
+  expect(
+    root.querySelector(
+      '[aria-labelledby="options-general"] [name=show_format]',
+    ),
+  ).toBeTruthy();
+  menuButton().click();
+  await flush();
+  mode("covers").click();
+  await flush();
+  expect(
+    root.querySelector<HTMLInputElement>('[name="show_titles"]')!.checked,
+  ).toBe(false);
+  element!.remove();
+  root = await mount(transport);
+  expect(mode("covers").checked).toBe(true);
+  expect(
+    root.querySelector<HTMLInputElement>('[name="show_titles"]')!.checked,
+  ).toBe(false);
+});
+
 it("saves Options toggles immediately and restores them after remount", async () => {
   const transport = new FixtureTransport();
   let root = await mount(transport);
   const options = root.querySelector<HTMLDialogElement>("#library-options")!;
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   expect(options.open).toBe(true);
   for (const label of [
     "Show video format badges",
     "Show audio format badges",
     "Show library badges",
-    "Show rating badges",
   ])
     expect(options.textContent).toContain(label);
+  expect(options.textContent).not.toContain("Show rating badges");
   expect(root.querySelector('[name="cover_size"]')).toBeNull();
   root
     .querySelector<HTMLInputElement>(
@@ -854,6 +931,7 @@ it("saves Options toggles immediately and restores them after remount", async ()
   await flush();
   expect(options.open).toBe(true);
   expect(root.querySelector('[name="cover_size"]')).toBeTruthy();
+  expect(options.textContent).toContain("Show rating badges");
   for (const name of [
     "show_titles",
     "show_format",
@@ -925,7 +1003,7 @@ it("debounces title/actor/director search, reuses detail badges, and saves optio
   expect(new URL(location.href).searchParams.get("library_query")).toBe(
     "Fictional Act",
   );
-  button(root, "Clear Filter").click();
+  button(root, "Clear all").click();
   await flush();
   root
     .querySelector<HTMLInputElement>(
@@ -1027,7 +1105,7 @@ it("applies shared fuzzy search to the main search", async () => {
     transport.calls.filter((call) => call.type.endsWith("library/list")).at(-1)
       ?.filters,
   ).toMatchObject({ query: "Vyoage", fuzzy: false });
-  button(root, "Clear Filter").click();
+  button(root, "Clear all").click();
   await flush();
   button(root, "Filters").click();
   await flush();
@@ -1046,7 +1124,7 @@ it("saves the cover cache mode and clears this user's Library cache", async () =
   element!.coverQueue = queue;
   element!.cacheUser = "fictional-user";
   await element!.updateComplete;
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   const cacheOptions = [
     ...root.querySelectorAll<HTMLOptionElement>('[name="cover_cache"] option'),
@@ -1080,7 +1158,7 @@ it("uses the browser cache mode across users and ignores old profile choices", a
   const first = new FixtureTransport();
   first.uiPreferences.cover_cache = "session";
   let root = await mount(first);
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   expect(
     root.querySelector<HTMLSelectElement>('[name="cover_cache"]')!.value,
@@ -1089,7 +1167,7 @@ it("uses the browser cache mode across users and ignores old profile choices", a
   element!.remove();
   const second = new FixtureTransport();
   root = await mount(second);
-  button(root, "Options").click();
+  button(root, "Display options…").click();
   await flush();
   expect(
     root.querySelector<HTMLSelectElement>('[name="cover_cache"]')!.value,

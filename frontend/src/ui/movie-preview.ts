@@ -97,6 +97,7 @@ export class HoverGate<T> {
     show: (value: T) => void,
     fail: (error: unknown) => void,
     hover = true,
+    delay = 500,
   ) {
     this.cancel();
     const generation = this.generation;
@@ -122,11 +123,11 @@ export class HoverGate<T> {
         );
     };
     if (hover) {
-      this.loadTimer = setTimeout(fetch, 400);
+      this.loadTimer = setTimeout(fetch, Math.max(0, delay - 100));
       this.showTimer = setTimeout(() => {
         elapsed = true;
         finish();
-      }, 500);
+      }, delay);
     } else fetch();
   }
 }
@@ -138,8 +139,29 @@ export function previewContent(
   > | null,
   error = "",
   fallbackRuntime: number | null = null,
+  variant: "grid" | "list" = "grid",
+  year?: number | null,
+  artwork?: unknown,
 ) {
   const runtime = movie?.duration_seconds ?? fallbackRuntime;
+  if (variant === "list") {
+    const facts = [
+      year,
+      movie?.rating,
+      runtime == null ? null : `${Math.round(runtime / 60)} min`,
+    ].filter(Boolean);
+    return html`<div class="preview-heading">
+        <div class="preview-poster">${artwork}</div>
+        <div class="preview-metadata">
+          <strong>${title}</strong>
+          ${facts.length ? html`<p>${facts.join(" · ")}</p>` : ""}
+          ${movie?.genres?.length ? html`<p>${movie.genres.join(", ")}</p>` : ""}
+          ${movie?.actors?.length ? html`<p class="preview-cast"><strong>Cast:</strong> ${movie.actors.slice(0, 5).join(", ")}</p>` : ""}
+          ${error ? html`<p>${error}</p>` : ""}
+        </div>
+      </div>
+      ${movie?.synopsis ? html`<p class="preview-synopsis">${movie.synopsis}</p>` : ""}`;
+  }
   return html`<strong>${title}</strong> ${
       error
         ? html`<p>${error}</p>`

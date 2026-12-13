@@ -63,15 +63,15 @@ not establish that it is current.
 The Library cover view combines cached artwork, format badges and household
 status. Open a cover to inspect its movie.
 
-In **Library → Options**, choose **Balanced**, **Keep for session**, or **Keep
-across restarts** for Library and cover retention. Balanced limits memory; Keep
-for session can use considerable memory. Keep across restarts stores Library
-results and images in this browser, subject to browser storage limits. The
-choice applies to everyone using this browser, regardless of display width.
-Changing modes does not erase saved data. **Clear Library and cover cache**
-removes this browser's saved results and covers for your current Library; the
-separate server artwork cache is unaffected. Covers for the current page also
-warm in the background; choose **All** to warm the full result set.
+In **Library → More → Display options**, choose **Balanced**, **Keep for
+session**, or **Keep across restarts** for Library and cover retention. Balanced
+limits memory; Keep for session can use considerable memory. Keep across
+restarts stores Library results and images in this browser, subject to browser
+storage limits. The choice applies to everyone using this browser, regardless of
+display width. Changing modes does not erase saved data. **Clear Library and
+cover cache** removes this browser's saved results and covers for your current
+Library; the separate server artwork cache is unaffected. Covers for the current
+page also warm in the background; choose **All** to warm the full result set.
 
 If discovery fails, verify that HA can resolve the server hostname and reach its
 local browser interface. Only standard HTTP/HTTPS ports and private LAN
@@ -85,10 +85,19 @@ create and enable the desired automation in HA. See
 [Library reference](../development/library.md) and
 [automation setup](../development/automations.md).
 
+The application menu beside the Library logo switches between Companion pages.
+Open **Sort** to change the order or shuffle the collection. Use **More** to
+switch between Cover and List. **More → Display options** changes the cover size
+and badges. **More → Library status** opens the full status summary, including
+on phones. Administrators can switch between Basic and Advanced in **More**.
+Advanced also offers **Sync now**.
+
 ## Find and inspect a movie
 
-Enter a title, actor or director in the Library search box and choose
-**Search**. Unquoted text allows partial matches and uses the shared
+Open **Search** in the Library toolbar and type a title, actor or director.
+Results update as you type. Enter searches immediately. Escape or **Close
+search** returns to browsing with the query applied. **Clear search** removes
+just the query. Unquoted text allows partial matches and uses the shared
 fuzzy-search setting. Put the whole query in double quotes for a whole-word
 phrase, such as `"Matt Damon"` in the example below. Clearing the search
 restores the selected sort and shuffle.
@@ -101,9 +110,11 @@ count separately from catalog totals.
 Choose **Filters** to narrow results by status, rating, genre, year or viewing
 format. Several selections within one category match any selected value;
 different categories must all match the same version. Selections and the
-per-category **Clear** links apply immediately. The toolbar's **Clear Filter**
-clears search and filters while keeping your view, sort and page size. The
-missing-data options shown below are administrator tools in Advanced view.
+per-category **Clear** links apply immediately. Use **Cancel** to restore the
+selections you opened the dialog with, or **Apply** to keep them. Below the
+toolbar, remove any single criterion or use **Clear all** to clear search and
+filters while keeping your view, sort and page size. The missing-data options
+shown below are administrator tools in Advanced view.
 
 Administrators in Advanced mode can also use **System Filters** to find missing
 metadata, artwork or purchase details; movies with multiple purchase records;

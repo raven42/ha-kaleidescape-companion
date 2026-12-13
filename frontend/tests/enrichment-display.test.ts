@@ -188,7 +188,9 @@ it("defaults to the first quality-ranked version rather than the summary row and
     ),
   );
   expect(root.querySelectorAll(".library-footer")).toHaveLength(1);
-  expect(root.querySelector(".library-status")).toBeNull();
+  expect(root.querySelector<HTMLDialogElement>("#library-status")?.open).toBe(
+    false,
+  );
   expect(
     [...root.querySelectorAll(".library-footer button")].some(
       (button) => button.textContent!.trim() === "Next",

@@ -15,8 +15,11 @@ export const styles = css`
   }
   :host(kaleidescape-panel),
   :host(kaleidescape-reader) {
-    min-height: 100dvh;
     background: var(--primary-background-color, #f5f7f6);
+  }
+  :host(kaleidescape-panel) > main:not(.library-shell),
+  :host(kaleidescape-reader) > main:not(.library-shell) {
+    min-height: 100dvh;
   }
   * {
     box-sizing: border-box;
@@ -30,6 +33,19 @@ export const styles = css`
     padding: 0;
     margin: 0;
     max-width: none;
+  }
+  main.library-shell {
+    height: var(--companion-library-height, 100dvh);
+    display: flex;
+    flex-direction: column;
+  }
+  .library-shell > section {
+    flex: 1;
+    min-height: 0;
+  }
+  .library-shell > section > kaleidescape-library {
+    height: 100%;
+    --library-view-height: 100%;
   }
   header {
     display: flex;
