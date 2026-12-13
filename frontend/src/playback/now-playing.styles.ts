@@ -5,19 +5,6 @@ export const marqueeStyles = css`
     container-type: inline-size;
   }
   .now-playing {
-    --accent: #80d5ed;
-    --surface: #18232d;
-    --line: #ffffff2e;
-    --muted: #b5c3cd;
-    --primary-text-color: #f3f7fa;
-    --secondary-text-color: var(--muted);
-    --primary-color: var(--accent);
-    --card-background-color: #18232d;
-    --secondary-background-color: #223341;
-    --divider-color: #ffffff2e;
-    --text-primary-color: #092029;
-    color: var(--primary-text-color);
-    color-scheme: dark;
     isolation: isolate;
     position: relative;
     display: flex;
@@ -158,32 +145,6 @@ export const marqueeStyles = css`
   }
   button:not(:disabled):active {
     transform: scale(0.96);
-  }
-  .app-menu {
-    position: relative;
-  }
-  .menu-popover {
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: calc(100% + 6px);
-    width: min(260px, calc(100cqi - 32px));
-    display: grid;
-    gap: 2px;
-    padding: 8px;
-    border: 1px solid var(--line);
-    background: #141f29;
-    border-radius: 14px;
-    box-shadow: 0 18px 48px #0008;
-  }
-  .menu-popover button {
-    min-height: 44px;
-    text-align: start;
-    border: 0;
-    background: transparent;
-  }
-  .menu-popover [aria-current="page"] {
-    color: var(--accent);
-    background: #223442;
   }
   ::slotted(.mode-control) {
     padding: 4px 10px;

@@ -127,40 +127,41 @@ cannot supply fallback metadata. No title-text or guessed year/director matching
 merges works.
 
 Search titles, cast, directors, writers, producers or studios using partial
-text. Input debounces for 300 ms; Search/Enter applies immediately. Literal mode
-ignores case and common Latin accents and variants (for example, `ñ` matches `n`
-and `æ` matches `ae`); the shared fuzzy-search setting additionally tolerates
-bounded word/typo differences, including credits from another available version
-in the same exact source group. While search text is active, results are ordered
-by relevance instead of the selected sort. A weighted score combines match
-quality (whole phrase, word prefix, substring or typo), the field matched, and
-cast billing order. Titles receive the strongest field boost, followed by cast,
-directors, writers and producers, then studios. A strong typo match can outrank
-an incidental substring, and a leading cast match can outrank a lower-billed
-match. The best title or credit across available versions represents the movie,
-with alphabetical ties. This heuristic does not change which records match. All
-cast members remain searchable, including those beyond the profile's
-visible-cast setting. Clearing the search restores the selected sort and
-existing shuffle. Open **Filters** to select collection, rating, genre, year,
-viewing-format and watched-status checkboxes. Multiple checked values match
-**any** value within that category; different categories must **all** match on
-the **same version**. A matching group still opens all its versions, including
-those that did not match. An unchecked category is unrestricted. Category
-headings show the number selected and offer a per-category Clear action.
-Selections and category clears apply immediately while the dialog remains open.
-Rating choices put G/NR-G first, then unclassified values (including Unrated),
-then PG, PG-13, R and NC-17, with NR-prefixed equivalents beside the
-corresponding rating and alphabetical ties. They reuse the badges from title
-details. Viewing formats use individual format badges, including HDR10
-separately from resolution. SD resolution and SDR dynamic range remain separate;
-SDR has a distinct badge. Actor/director filter inputs have been removed from
-the dialog; the main search handles people. Existing saved actor/director
-selections can still be removed using their chips, and the API retains those
-facets for compatible clients. Sci-Fi and Science Fiction share the Science
-Fiction genre label. Each change returns to page one; closing the dialog retains
-the selection. The toolbar **Clear Filter** clears search and all checkbox
-filters, including unsubmitted search text, and returns to page one. It
-preserves view, sort and page size. Each category offers up to 500 known names
+text. Panel input debounces for 250 ms. Enter applies the query immediately.
+Literal mode ignores case and common Latin accents and variants (for example,
+`ñ` matches `n` and `æ` matches `ae`); the shared fuzzy-search setting
+additionally tolerates bounded word/typo differences, including credits from
+another available version in the same exact source group. While search text is
+active, results are ordered by relevance instead of the selected sort. A
+weighted score combines match quality (whole phrase, word prefix, substring or
+typo), the field matched, and cast billing order. Titles receive the strongest
+field boost, followed by cast, directors, writers and producers, then studios. A
+strong typo match can outrank an incidental substring, and a leading cast match
+can outrank a lower-billed match. The best title or credit across available
+versions represents the movie, with alphabetical ties. This heuristic does not
+change which records match. All cast members remain searchable, including those
+beyond the profile's visible-cast setting. Clearing the search restores the
+selected sort and existing shuffle. Open **Filters** to select collection,
+rating, genre, year, viewing-format and watched-status checkboxes. Multiple
+checked values match **any** value within that category; different categories
+must **all** match on the **same version**. A matching group still opens all its
+versions, including those that did not match. An unchecked category is
+unrestricted. Category headings show the number selected and offer a
+per-category Clear action. Selections and category clears apply immediately
+while the dialog remains open. Rating choices put G/NR-G first, then
+unclassified values (including Unrated), then PG, PG-13, R and NC-17, with
+NR-prefixed equivalents beside the corresponding rating and alphabetical ties.
+They reuse the badges from title details. Viewing formats use individual format
+badges, including HDR10 separately from resolution. SD resolution and SDR
+dynamic range remain separate; SDR has a distinct badge. Actor/director filter
+inputs have been removed from the dialog; the main search handles people.
+Existing saved actor/director selections can still be removed using their chips,
+and the API retains those facets for compatible clients. Sci-Fi and Science
+Fiction share the Science Fiction genre label. Each change returns to page one;
+closing the dialog retains the selection. **Cancel** restores the selections
+from when the dialog opened. **Reset filters** clears its checkboxes. **Clear
+all** in the active criteria strip clears both search and filters, and preserves
+view, sort and page size. Each category offers up to 500 known names
 (collections up to 200), with at most 100 selections per category. Writers,
 producers and studios are searchable when available, without separate facet
 controls.
@@ -310,24 +311,18 @@ through the protocol extension, with edition limitations. The separately
 opted-in [collection management](library.md#collection-management) action is the
 only supported vendor edit.
 
-The search toolbar sticks to the top of the scrolling Library. On phones it
-becomes square Search, Filters, Clear, Sort/Randomize and Options shortcuts,
-with search in a popup and the sort method in Options. A compact sticky footer
-holds Refresh cached data and administrator Sync now, along with global
-movie/status totals, with a blue match count for active search/filter criteria.
-Advanced mode adds collection counts, last catalog sync, artwork usage and
-compact scraper progress. It is one shared status/navigation bar;
-First/Previous/Next are omitted when all matching titles fit on one page,
-including All. Settings → About contains detailed freshness timestamps and
-individual-version counts. The user's movie-status naming choice controls
-browsing labels while API/device collection names remain unchanged.
+The fullscreen Library and Now Playing share a navigation menu and compact logo.
+In Library, the result pane scrolls between the toolbar and the status bar. The
+inline search expands on all screen sizes. Escape closes the field and keeps the
+query. Active search and facet chips can be removed individually.
 
-The redundant Library heading is omitted. Desktop sort method/direction remain
-directly available in the search toolbar. On phones, the method is in Options
-and direction/Randomize uses a toolbar icon. Refresh/sync are inside Options.
-Options contains the other presentation settings, with a borderless view-type
-radio group. Manual Journal additions select an exact cached version with known
-runtime; see the [viewing form](README.md#local-ha-and-frontend-preview).
+**Sort** holds the order, direction and Randomize action. **More** contains the
+saved Cover/List selector, Display options, detailed Library status, cache
+refresh, administrator sync and the administrator's Basic/Advanced switch.
+Display options groups shared settings, Cover-specific settings and cache
+controls. Dashboard cards use their configured controls and layout. Manual
+Journal additions select an exact cached version with known runtime; see the
+[viewing form](README.md#local-ha-and-frontend-preview).
 
 ### Cached API
 
@@ -574,10 +569,10 @@ Random sorting supports HTTP Home Assistant connections as well as HTTPS; it
 uses the API client's existing browser-compatible random ID generator.
 
 Choose **Sort by → Random** to shuffle the movie list and return to the first
-page. The direction button becomes **Randomize**; each click starts a new
-shuffle. An active search temporarily uses relevance instead of the shuffle.
-Random is available in both List and Cover views, without adding a spreadsheet
-column. Switching to another sort restores the usual direction control.
+page. **Randomize** in the Sort popover starts a fresh shuffle. An active search
+temporarily uses relevance instead of the shuffle. Random is available in both
+List and Cover views, without adding a spreadsheet column. Switching to another
+sort restores the usual direction control.
 
 Library profiles retain their own sort choice and share one shuffle seed per HA
 user. Paging, filtering, switching layouts, cover resizing and reloads preserve
@@ -754,20 +749,18 @@ reenables background enrichment.
 
 ## Compact footer
 
-Basic mode shows global movie-group totals for each status using the selected
-labels. A bold blue Matches count appears only while search or filters are
-active; global totals remain unchanged. Multiple versions count as one movie per
-collection, and a movie can count in multiple statuses. Unknown statuses are
-included in Total. Per-page and covers-per-row labels are omitted. Collection,
-artwork-cache, sync, scraper and enabled purchase-cost details remain visible
-only in Advanced mode on desktop. Navigation and the refresh/sync actions stay
-on the same sticky footer.
+The footer shows global movie-group counts using the selected status labels,
+with a Matches count while search or filters are active. Multiple editions count
+as one movie per collection. A movie can count in multiple statuses. Total
+includes movies with unknown status. First, Previous and Next appear for
+multipage results. On a narrow screen the line shows Total or Matches and the
+paging icons.
 
-On phones, the footer keeps totals/matches on one compact line, with short
-refresh/sync buttons and square paging icons only for multipage results.
-Administrator cache/scraper details remain in the desktop footer and detailed
-dialogs. Mobile shortcut controls reuse the same search, filter, sort and
-preference behavior as desktop controls.
+Administrators can see the last sync and their optional Library cost in the wide
+footer. **More → Library status** shows the full counts on any screen, plus
+collection counts, artwork usage, sync time, scraper progress and queued
+collection changes for administrators. Settings → About includes additional
+freshness timestamps and individual-version counts.
 
 ## Collection management
 
@@ -815,10 +808,10 @@ still receive additions. Their removal remains unavailable because the generic
 form has not been verified. Collection creation, renaming, deletion and bulk
 edits are not supported.
 
-The footer reports queued and in-progress changes. A pending badge is faded and
-shows a spinner; a notification reports completion after the Library has been
-rescanned and the selected version's requested membership is confirmed. One scan
-can reconcile a batch. A failed scan does not imply that the device write
+Library status reports queued and in-progress changes. A pending badge is faded
+and shows a spinner; a notification reports completion after the Library has
+been rescanned and the selected version's requested membership is confirmed. One
+scan can reconcile a batch. A failed scan does not imply that the device write
 failed: inspect the device and run **Sync now**, rather than blindly repeating
 an action. The selected version is the write target; a grouped badge can also
 reflect other versions in that group.

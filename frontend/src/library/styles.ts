@@ -133,7 +133,6 @@ export const libraryStyles = css`
     display: none;
   }
   .mobile-library-tools,
-  .mobile-sort-setting,
   .paging-icon {
     display: none;
   }
@@ -161,7 +160,51 @@ export const libraryStyles = css`
     min-width: 150px;
   }
   .library-options {
-    width: min(380px, calc(100% - 32px));
+    width: min(400px, calc(100% - 32px));
+    padding: 0;
+    overflow: hidden;
+  }
+  .library-options[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .library-options > .card-head {
+    flex: none;
+    position: static;
+    align-items: center;
+    margin: 0;
+    padding: var(--dialog-gutter);
+    border-bottom: 1px solid var(--line);
+  }
+  .library-options > .card-head h2 {
+    min-width: 0;
+  }
+  .library-options .options-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--dialog-gutter);
+  }
+  .options-section {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .options-section:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .options-section h3 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .options-section .check {
+    margin: 0;
+    min-height: 44px;
   }
   .options-fields {
     display: grid;
@@ -451,6 +494,65 @@ export const libraryStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .library-table tbody tr {
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .library-table tbody tr:hover {
+      background: color-mix(in srgb, #1c303e 75%, var(--surface));
+    }
+  }
+  .library-table tbody tr:focus-within {
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  }
+  .library-table tbody tr:active {
+    background: color-mix(in srgb, var(--accent) 28%, var(--surface));
+  }
+  .list-preview {
+    width: min(420px, calc(100vw - 24px));
+    pointer-events: none;
+    overflow: hidden;
+    animation: list-preview-in 150ms ease-out;
+  }
+  .list-preview .preview-heading {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .list-preview .preview-poster {
+    flex: 0 0 110px;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 5px;
+  }
+  .list-preview .preview-metadata {
+    min-width: 0;
+  }
+  .list-preview .preview-cast,
+  .list-preview .preview-synopsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .list-preview .preview-cast {
+    -webkit-line-clamp: 3;
+  }
+  .list-preview .preview-synopsis {
+    -webkit-line-clamp: 5;
+  }
+  @keyframes list-preview-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .list-preview {
+      animation: none;
+    }
   }
   .library-table .link,
   .library-table td small {
@@ -1183,8 +1285,7 @@ export const libraryStyles = css`
       border-radius: 8px 8px 0 0;
     }
     .library-toolbar .desktop-library-search,
-    .library-tools,
-    .library-toolbar .desktop-library-options {
+    .library-tools {
       display: none;
     }
     .mobile-library-tools {
@@ -1211,9 +1312,6 @@ export const libraryStyles = css`
     .active-shortcut {
       color: var(--primary-color, #03a9f4);
       border-color: currentColor;
-    }
-    .mobile-sort-setting {
-      display: block;
     }
     .library-footer.has-mobile-search {
       bottom: calc(38px + max(4px, env(safe-area-inset-bottom, 0px)));
@@ -1277,9 +1375,6 @@ export const libraryStyles = css`
     .footer-summary .footer-mobile-summary {
       display: inline;
     }
-    .library-footer .footer-cache-label {
-      display: none;
-    }
     .library-footer .footer-actions {
       margin-inline-start: 0;
       flex: none;
@@ -1292,15 +1387,6 @@ export const libraryStyles = css`
       min-height: 32px;
       width: 32px;
       padding: 4px;
-    }
-    .library-footer .footer-maintenance {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: auto;
-      padding-inline: 6px;
-      white-space: nowrap;
-      font-size: 10px;
     }
     .paging-icon {
       display: inline-flex;

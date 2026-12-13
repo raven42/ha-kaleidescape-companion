@@ -34,7 +34,9 @@ export class NavigationScroll {
     );
     return (
       root?.querySelector<HTMLElement>(".entry-list") ??
-      child?.shadowRoot?.querySelector<HTMLElement>(".entry-list") ??
+      child?.shadowRoot?.querySelector<HTMLElement>(
+        ".fullscreen-library .library-results, .entry-list",
+      ) ??
       null
     );
   }

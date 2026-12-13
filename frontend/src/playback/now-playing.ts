@@ -7,7 +7,11 @@ import { marqueeStyles } from "./now-playing.styles";
 import { marqueeState, showsMovie, stateLabel } from "./marquee-state";
 import type { MarqueeState } from "./marquee-state";
 import { MarqueeArtwork } from "./marquee-artwork";
-import { PAGES } from "../ui/navigation";
+import {
+  applicationNavigation,
+  appToolbarStyles,
+  ToolbarPopovers,
+} from "../ui/app-navigation";
 import type { PropertyValues } from "lit";
 import { errorCode, JournalClient } from "../core/api";
 import type { JournalInfo, NowPlayingPlayer } from "../core/api";
@@ -44,10 +48,10 @@ export class KaleidescapeNowPlaying extends LitElement {
     marquee: { type: Boolean, reflect: true },
     navigationLocked: { type: Boolean },
     sidebarAvailable: { type: Boolean },
-    menuOpen: { state: true },
   };
   static styles = [
     styles,
+    appToolbarStyles,
     formatBadgeStyles,
     directionalPadStyles,
     marqueeStyles,
@@ -59,7 +63,7 @@ export class KaleidescapeNowPlaying extends LitElement {
   marquee = false;
   navigationLocked = false;
   sidebarAvailable = false;
-  private menuOpen = false;
+  private menus = new ToolbarPopovers(this);
   private get controls() {
     return this.renderRoot.querySelector<DeviceControls>(
       "kaleidescape-device-controls",
@@ -173,7 +177,7 @@ export class KaleidescapeNowPlaying extends LitElement {
   }
   private reset() {
     this.generation++;
-    this.closeMenu();
+    this.menus.close();
     this.controls?.closeSearch();
     this.command = undefined;
     this.commandMessage = "";
@@ -543,37 +547,6 @@ export class KaleidescapeNowPlaying extends LitElement {
       </div>
     </dialog>`;
   }
-  private closeMenu(focus = false) {
-    if (!this.menuOpen) return;
-    this.menuOpen = false;
-    document.removeEventListener("pointerdown", this.outsideMenu, true);
-    document.removeEventListener("keydown", this.menuEscape);
-    if (focus)
-      this.renderRoot
-        .querySelector<HTMLButtonElement>("#app-menu-button")
-        ?.focus();
-  }
-  private outsideMenu = (event: Event) => {
-    const menu = this.renderRoot.querySelector(".app-menu");
-    if (menu && !event.composedPath().includes(menu)) this.closeMenu();
-  };
-  private menuEscape = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && this.menuOpen) {
-      event.preventDefault();
-      this.closeMenu(true);
-    }
-  };
-  private toggleMenu() {
-    if (this.menuOpen) return this.closeMenu(true);
-    this.menuOpen = true;
-    document.addEventListener("pointerdown", this.outsideMenu, true);
-    document.addEventListener("keydown", this.menuEscape);
-    void this.updateComplete.then(() =>
-      this.renderRoot
-        .querySelector<HTMLButtonElement>('[aria-current="page"]')
-        ?.focus(),
-    );
-  }
   focusNavigation() {
     this.renderRoot
       .querySelector<HTMLButtonElement>("#app-menu-button")
@@ -588,7 +561,7 @@ export class KaleidescapeNowPlaying extends LitElement {
       aria-haspopup="dialog"
       aria-controls="now-playing-options"
       @click=${() => {
-        this.closeMenu(true);
+        this.menus.close(true);
         this.renderRoot
           .querySelector<HTMLDialogElement>("#now-playing-options")
           ?.showModal();
@@ -598,53 +571,18 @@ export class KaleidescapeNowPlaying extends LitElement {
     </button>`;
   }
   private applicationMenu() {
-    return html`<div class="app-menu">
-      <button
-        type="button"
-        class="toolbar-button"
-        id="app-menu-button"
-        aria-label="Application menu"
-        aria-controls="marquee-navigation"
-        aria-expanded=${this.menuOpen}
-        @click=${this.toggleMenu}
-      >
-        ${icon("menu")}
-      </button>
-      <nav
-        id="marquee-navigation"
-        class="menu-popover"
-        aria-label="Companion pages"
-        ?hidden=${!this.menuOpen}
-      >
-        ${PAGES.filter(
-          ({ id }) =>
-            (id !== "library" || this.scope?.library_enabled) &&
-            (this.scope?.permissions.edit ||
-              (id !== "settings" && id !== "database")),
-        ).map(
-          ({ id, label }) =>
-            html`<button
-              type="button"
-              aria-current=${id === "now-playing" ? "page" : nothing}
-              ?disabled=${this.navigationLocked}
-              @click=${() => {
-                this.closeMenu(true);
-                if (id !== "now-playing")
-                  this.dispatchEvent(
-                    new CustomEvent("marquee-navigate", { detail: id }),
-                  );
-              }}
-            >
-              ${label}
-            </button>`,
-        )}
-        ${
+    return applicationNavigation(this, this.menus, "now-playing", {
+      library: !!this.scope?.library_enabled,
+      admin: !!this.scope?.permissions.edit,
+      locked: this.navigationLocked,
+      sidebar: this.sidebarAvailable,
+      extras: html`${
           this.controls?.hasPlayerChoices
             ? html`<button
                 type="button"
                 ?disabled=${!this.controls.canChoosePlayer}
                 @click=${() => {
-                  this.closeMenu(true);
+                  this.menus.close(true);
                   void this.controls?.choosePlayer();
                 }}
               >
@@ -653,26 +591,8 @@ export class KaleidescapeNowPlaying extends LitElement {
             : nothing
         }
         ${this.showControls ? this.optionsButton(true) : nothing}
-        <slot name="view-mode"></slot>
-        ${
-          this.sidebarAvailable
-            ? html`<button
-                @click=${() => {
-                  this.closeMenu(true);
-                  this.dispatchEvent(
-                    new CustomEvent("hass-toggle-menu", {
-                      bubbles: true,
-                      composed: true,
-                    }),
-                  );
-                }}
-              >
-                Home Assistant sidebar
-              </button>`
-            : nothing
-        }
-      </nav>
-    </div>`;
+        <slot name="view-mode"></slot>`,
+    });
   }
   private toolbar() {
     const state = this.state;

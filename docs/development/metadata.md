@@ -301,19 +301,18 @@ save settings, run a small metadata pass and inspect representative matches,
 credits, scores, throttling and failure status. Browser layout and firmware
 control testing are separate from these automated tests.
 
-## Library footer progress
+## Library scraper progress
 
-The administrator's single sticky Library footer shows compact **Scrapers**
-status: running/idle/off/error, processed groups during a pass, and distinct
-available movie groups with cached provider/reviewed scraper data. Detailed
-active/queued counts, provider updates and skips remain in Settings. A failed
-pass directs the operator to review scraper status. A group scraped by both
-providers counts once in the cached total; provider updates/skips can exceed the
-number of titles. Cached counts survive restart; pass counters are in memory. A
-title image preview counts as active work without caching a provider record; a
-successful per-title Refresh contributes after download. Disabled scrapers
-retain the cached total. Regular-user responses omit all scraper status/count
-details.
+Administrators can open **More → Library status** to see the scraper state,
+processed groups during a pass and distinct available movie groups with cached
+provider/reviewed scraper data. Detailed active/queued counts, provider updates
+and skips remain in Settings. A failed pass directs the operator to review
+scraper status. A group scraped by both providers counts once in the cached
+total; provider updates/skips can exceed the number of titles. Cached counts
+survive restart; pass counters are in memory. A title image preview counts as
+active work without caching a provider record; a successful per-title Refresh
+contributes after download. Disabled scrapers retain the cached total.
+Regular-user responses omit all scraper status/count details.
 
 Active work polls every five seconds; idle Library status polls every thirty
 seconds. Reads do not start scraping. Restoring a movie's original metadata

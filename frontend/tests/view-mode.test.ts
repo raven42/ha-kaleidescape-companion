@@ -40,7 +40,10 @@ async function basicLibrary() {
   const reader = root().querySelector("kaleidescape-reader")!;
   await vi.waitFor(() =>
     expect(
-      reader.shadowRoot!.querySelector('[aria-selected="true"]')?.textContent,
+      reader
+        .shadowRoot!.querySelector("kaleidescape-library")
+        ?.shadowRoot?.querySelector('[aria-current="page"]')
+        ?.textContent?.trim(),
     ).toBe("Library"),
   );
   return reader;
@@ -84,42 +87,86 @@ it("saves Basic mode, hides management views, and restores Advanced mode", async
   expect(toggle().querySelector(".mode-label")?.textContent).toBe("Advanced");
 });
 
-it.each([
-  ["library", "Browse movies and collections."],
-  ["journal", "Explore your viewing history."],
-])(
-  "keeps the %s header consistent in Basic and Advanced modes",
-  async (page, subtitle) => {
-    const transport = new FixtureTransport();
-    transport.options.library_enabled = true;
-    await mount(transport);
-    root().querySelector<HTMLButtonElement>(`#page-${page}`)!.click();
+it("keeps the Journal header consistent in Basic and Advanced modes", async () => {
+  const page = "journal",
+    subtitle = "Explore your viewing history.";
+  const transport = new FixtureTransport();
+  transport.options.library_enabled = true;
+  await mount(transport);
+  root().querySelector<HTMLButtonElement>(`#page-${page}`)!.click();
+  await vi.waitFor(() =>
+    expect(root().querySelector("header p")?.textContent?.trim()).toBe(
+      subtitle,
+    ),
+  );
+  expect(root().querySelector("header h1")?.textContent).toBe(
+    "Kaleidescape Companion",
+  );
+  expect(root().querySelector("header .eyebrow")).toBeNull();
+  await vi.waitFor(() => expect(toggle().disabled).toBe(false));
+  toggle().click();
+  await vi.waitFor(() =>
+    expect(root().querySelector("kaleidescape-reader")).toBeTruthy(),
+  );
+  const reader = root().querySelector("kaleidescape-reader")!;
+  await vi.waitFor(() =>
+    expect(
+      reader.shadowRoot!.querySelector("header p")?.textContent?.trim(),
+    ).toBe(subtitle),
+  );
+  expect(reader.shadowRoot!.querySelector("header h1")?.textContent).toBe(
+    "Kaleidescape Companion",
+  );
+  expect(reader.shadowRoot!.querySelector("header .eyebrow")).toBeNull();
+});
+
+it("uses the fullscreen Library toolbar and the More mode switch for both administrator views", async () => {
+  const transport = new FixtureTransport();
+  transport.options.library_enabled = true;
+  await mount(transport);
+  root().querySelector<HTMLButtonElement>("#page-library")!.click();
+  const inspectLibrary = async (owner: ShadowRoot, advanced: boolean) => {
+    const library = await vi.waitFor(() => {
+      const view = owner.querySelector("kaleidescape-library")?.shadowRoot;
+      expect(view?.querySelector("#library-more")).toBeTruthy();
+      return view!;
+    });
+    expect(owner.querySelector("header, [role=tablist]")).toBeNull();
+    expect(library.querySelector("h1")?.textContent).toBe("Library");
+    expect(library.querySelector("img.app-brand")).toBeTruthy();
+    expect(
+      library.querySelector('nav [aria-current="page"]')?.textContent?.trim(),
+    ).toBe("Library");
+    const nav = library.querySelector("nav")!;
+    for (const page of ["Settings", "Database"])
+      expect(nav.textContent!.includes(page)).toBe(advanced);
+    library
+      .querySelector<HTMLButtonElement>('[aria-controls="library-more"]')!
+      .click();
     await vi.waitFor(() =>
-      expect(root().querySelector("header p")?.textContent?.trim()).toBe(
-        subtitle,
+      expect(library.querySelector<HTMLElement>("#library-more")!.hidden).toBe(
+        false,
       ),
     );
-    expect(root().querySelector("header h1")?.textContent).toBe(
-      "Kaleidescape Companion",
+    const slot = library.querySelector<HTMLSlotElement>(
+      '#library-more slot[name="view-mode"]',
+    )!;
+    expect(slot.assignedElements({ flatten: true })).toContain(
+      toggle().parentElement,
     );
-    expect(root().querySelector("header .eyebrow")).toBeNull();
-    await vi.waitFor(() => expect(toggle().disabled).toBe(false));
-    toggle().click();
-    await vi.waitFor(() =>
-      expect(root().querySelector("kaleidescape-reader")).toBeTruthy(),
-    );
-    const reader = root().querySelector("kaleidescape-reader")!;
-    await vi.waitFor(() =>
-      expect(
-        reader.shadowRoot!.querySelector("header p")?.textContent?.trim(),
-      ).toBe(subtitle),
-    );
-    expect(reader.shadowRoot!.querySelector("header h1")?.textContent).toBe(
-      "Kaleidescape Companion",
-    );
-    expect(reader.shadowRoot!.querySelector("header .eyebrow")).toBeNull();
-  },
-);
+    expect(
+      library.querySelector("#library-more")!.textContent!.includes("Sync now"),
+    ).toBe(advanced);
+  };
+  await inspectLibrary(root(), true);
+  toggle().click();
+  const reader = await basicLibrary();
+  await inspectLibrary(reader.shadowRoot!, false);
+  toggle().click();
+  await vi.waitFor(() =>
+    expect(root().querySelector("kaleidescape-reader")).toBeNull(),
+  );
+});
 
 it("uses the marquee menu and preserves the Basic/Advanced route split", async () => {
   const transport = new FixtureTransport();

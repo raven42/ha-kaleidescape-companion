@@ -95,7 +95,20 @@ class ViewportController implements ReactiveController {
         if (rect.height > 0)
           contentBottom = Math.min(contentBottom, rect.bottom);
       }
+      // A panel can start below HA chrome or sit inside a shorter scroll container.
+      const library = this.host.renderRoot.querySelector("main.library-shell");
+      if (!library)
+        this.host.style.removeProperty("--companion-library-height");
       const values = {
+        ...(library
+          ? {
+              "--companion-library-height": Math.max(
+                0,
+                contentBottom -
+                  Math.max(top, this.host.getBoundingClientRect().top),
+              ),
+            }
+          : {}),
         "--companion-viewport-height": height,
         "--companion-viewport-top": top,
         "--companion-viewport-bottom": bottom,

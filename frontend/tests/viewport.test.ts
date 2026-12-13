@@ -4,13 +4,18 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { responsiveViewport } from "../src/ui/viewport";
 
 class ViewportFixture extends LitElement {
-  static properties = { entries: { type: Boolean } };
+  static properties = {
+    entries: { type: Boolean },
+    library: { type: Boolean },
+  };
   entries = true;
+  library = false;
   constructor() {
     super();
     responsiveViewport(this);
   }
   render() {
+    if (this.library) return html`<main class="library-shell"></main>`;
     return this.entries
       ? html`<div class="entries-header">Search controls</div>
           <div class="entries-layout">Fictional entries</div>
@@ -181,5 +186,33 @@ it("remeasures HA container space without a window event and distrusts a stale v
   frame();
   expect(value("--companion-viewport-height")).toBe("500px");
   expect(value("--entries-height")).toBe("180px");
+  wrapper.remove();
+});
+
+it("fits a fullscreen Library below HA chrome and above the visible keyboard", async () => {
+  await mount();
+  const wrapper = document.createElement("div");
+  wrapper.style.overflowY = "hidden";
+  document.body.append(wrapper);
+  wrapper.append(element);
+  element.library = true;
+  vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(
+    function (this: Element) {
+      if (this === element) return { top: 56 } as DOMRect;
+      if (this === wrapper) return { height: 700, bottom: 756 } as DOMRect;
+      return { top: 0, height: 0 } as DOMRect;
+    },
+  );
+  await element.updateComplete;
+  frame();
+  expect(value("--companion-library-height")).toBe("700px");
+  viewport.height = 420;
+  viewport.dispatchEvent(new Event("resize"));
+  frame();
+  expect(value("--companion-library-height")).toBe("364px");
+  element.library = false;
+  await element.updateComplete;
+  frame();
+  expect(value("--companion-library-height")).toBe("");
   wrapper.remove();
 });

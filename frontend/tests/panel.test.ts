@@ -5,6 +5,7 @@ import "../src/ui/panel";
 import type { KaleidescapePanel } from "../src/ui/panel";
 import { ApiError } from "../src/core/api";
 import type { ApiMessage, Hass, Viewing } from "../src/core/api";
+import { chooseLibraryPage } from "./library-navigation";
 import { draftData, draftFrom } from "../src/ui/editor";
 import { FixtureTransport, info, record } from "./fixture";
 import { selectManual, titlePicker } from "./manual-helpers";
@@ -728,7 +729,7 @@ it("enables the Library tab after opting in and clears its content on navigation
   expect(library).not.toBeNull();
   await (library as KaleidescapePanel).updateComplete;
   expect(library.shadowRoot!.textContent).toContain("Voyage to Europa");
-  page("journal");
+  await chooseLibraryPage(library, "Journal");
   await settle();
   expect(panel.shadowRoot!.querySelector("kaleidescape-library")).toBeNull();
   page("library");
@@ -866,20 +867,20 @@ it("edits a Journal entry over Library without switching pages", async () => {
     library.shadowRoot!.querySelector<HTMLDialogElement>("#title-dialog")!.open,
   ).toBe(true);
   expect(
-    panel
-      .shadowRoot!.querySelector("#page-library")!
-      .getAttribute("aria-selected"),
-  ).toBe("true");
+    library
+      .shadowRoot!.querySelector('nav [aria-current="page"]')
+      ?.textContent?.trim(),
+  ).toBe("Library");
   input("notes", "Edited from Library");
   await save();
   await vi.waitFor(() =>
     expect(transport.records[0].notes).toBe("Edited from Library"),
   );
   expect(
-    panel
-      .shadowRoot!.querySelector("#page-library")!
-      .getAttribute("aria-selected"),
-  ).toBe("true");
+    library
+      .shadowRoot!.querySelector('nav [aria-current="page"]')
+      ?.textContent?.trim(),
+  ).toBe("Library");
 });
 
 it("opens mobile journal entries in a dismissible dialog and applies list options", async () => {

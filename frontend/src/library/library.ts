@@ -6,6 +6,7 @@ import "../enrichment/title-scrape";
 /** Read-only, locally cached library browsing; networking to devices stays in HA. */
 import { counted } from "../core/text";
 import { LitElement, html, nothing } from "lit";
+import { guard } from "lit/directives/guard.js";
 import { live } from "lit/directives/live.js";
 import type { PropertyValues } from "lit";
 import { ApiError, errorCode, errorMessage, randomId } from "../core/api";
@@ -22,6 +23,9 @@ import type {
 } from "../core/api";
 import { styles } from "../ui/styles";
 import { libraryStyles } from "./styles";
+import { LibraryToolbar, SORTS } from "./toolbar";
+import { appToolbarStyles } from "../ui/app-navigation";
+import { libraryFullscreenStyles } from "./fullscreen.styles";
 import { closeButton, dismissBackdrop } from "../ui/dialog";
 import { actionIcon } from "../ui/action-icons";
 import { settingHint } from "../ui/settings-hint";
@@ -74,16 +78,12 @@ const FILTERS = [
   ["year", "Year", "year"],
   ["format", "Viewing format", "format"],
 ] as const;
-const SORTS = [
-  ["name", "Title"],
-  ["year", "Year"],
-  ["collection", "Collection"],
-  ["length", "Length"],
-  ["watched", "Status"],
-  ["added", "Added on"],
-  ["random", "Random"],
-] as const;
 type Filters = Record<string, string | string[] | boolean>;
+interface ActiveCriterion {
+  key: string;
+  value: string;
+  label: string;
+}
 const DISPLAY_OPTIONS = [
   ["show_titles", "Show titles on covers"],
   ["show_format", "Show video format badges"],
@@ -195,11 +195,19 @@ export class KaleidescapeLibrary extends LitElement {
     dashboard: { attribute: false },
     dialogOnly: { type: Boolean },
     advanced: { type: Boolean },
+    sidebarAvailable: { type: Boolean },
+    navigationLocked: { type: Boolean },
     coverQueue: { attribute: false },
     pageCache: { attribute: false },
     cacheUser: { attribute: false },
   };
-  static styles = [styles, libraryStyles, moviePreviewStyles];
+  static styles = [
+    styles,
+    libraryStyles,
+    moviePreviewStyles,
+    appToolbarStyles,
+    libraryFullscreenStyles,
+  ];
   client?: JournalClient;
   scope?: JournalInfo;
   openTitleId?: string;
@@ -207,6 +215,8 @@ export class KaleidescapeLibrary extends LitElement {
   dashboard?: DashboardLibrary;
   dialogOnly = false;
   advanced = false;
+  sidebarAvailable = false;
+  navigationLocked = false;
   coverQueue?: CoverQueue;
   pageCache?: LibraryPageCache;
   private initialStatus?: Promise<void>;
@@ -222,6 +232,8 @@ export class KaleidescapeLibrary extends LitElement {
   private listRequest = 0;
   private statusRequest = 0;
   private page?: LibraryPage;
+  private acceptedResults = "";
+  private initialFilterSelection: Filters = {};
   private info?: LibraryInfo;
   private purchaseTotals?: LibraryPurchaseTotals;
   private purchaseLoading = false;
@@ -344,6 +356,11 @@ export class KaleidescapeLibrary extends LitElement {
     if (popup && this.previewAnchor && this.previewItem)
       placePreview(popup, this.previewAnchor);
   };
+  private previewScroll = () => {
+    if (this.mode === "list") {
+      if (this.previewItem || this.pendingPreviewAnchor) this.closePreview();
+    } else this.positionPreview();
+  };
   private previewKeydown = (event: KeyboardEvent) => {
     if (event.key === "Tab") this.previewPointerAnchor = undefined;
     if (
@@ -422,13 +439,14 @@ export class KaleidescapeLibrary extends LitElement {
         else show(null, "Movie details are unavailable.");
       },
       hover,
+      this.mode === "list" ? 350 : 500,
     );
   }
   private renderPreview() {
     if (!this.previewItem) return nothing;
     return html`<div
       id="library-movie-preview"
-      class="movie-preview"
+      class=${this.mode === "list" ? "movie-preview list-preview" : "movie-preview"}
       role="tooltip"
       @pointerenter=${() => {
         this.popupHovered = true;
@@ -439,7 +457,20 @@ export class KaleidescapeLibrary extends LitElement {
         this.closePreviewWhenIdle();
       }}
     >
-      ${previewContent(this.previewItem.title, this.previewMovie ?? null, this.previewError, this.previewItem.duration_seconds)}
+      ${previewContent(
+        this.previewItem.title,
+        this.previewMovie ?? null,
+        this.previewError,
+        this.previewItem.duration_seconds,
+        this.mode === "list" ? "list" : "grid",
+        this.previewMovie?.year ?? this.previewItem.year,
+        this.mode === "list"
+          ? this.cover(
+              this.previewItem,
+              this.previewMovie?.artwork_key ?? this.previewItem.artwork_key,
+            )
+          : undefined,
+      )}
     </div>`;
   }
   private draft: Filters = {};
@@ -503,7 +534,7 @@ export class KaleidescapeLibrary extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener("keydown", this.previewKeydown);
-    window.addEventListener("scroll", this.positionPreview, true);
+    window.addEventListener("scroll", this.previewScroll, true);
     window.addEventListener("resize", this.positionPreview);
     window.visualViewport?.addEventListener("scroll", this.positionPreview);
     window.visualViewport?.addEventListener("resize", this.positionPreview);
@@ -516,7 +547,7 @@ export class KaleidescapeLibrary extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     window.removeEventListener("keydown", this.previewKeydown);
-    window.removeEventListener("scroll", this.positionPreview, true);
+    window.removeEventListener("scroll", this.previewScroll, true);
     window.removeEventListener("resize", this.positionPreview);
     window.visualViewport?.removeEventListener("scroll", this.positionPreview);
     window.visualViewport?.removeEventListener("resize", this.positionPreview);
@@ -875,6 +906,8 @@ export class KaleidescapeLibrary extends LitElement {
     this.draft = {};
     this.facetChoices = {};
     this.page = this.info = this.selected = undefined;
+    this.acceptedResults = "";
+    this.initialFilterSelection = {};
     this.collectionLocked = this.checkingCollection = false;
     this.collectionRecoveryNotice = "";
     this.clearVersions();
@@ -892,7 +925,7 @@ export class KaleidescapeLibrary extends LitElement {
     // Select options are child parts; synchronize after they exist on first render.
     for (const [name, value] of [
       ["library_page_size", String(this.entriesPerPage)],
-      ["library_sort", String(this.applied.sort)],
+      ...(this.dashboard ? [["library_sort", String(this.applied.sort)]] : []),
       ["library_badge_style", this.libraryBadgeStyle],
     ]) {
       const select = this.renderRoot.querySelector<HTMLSelectElement>(
@@ -939,12 +972,17 @@ export class KaleidescapeLibrary extends LitElement {
     )
       return;
     this.gridWidth = width;
-    // Match the 2px grid gap, and keep one full row even for a small target.
-    const columns = Math.max(
-      1,
+    // The fullscreen grid has a 4px gutter; card columns are configured explicitly.
+    const gap = 4;
+    const columns =
       this.dashboard?.columns ??
-        Math.min(1000, Math.floor((width + 2) / (this.coverSize + 2))),
-    );
+      Math.min(
+        1000,
+        Math.max(
+          width >= 240 ? 2 : 1,
+          Math.floor((width + gap) / (this.coverSize + gap)),
+        ),
+      );
     if (columns !== this.coverColumns) {
       this.coverColumns = columns;
       this.requestUpdate();
@@ -980,6 +1018,7 @@ export class KaleidescapeLibrary extends LitElement {
   }
   private async setMode(mode: "list" | "covers") {
     if (this.mode === mode) return;
+    this.closePreview();
     this.mode = mode;
     this.startCoverPrefetch();
     this.preferences?.set({ view: mode });
@@ -1043,6 +1082,25 @@ export class KaleidescapeLibrary extends LitElement {
       ? offset
       : 0;
   }
+  private acceptPage(
+    page: LibraryPage,
+    key: string,
+    preserveSelection: boolean,
+  ) {
+    if (
+      this.acceptedResults &&
+      !preserveSelection &&
+      (key !== this.acceptedResults || page.offset !== this.page?.offset)
+    ) {
+      const results = this.renderRoot.querySelector<HTMLElement>(
+        ".fullscreen-library .library-results",
+      );
+      if (results) results.scrollTop = 0;
+    }
+    this.page = page;
+    this.acceptedResults = key;
+    this.cachedUnverified = false;
+  }
   private async load(offset = 0, preserveSelection = false) {
     if (this.detailsLocked) return;
     this.closePreview();
@@ -1068,12 +1126,8 @@ export class KaleidescapeLibrary extends LitElement {
       ]);
     const cacheKey = keyFor(this.applied);
     const cacheable = offset === 0 && !this.dashboard && !this.dialogOnly;
-    if (this.cachedUnverified) {
-      this.page = undefined;
-      this.cachedUnverified = false;
-    }
-    let cached =
-      cacheable && !this.page ? this.pageCache?.get(cacheKey) : undefined;
+    const restore = cacheable && (!this.page || this.cachedUnverified);
+    let cached = restore ? this.pageCache?.get(cacheKey) : undefined;
     if (cached) {
       this.page = cached;
       this.cachedUnverified = true;
@@ -1084,7 +1138,7 @@ export class KaleidescapeLibrary extends LitElement {
     this.error = "";
     this.requestUpdate();
     try {
-      if (!cached && cacheable && !this.page && this.pageCache) {
+      if (!cached && restore && this.pageCache) {
         cached = await this.pageCache.restore(cacheKey);
         if (
           generation !== this.generation ||
@@ -1120,7 +1174,7 @@ export class KaleidescapeLibrary extends LitElement {
               cached.random_seed === this.applied.random_seed &&
               cached.random_seed === this.info.random_seed))
         ) {
-          this.cachedUnverified = false;
+          this.acceptPage(cached, cacheKey, preserveSelection);
           this.startCoverPrefetch();
           return;
         }
@@ -1164,28 +1218,25 @@ export class KaleidescapeLibrary extends LitElement {
           this.page.preferences_key !== page.preferences_key)
       )
         this.previewCache.clear();
-      this.page = page;
+      if (page.random_seed !== undefined && this.applied.sort === "random") {
+        this.applied.random_seed = page.random_seed;
+        this.filters.random_seed = page.random_seed;
+      }
+      const confirmedKey =
+        this.applied.sort === "random" ? keyFor(this.applied) : cacheKey;
+      this.acceptPage(page, confirmedKey, preserveSelection);
       const navigationKey = this.navigationOffsetKey();
       if (navigationKey)
         writeNavigationValue(navigationKey, String(page.offset));
-      this.cachedUnverified = false;
       if (
         cacheable &&
         typeof page.cache_revision === "number" &&
         typeof page.cache_context === "string" &&
         (this.applied.sort !== "random" || typeof page.random_seed === "string")
       ) {
-        const actualFilters =
-          this.applied.sort === "random"
-            ? { ...this.applied, random_seed: page.random_seed ?? "" }
-            : this.applied;
-        this.pageCache?.put(keyFor(actualFilters), page);
+        this.pageCache?.put(confirmedKey, page);
       }
       this.startCoverPrefetch();
-      if (page.random_seed !== undefined && this.applied.sort === "random") {
-        this.applied.random_seed = page.random_seed;
-        this.filters.random_seed = page.random_seed;
-      }
       if (this.selected) {
         this.selected =
           page.items.find((row) => row.id === this.selected?.id) ??
@@ -1551,11 +1602,12 @@ export class KaleidescapeLibrary extends LitElement {
     void this.load();
   }
   private openFilters() {
-    this.draft = structuredClone(this.applied);
+    this.initialFilterSelection = structuredClone(this.applied);
+    this.draft = this.initialFilterSelection;
     this.facetChoices = structuredClone(this.page?.facets ?? {});
     void this.openDialog("filter-dialog");
   }
-  private applyFilterChanges() {
+  private applyFilterChanges(recentlyAdded = false) {
     const next = { ...this.applied };
     for (const key of [...FILTERS.map(([key]) => key), "status"])
       next[key] = this.draft[key] ?? [];
@@ -1571,7 +1623,7 @@ export class KaleidescapeLibrary extends LitElement {
     next.missing_purchase_information = !!(
       this.scope?.permissions.edit && this.draft.missing_purchase_information
     );
-    next.recently_added = false;
+    next.recently_added = recentlyAdded;
     this.applied = next;
     void this.load();
   }
@@ -1635,8 +1687,10 @@ export class KaleidescapeLibrary extends LitElement {
     void this.load();
     void this.updateComplete.then(() =>
       this.renderRoot
-        .querySelector<HTMLInputElement>('[name="library_query"]')
-        ?.focus(),
+        .querySelector<HTMLElement>(
+          this.dashboard ? '[name="library_query"]' : "#library-search-button",
+        )
+        ?.focus({ preventScroll: true }),
     );
   }
   private detailLink(key: string, value: string, label = value) {
@@ -1655,8 +1709,22 @@ export class KaleidescapeLibrary extends LitElement {
     void this.load();
     void this.refreshStatus();
   }
+  private updateSearch(query: string, immediate: boolean) {
+    this.filters.query = query;
+    clearTimeout(this.searchTimer);
+    if (immediate) this.applySearch();
+    else {
+      // A reply to the previous query can arrive during the debounce window.
+      if (this.loading) this.listRequest++;
+      this.searchTimer = setTimeout(
+        () => this.applySearch(),
+        this.dashboard ? 300 : 250,
+      );
+    }
+  }
   private applySearch() {
     clearTimeout(this.searchTimer);
+    this.searchTimer = undefined;
     this.applied = { ...this.applied, query: this.filters.query };
     void this.load();
   }
@@ -1822,6 +1890,26 @@ export class KaleidescapeLibrary extends LitElement {
         .join(" · ") || "Not available"
     );
   }
+  private renderDisplayOptions(keys: string[]) {
+    return DISPLAY_OPTIONS.filter(([key]) => keys.includes(key)).map(
+      ([key, label]) =>
+        html`<label class="check"
+          ><input
+            type="checkbox"
+            name=${key}
+            .checked=${this.display[key]}
+            @change=${(event: Event) => {
+              const value = (event.target as HTMLInputElement).checked;
+              this.display = { ...this.display, [key]: value };
+              this.preferences?.set({ [key]: value });
+              if (key === "show_library_cost" && value)
+                void this.loadPurchaseTotals();
+              this.requestUpdate();
+            }}
+          />${label}</label
+        >`,
+    );
+  }
   private renderOptionsDialog() {
     return html`<dialog
       id="library-options"
@@ -1830,192 +1918,180 @@ export class KaleidescapeLibrary extends LitElement {
       @click=${dismissBackdrop}
     >
       <div class="card-head">
-        <h2 id="library-options-title">Library options</h2>
+        <h2 id="library-options-title">Library display options</h2>
         ${closeButton(() => this.closeDialog("library-options"))}
       </div>
-      <p class="muted">
-        Changes save automatically for your HA user’s
-        ${this.preferences?.profile} layout.
-      </p>
-      <div class="options-fields">
-        <label class="mobile-sort-setting"
-          >${this.applied.query ? "Sort after search" : "Sort by"}<select
-            name="library_mobile_sort"
-            .value=${String(this.applied.sort)}
-            @change=${(event: Event) => this.sort((event.target as HTMLSelectElement).value)}
-          >
-            ${SORTS.map(([key, label]) => html`<option value=${key} ?selected=${key === this.applied.sort}>${label}</option>`)}
-          </select></label
-        >
-        <fieldset class="view-options">
-          <legend>View type</legend>
-          ${(["list", "covers"] as const).map((mode) => html`<label class="check"><input type="radio" name="library_view" value=${mode} .checked=${this.mode === mode} @change=${() => this.setMode(mode)} />${mode === "list" ? "List" : "Cover"}</label>`)}
-        </fieldset>
-        <label
-          >Library badge style<select
-            name="library_badge_style"
-            .value=${this.libraryBadgeStyle}
-            @change=${(event: Event) => {
-              this.libraryBadgeStyle =
-                (event.target as HTMLSelectElement).value === "text"
-                  ? "text"
-                  : "icons";
-              this.preferences?.set({
-                library_badge_style: this.libraryBadgeStyle,
-              });
-              this.requestUpdate();
-            }}
-          >
-            <option
-              value="icons"
-              ?selected=${this.libraryBadgeStyle === "icons"}
-            >
-              Icons
-            </option>
-            <option value="text" ?selected=${this.libraryBadgeStyle === "text"}>
-              Text
-            </option>
-          </select></label
-        >
-        <label
-          >Movie status labels<select
-            name="movie_status_labels"
-            .value=${this.movieStatusLabels}
-            @change=${(event: Event) => {
-              this.movieStatusLabels =
-                (event.target as HTMLSelectElement).value === "kaleidescape"
-                  ? "kaleidescape"
-                  : "modern";
-              this.preferences?.set({
-                movie_status_labels: this.movieStatusLabels,
-              });
-              this.requestUpdate();
-            }}
-          >
-            <option value="modern">Modern format</option>
-            <option value="kaleidescape">Kaleidescape format</option>
-          </select></label
-        >
-        <label
-          >Visible cast members<input
-            type="number"
-            name="cast_limit"
-            min="1"
-            max="30"
-            step="1"
-            .value=${String(this.castLimit)}
-            @change=${(event: Event) => {
-              const value = Number((event.target as HTMLInputElement).value);
-              if (Number.isInteger(value) && value >= 1 && value <= 30) {
-                this.castLimit = value;
-                this.preferences?.set({ cast_limit: value });
-                this.requestUpdate();
-              }
-            }} /></label
-        ><small
-          >Billing order, when available. The full cast remains under More
-          credits.</small
-        >
-        <label
-          >Entries per page<select
-            name="library_page_size"
-            .value=${String(this.entriesPerPage)}
-            @change=${this.changePageSize}
-          >
-            ${[25, 100, 1000, "all"].map((value) => html`<option value=${value} ?selected=${value === this.entriesPerPage}>${value === "all" ? "All" : value}</option>`)}
-          </select></label
-        >
-        <label
-          >Library and cover cache<select
-            name="cover_cache"
-            .value=${this.coverCacheMode}
-            @change=${(event: Event) => {
-              const mode = (event.target as HTMLSelectElement).value;
-              if (
-                mode !== "balanced" &&
-                mode !== "session" &&
-                mode !== "persistent"
-              )
-                return;
-              this.coverCacheMode = mode;
-              this.configureCoverCache();
-              try {
-                localStorage.setItem(
-                  "kaleidescape-companion:cover-cache-mode",
-                  mode,
-                );
-                this.coverCacheMessage = "";
-              } catch {
-                this.coverCacheMessage =
-                  "This browser could not save the cache choice; it applies until the panel closes.";
-              }
-              this.requestUpdate();
-            }}
-          >
-            <option value="balanced">Balanced</option>
-            <option value="session">Keep for session</option>
-            <option value="persistent" ?disabled=${!this.cacheUser}>
-              Keep across restarts
-            </option>
-          </select></label
-        >
-        <small
-          >Balanced limits memory. Keep for session retains loaded covers in
-          memory until the panel closes and can use substantial memory. Keep
-          across restarts saves Library results and covers in this browser.
-          Changing modes does not clear saved data. The server artwork cache has
-          a separate limit.</small
-        >
-        <button
-          type="button"
-          ?disabled=${this.clearingCovers}
-          @click=${this.clearCoverCache}
-        >
-          Clear Library and cover cache
-        </button>
-        ${this.coverCacheMessage ? html`<small role="status">${this.coverCacheMessage}</small>` : nothing}
-        ${
-          this.mode === "covers"
-            ? html`<label
-                >Cover-art size<input
-                  type="range"
-                  name="cover_size"
-                  min="90"
-                  max="300"
-                  step="10"
-                  .value=${String(this.coverSize)}
-                  @change=${() => this.preferences?.set({ cover_size: this.coverSize })}
-                  @input=${(event: Event) => {
-                    this.coverSize = Number(
-                      (event.target as HTMLInputElement).value,
-                    );
-                    this.fitGrid(this.gridWidth);
-                    this.requestUpdate();
-                  }}
-              /></label>`
-            : nothing
-        }
-        ${DISPLAY_OPTIONS.filter(
-          ([key]) =>
-            key !== "show_library_cost" || this.scope?.permissions.edit,
-        ).map(
-          ([key, label]) =>
-            html`<label class="check"
-              ><input
-                type="checkbox"
-                name=${key}
-                .checked=${this.display[key]}
+      <div class="options-body">
+        <p class="muted">
+          Changes save automatically for your HA user’s
+          ${this.preferences?.profile} layout.
+        </p>
+        <div class="options-fields">
+          <section class="options-section" aria-labelledby="options-general">
+            <h3 id="options-general">General</h3>
+            <label
+              >Library badge style<select
+                name="library_badge_style"
+                .value=${this.libraryBadgeStyle}
                 @change=${(event: Event) => {
-                  const value = (event.target as HTMLInputElement).checked;
-                  this.display = { ...this.display, [key]: value };
-                  this.preferences?.set({ [key]: value });
-                  if (key === "show_library_cost" && value)
-                    void this.loadPurchaseTotals();
+                  this.libraryBadgeStyle =
+                    (event.target as HTMLSelectElement).value === "text"
+                      ? "text"
+                      : "icons";
+                  this.preferences?.set({
+                    library_badge_style: this.libraryBadgeStyle,
+                  });
                   this.requestUpdate();
                 }}
-              />${label}</label
-            >`,
-        )}
+              >
+                <option
+                  value="icons"
+                  ?selected=${this.libraryBadgeStyle === "icons"}
+                >
+                  Icons
+                </option>
+                <option
+                  value="text"
+                  ?selected=${this.libraryBadgeStyle === "text"}
+                >
+                  Text
+                </option>
+              </select></label
+            >
+            <label
+              >Movie status labels<select
+                name="movie_status_labels"
+                .value=${this.movieStatusLabels}
+                @change=${(event: Event) => {
+                  this.movieStatusLabels =
+                    (event.target as HTMLSelectElement).value === "kaleidescape"
+                      ? "kaleidescape"
+                      : "modern";
+                  this.preferences?.set({
+                    movie_status_labels: this.movieStatusLabels,
+                  });
+                  this.requestUpdate();
+                }}
+              >
+                <option value="modern">Modern format</option>
+                <option value="kaleidescape">Kaleidescape format</option>
+              </select></label
+            >
+            <label
+              >Visible cast members<input
+                type="number"
+                name="cast_limit"
+                min="1"
+                max="30"
+                step="1"
+                .value=${String(this.castLimit)}
+                @change=${(event: Event) => {
+                  const value = Number(
+                    (event.target as HTMLInputElement).value,
+                  );
+                  if (Number.isInteger(value) && value >= 1 && value <= 30) {
+                    this.castLimit = value;
+                    this.preferences?.set({ cast_limit: value });
+                    this.requestUpdate();
+                  }
+                }} /></label
+            ><small
+              >Billing order, when available. The full cast remains under More
+              credits.</small
+            >
+            ${this.renderDisplayOptions(["show_format", "show_audio_format", "show_badges"])}
+          </section>
+          ${
+            this.mode === "covers"
+              ? html`<section
+                  class="options-section"
+                  aria-labelledby="options-cover"
+                >
+                  <h3 id="options-cover">Cover View</h3>
+                  <label
+                    >Cover-art size<input
+                      type="range"
+                      name="cover_size"
+                      min="90"
+                      max="300"
+                      step="10"
+                      .value=${String(this.coverSize)}
+                      @change=${() => this.preferences?.set({ cover_size: this.coverSize })}
+                      @input=${(event: Event) => {
+                        this.coverSize = Number(
+                          (event.target as HTMLInputElement).value,
+                        );
+                        this.fitGrid(this.gridWidth);
+                        this.requestUpdate();
+                      }}
+                  /></label>
+                  ${this.renderDisplayOptions(["show_titles", "show_rating"])}
+                </section>`
+              : nothing
+          }
+          <section class="options-section" aria-labelledby="options-data">
+            <h3 id="options-data">Data and Cache</h3>
+            <label
+              >Entries per page<select
+                name="library_page_size"
+                .value=${String(this.entriesPerPage)}
+                @change=${this.changePageSize}
+              >
+                ${[25, 100, 1000, "all"].map((value) => html`<option value=${value} ?selected=${value === this.entriesPerPage}>${value === "all" ? "All" : value}</option>`)}
+              </select></label
+            >
+            <label
+              >Library and cover cache<select
+                name="cover_cache"
+                .value=${this.coverCacheMode}
+                @change=${(event: Event) => {
+                  const mode = (event.target as HTMLSelectElement).value;
+                  if (
+                    mode !== "balanced" &&
+                    mode !== "session" &&
+                    mode !== "persistent"
+                  )
+                    return;
+                  this.coverCacheMode = mode;
+                  this.configureCoverCache();
+                  try {
+                    localStorage.setItem(
+                      "kaleidescape-companion:cover-cache-mode",
+                      mode,
+                    );
+                    this.coverCacheMessage = "";
+                  } catch {
+                    this.coverCacheMessage =
+                      "This browser could not save the cache choice; it applies until the panel closes.";
+                  }
+                  this.requestUpdate();
+                }}
+              >
+                <option value="balanced">Balanced</option>
+                <option value="session">Keep for session</option>
+                <option value="persistent" ?disabled=${!this.cacheUser}>
+                  Keep across restarts
+                </option>
+              </select></label
+            >
+            <small
+              >Balanced limits memory. Keep for session retains loaded covers in
+              memory until the panel closes and can use substantial memory. Keep
+              across restarts saves Library results and covers in this browser.
+              Changing modes does not clear saved data. The server artwork cache
+              has a separate limit.</small
+            >
+            <button
+              type="button"
+              ?disabled=${this.clearingCovers}
+              @click=${this.clearCoverCache}
+            >
+              Clear Library and cover cache
+            </button>
+            ${this.coverCacheMessage ? html`<small role="status">${this.coverCacheMessage}</small>` : nothing}
+            ${this.scope?.permissions.edit ? this.renderDisplayOptions(["show_library_cost"]) : nothing}
+          </section>
+        </div>
       </div>
     </dialog>`;
   }
@@ -2213,6 +2289,40 @@ export class KaleidescapeLibrary extends LitElement {
             </button>`,
         );
       })}
+      ${
+        this.dashboard
+          ? nothing
+          : html`<div class="actions filter-actions">
+              <button
+                type="button"
+                @click=${() => {
+                  this.draft = {};
+                  this.applyFilterChanges();
+                }}
+              >
+                Reset filters
+              </button>
+              <button
+                type="button"
+                @click=${() => {
+                  if (this.draft !== this.initialFilterSelection) {
+                    this.draft = this.initialFilterSelection;
+                    this.applyFilterChanges(!!this.draft.recently_added);
+                  }
+                  this.closeDialog("filter-dialog");
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="primary"
+                @click=${() => this.closeDialog("filter-dialog")}
+              >
+                Apply
+              </button>
+            </div>`
+      }
     </dialog>`;
   }
   private renderCollectionAction(row: LibraryTitle) {
@@ -2769,16 +2879,273 @@ export class KaleidescapeLibrary extends LitElement {
           : nothing
       }`;
   }
-  protected render() {
-    if (this.dialogOnly)
-      return html`${this.error ? html`<p role="alert" class="error">${this.error}</p>` : nothing}${this.renderTitleDialog()}`;
-    if (!this.preferencesReady)
-      return html`<p role="status">
-          ${this.error || "Loading Library preferences…"}
-        </p>
-        ${this.error ? html`<button @click=${this.initializePreferences}>Retry Library</button>` : nothing}`;
-    const step = this.page?.limit ?? this.requestLimit;
-    const paging = this.loading || !!this.layoutTimer;
+  async focusNavigation() {
+    const toolbar = this.renderRoot.querySelector<LibraryToolbar>(
+      "kaleidescape-library-toolbar",
+    );
+    await toolbar?.updateComplete;
+    if (toolbar?.isConnected)
+      toolbar
+        .querySelector<HTMLButtonElement>("#app-menu-button")
+        ?.focus({ preventScroll: true });
+  }
+  private toolbarActions = {
+    view: (mode: "covers" | "list") => void this.setMode(mode),
+    search: (query: string, immediate: boolean) =>
+      this.updateSearch(query, immediate),
+    sort: (key: string) => this.sort(key),
+    filters: () => this.openFilters(),
+    options: () => void this.openDialog("library-options"),
+    status: () => void this.openDialog("library-status"),
+    refresh: () => this.refreshCached(),
+    sync: () => void this.sync(),
+  };
+  private renderToolbar(activeFilters: number) {
+    return html`<kaleidescape-library-toolbar
+      .scope=${this.scope}
+      .advanced=${this.advanced}
+      .sidebarAvailable=${this.sidebarAvailable}
+      .navigationLocked=${this.navigationLocked || this.detailsLocked || this.checkingCollection}
+      .actions=${this.toolbarActions}
+      .view=${this.mode}
+      .ready=${this.preferencesReady}
+      .loading=${this.loading}
+      .syncBusy=${this.requesting || (!!this.info?.phase && this.info.phase !== "idle")}
+      .activeFilters=${activeFilters}
+      .query=${live(String(this.filters.query ?? ""))}
+      .appliedQuery=${String(this.applied.query ?? "")}
+      .sort=${String(this.applied.sort)}
+      .descending=${!!this.applied.descending}
+    ></kaleidescape-library-toolbar>`;
+  }
+  private activeCriteria(): ActiveCriterion[] {
+    const criteria: ActiveCriterion[] = [];
+    for (const [key, category] of [
+      ...FILTERS,
+      ["status", "Status"],
+      ["system_filters", "System"],
+    ]) {
+      const values = this.applied[key];
+      if (!Array.isArray(values)) continue;
+      for (const value of values) {
+        const label =
+          key === "system_filters"
+            ? (SYSTEM_FILTERS.find(([id]) => id === value)?.[1] ?? value)
+            : key === "status"
+              ? statusFilterLabel(value, this.movieStatusLabels)
+              : value;
+        criteria.push({ key, value, label: `${category}: ${label}` });
+      }
+    }
+    for (const [key, label] of [
+      ["recently_added", "Recently added"],
+      ["missing_metadata_artwork", "Missing metadata or artwork"],
+      ["missing_purchase_information", "Missing purchase information"],
+    ]) {
+      if (this.applied[key]) criteria.push({ key, value: "", label });
+    }
+    return criteria;
+  }
+  private renderCriteria(criteria: ActiveCriterion[]) {
+    const query = String(this.applied.query ?? "");
+    if (!query && !criteria.length) return nothing;
+    return html`<div
+      class="library-criteria"
+      role="group"
+      aria-label="Active search and filters"
+    >
+      ${
+        query
+          ? html`<button
+              aria-label=${`Remove search: ${query}`}
+              title=${query}
+              @click=${() => this.updateSearch("", true)}
+            >
+              <span>${query}</span>${actionIcon("clear")}
+            </button>`
+          : nothing
+      }
+      ${criteria.map(
+        ({ key, value, label }) =>
+          html`<button
+            aria-label=${`Remove ${label}`}
+            title=${label}
+            @click=${() => {
+              const current = this.applied[key];
+              this.applied = {
+                ...this.applied,
+                [key]: Array.isArray(current)
+                  ? current.filter((item) => item !== value)
+                  : false,
+              };
+              void this.load();
+            }}
+          >
+            <span>${label}</span>${actionIcon("clear")}
+          </button>`,
+      )}
+      <button
+        class="clear-criteria"
+        aria-label="Clear search and filters"
+        @click=${this.clearFilters}
+      >
+        Clear all
+      </button>
+    </div>`;
+  }
+  private renderStatusDialog(activeFilters: number) {
+    return html`<dialog
+      id="library-status"
+      class="database-dialog library-status"
+      aria-labelledby="library-status-title"
+      @click=${dismissBackdrop}
+    >
+      <div class="card-head">
+        <h2 id="library-status-title">Library status</h2>
+        ${closeButton(() => this.closeDialog("library-status"))}
+      </div>
+      ${this.renderCounts(activeFilters)} ${this.renderDiagnostics()}
+    </dialog>`;
+  }
+  private renderCardToolbar(activeFilters: number) {
+    return html`<div
+      class=${`library-toolbar${this.dashboard?.search_position === "bottom" ? " toolbar-bottom" : ""}`}
+      ?hidden=${!!this.dashboard && this.dashboard.search_position === "off" && !this.dashboard.show_filters && !this.dashboard.show_sort}
+    >
+      <div
+        class="mobile-library-tools"
+        role="toolbar"
+        aria-label="Library shortcuts"
+      >
+        <button
+          type="button"
+          aria-label="Library filters"
+          title="Filters"
+          aria-haspopup="dialog"
+          aria-controls="filter-dialog"
+          class=${activeFilters ? "active-shortcut" : ""}
+          ?hidden=${this.dashboard?.show_filters === false}
+          @click=${this.openFilters}
+        >
+          ${actionIcon("filter")}
+        </button>
+        <button
+          type="button"
+          aria-label="Clear search and filters"
+          title="Clear search and filters"
+          ?hidden=${!String(this.applied.query ?? "").trim() && !activeFilters}
+          ?disabled=${this.loading}
+          @click=${this.clearFilters}
+        >
+          ${actionIcon("clear")}
+        </button>
+        <button
+          type="button"
+          aria-label=${this.applied.sort === "random" ? "Randomize Library" : this.applied.descending ? "Sort ascending" : "Sort descending"}
+          title=${this.applied.sort === "random" ? "Randomize" : this.applied.descending ? "Sort ascending" : "Sort descending"}
+          ?hidden=${this.dashboard?.show_sort === false}
+          @click=${() => this.sort(String(this.applied.sort))}
+        >
+          ${actionIcon(this.applied.sort === "random" ? "shuffle" : this.applied.descending ? "descending" : "ascending")}
+        </button>
+      </div>
+      <form
+        class="desktop-library-search"
+        ?hidden=${this.dashboard?.search_position === "off"}
+        @submit=${(event: Event) => {
+          event.preventDefault();
+          this.applySearch();
+        }}
+      >
+        <label
+          >Search titles, actors or directors<input
+            name="library_query"
+            type="search"
+            maxlength="500"
+            .value=${live(String(this.filters.query ?? ""))}
+            @input=${(event: Event) => this.updateSearch((event.target as HTMLInputElement).value, false)}
+        /></label>
+        <button type="submit" ?disabled=${this.loading}>Search</button>
+      </form>
+      <div class="library-tools">
+        <button
+          ?hidden=${this.dashboard?.show_filters === false}
+          @click=${this.openFilters}
+        >
+          Filters${activeFilters ? ` (${activeFilters})` : ""}
+        </button>
+        <button
+          ?hidden=${this.dashboard?.show_filters === false}
+          ?disabled=${this.loading}
+          @click=${this.clearFilters}
+        >
+          Clear Filter
+        </button>
+        <label ?hidden=${this.dashboard?.show_sort === false}
+          >${this.applied.query ? "Sort after search" : "Sort by"}<select
+            name="library_sort"
+            .value=${String(this.applied.sort)}
+            @change=${(event: Event) => this.sort((event.target as HTMLSelectElement).value)}
+          >
+            ${SORTS.map(([key, label]) => html`<option value=${key}>${label}</option>`)}
+          </select></label
+        >
+        <button
+          ?hidden=${this.dashboard?.show_sort === false}
+          @click=${() => this.sort(String(this.applied.sort))}
+        >
+          ${this.applied.sort === "random" ? "Randomize" : this.applied.descending ? "Descending ↓" : "Ascending ↑"}
+        </button>
+      </div>
+    </div>`;
+  }
+  private renderCardSearch() {
+    return html`<form
+      class="mobile-library-search"
+      role="search"
+      ?hidden=${this.dashboard?.search_position === "off"}
+      @submit=${(event: Event) => {
+        event.preventDefault();
+        this.applySearch();
+      }}
+    >
+      <input
+        type="search"
+        aria-label="Search Library"
+        placeholder="Search titles, actors or directors"
+        maxlength="500"
+        .value=${live(String(this.filters.query ?? ""))}
+        @input=${(event: Event) => this.updateSearch((event.target as HTMLInputElement).value, false)}
+      />
+      <button
+        type="submit"
+        aria-label="Search Library"
+        ?disabled=${this.loading}
+      >
+        ${actionIcon("search")}
+      </button>
+    </form>`;
+  }
+  private renderCounts(activeFilters: number) {
+    return html`<span class="footer-desktop-summary">
+      ${String(this.applied.query ?? "").trim() || activeFilters ? html`<strong class="match-count">Matches ${this.page?.total ?? 0}</strong> · ` : nothing}
+      ${this.applied.query ? html`Relevance order · ` : nothing}
+      ${`Total ${this.info?.group_count ?? 0}`} ·
+      ${movieStatusLabel("unwatched", this.movieStatusLabels)}
+      ${this.info?.status_counts?.unwatched ?? 0} ·
+      ${movieStatusLabel("watched", this.movieStatusLabels)}
+      ${this.info?.status_counts?.watched ?? 0} ·
+      ${movieStatusLabel("in_progress", this.movieStatusLabels)}
+      ${this.info?.status_counts?.in_progress ?? 0}
+    </span>`;
+  }
+  private renderDiagnostics() {
+    const admin = this.scope?.permissions.edit;
+    return html`${admin && this.info ? html`<span class="footer-admin">${counted(this.info.collection_count, "collection")}${this.info.artwork_enabled ? ` · Artwork ${((this.info.artwork_bytes ?? 0) / 1048576).toFixed(1)} MiB` : ""}${this.display.show_library_cost ? ` · Library cost ${this.purchaseAmount("library_cost")}` : ""} · Synced ${this.date(this.info.last_synced_at)}</span>` : nothing}
+    ${admin && this.info?.metadata ? html`<span class="scraper-status footer-admin">${this.scraperSummary()}</span>` : nothing}
+    ${admin && (this.info?.collection_jobs ?? []).some((job) => ["queued", "working", "syncing"].includes(job.status)) ? html`<span class="collection-queue-status">Collection changes: ${this.info?.collection_jobs?.filter((job) => job.status === "queued").length ?? 0} queued · ${this.info?.collection_jobs?.filter((job) => ["working", "syncing"].includes(job.status)).length ?? 0} in progress</span>` : nothing}`;
+  }
+  private renderMovies() {
     const pageItems = this.page?.items ?? [];
     const coverItems =
       this.mode === "covers" &&
@@ -2790,22 +3157,248 @@ export class KaleidescapeLibrary extends LitElement {
             pageItems.length - (pageItems.length % this.coverColumns),
           )
         : pageItems;
+    return this.mode === "covers"
+      ? html`<div
+          class="cover-grid"
+          style=${`--cover-size: ${this.coverSize}px; --cover-columns: ${this.coverColumns}`}
+        >
+          ${coverItems.map(
+            (item) =>
+              html`<button
+                ?disabled=${this.cachedUnverified}
+                class=${`cover-tile${this.display.show_titles ? " has-title" : ""}${this.display.show_rating && item.rating ? " has-rating" : ""}`}
+                aria-label=${`Details for ${item.title}${item.year ? ` (${item.year})` : ""}${this.warningMessage(item) ? `; ${this.warningMessage(item)}` : ""}`}
+                aria-describedby=${this.previewItem?.id === item.id && this.previewAnchor ? "library-movie-preview" : nothing}
+                @pointerenter=${(event: PointerEvent) => {
+                  if (event.pointerType === "touch") return;
+                  const anchor = event.currentTarget as HTMLElement;
+                  if (this.previewAnchor && this.previewAnchor !== anchor)
+                    this.closePreview();
+                  this.previewHovered = true;
+                  if (
+                    this.pendingPreviewAnchor === anchor &&
+                    this.previewFocused
+                  )
+                    return;
+                  if (this.previewAnchor !== anchor)
+                    this.previewFocused = false;
+                  this.startPreview(item, anchor, true);
+                }}
+                @pointerleave=${(event: PointerEvent) => {
+                  if (this.pendingPreviewAnchor === event.currentTarget) {
+                    this.previewHovered = false;
+                    if (!this.previewFocused) {
+                      this.previewGate.cancel();
+                      this.pendingPreviewAnchor = undefined;
+                    }
+                  }
+                  if (this.previewAnchor !== event.currentTarget) return;
+                  this.previewHovered = false;
+                  if (this.previewPointerAnchor === event.currentTarget)
+                    this.previewFocused = false;
+                  this.closePreviewWhenIdle();
+                }}
+                @pointerdown=${(event: PointerEvent) => {
+                  this.previewGate.cancel();
+                  this.pendingPreviewAnchor = undefined;
+                  this.previewPointerAnchor =
+                    event.currentTarget as HTMLElement;
+                }}
+                @focus=${(event: FocusEvent) => {
+                  if (this.previewPointerAnchor === event.currentTarget) return;
+                  this.previewFocused = true;
+                  this.startPreview(
+                    item,
+                    event.currentTarget as HTMLElement,
+                    false,
+                  );
+                }}
+                @blur=${(event: FocusEvent) => {
+                  if (this.pendingPreviewAnchor === event.currentTarget) {
+                    this.previewFocused = false;
+                    if (!this.previewHovered) {
+                      this.previewGate.cancel();
+                      this.pendingPreviewAnchor = undefined;
+                    }
+                  }
+                  if (this.previewAnchor !== event.currentTarget) return;
+                  this.previewFocused = false;
+                  this.closePreviewWhenIdle();
+                }}
+                @click=${() => this.select(item)}
+              >
+                <div class="cover-image">${this.cover(item)}</div>
+                ${this.display.show_badges || this.pendingCollection(item) ? html`<div class=${`cover-flags${this.pendingCollection(item) ? " collection-pending" : ""}`}>${this.display.show_badges ? renderStatusBadges(item, true, ["unwatched"], this.movieStatusLabels, this.libraryBadgeStyle) : nothing}${this.pendingCollectionBadge(item)}</div>` : nothing}
+                ${this.display.show_format || this.display.show_audio_format ? html`<div class="cover-formats">${renderFormatBadges(item, true, undefined, false, { video: this.display.show_format, audio: this.display.show_audio_format })}</div>` : nothing}
+                ${this.display.show_rating ? html`<div class="cover-rating">${renderRatingBadge(item.rating)}</div>` : nothing}
+                ${this.conflictIcon(item)}
+                ${this.display.show_titles ? html`<span class="cover-caption">${item.title}${item.year ? ` (${item.year})` : ""}</span>` : nothing}
+              </button>`,
+          )}
+        </div>`
+      : html`<div class="table-wrap" @scroll=${this.previewScroll}>
+          <table
+            class="library-table"
+            style=${`--library-width: ${this.widths.reduce((a, b) => a + b, 0)}px`}
+          >
+            <colgroup>
+              ${this.widths.map((width) => html`<col style=${`width: ${width}px`} />`)}
+            </colgroup>
+            <thead>
+              <tr>
+                ${SORTS.filter(([key]) => key !== "random").map(
+                  ([key, label], index) =>
+                    html`<th
+                      aria-sort=${!this.applied.query && this.applied.sort === key ? (this.applied.descending ? "descending" : "ascending") : "none"}
+                    >
+                      <button
+                        class="sort-heading"
+                        @click=${() => this.sort(key)}
+                      >
+                        <span>${label}</span
+                        ><span class="sort-icon" aria-hidden="true"
+                          >${!this.applied.query && this.applied.sort === key ? (this.applied.descending ? "↓" : "↑") : "↕"}</span
+                        >
+                      </button>
+                      <span
+                        class="column-resize"
+                        role="separator"
+                        aria-label=${`Resize ${label} column`}
+                        aria-orientation="vertical"
+                        aria-valuemin="80"
+                        aria-valuemax="800"
+                        aria-valuenow=${this.widths[index]}
+                        tabindex="0"
+                        title="Drag or use Left/Right to resize; Home resets"
+                        @keydown=${(event: KeyboardEvent) => this.resizeColumn(event, index)}
+                        @pointerdown=${(event: PointerEvent) => {
+                          event.preventDefault();
+                          this.resize = {
+                            index,
+                            start: event.clientX,
+                            width: this.widths[index],
+                          };
+                          (
+                            event.currentTarget as HTMLElement
+                          ).setPointerCapture(event.pointerId);
+                        }}
+                        @pointermove=${(event: PointerEvent) => {
+                          if (this.resize?.index !== index) return;
+                          this.widths[index] = Math.max(
+                            80,
+                            Math.min(
+                              800,
+                              this.resize.width +
+                                event.clientX -
+                                this.resize.start,
+                            ),
+                          );
+                          this.requestUpdate();
+                        }}
+                        @pointerup=${this.finishColumnResize}
+                        @pointercancel=${this.finishColumnResize}
+                        @lostpointercapture=${this.finishColumnResize}
+                      ></span>
+                    </th>`,
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              ${(this.page?.items ?? []).map(
+                (item) =>
+                  html`<tr
+                    @pointerenter=${(event: PointerEvent) => {
+                      if (
+                        event.pointerType !== "mouse" ||
+                        !window.matchMedia("(hover: hover) and (pointer: fine)")
+                          .matches
+                      )
+                        return;
+                      const row = event.currentTarget as HTMLElement;
+                      if (this.previewItem || this.pendingPreviewAnchor)
+                        this.closePreview();
+                      this.previewHovered = true;
+                      this.startPreview(
+                        item,
+                        row.querySelector("td") ?? row,
+                        true,
+                      );
+                    }}
+                    @pointerleave=${(event: PointerEvent) => {
+                      if (
+                        event.pointerType === "mouse" &&
+                        (this.previewItem || this.pendingPreviewAnchor)
+                      )
+                        this.closePreview();
+                    }}
+                    @click=${(event: MouseEvent) => {
+                      if (
+                        this.cachedUnverified ||
+                        (event.target as Element).closest(
+                          "button, a, input, select",
+                        )
+                      )
+                        return;
+                      this.select(item);
+                    }}
+                  >
+                    <td>
+                      <button
+                        class="link"
+                        ?disabled=${this.cachedUnverified}
+                        @click=${() => this.select(item)}
+                      >
+                        ${item.title}
+                      </button>
+                      ${this.conflictIcon(item)}
+                      <div
+                        class=${`library-summary-line${this.pendingCollection(item) ? " collection-pending" : ""}`}
+                        title=${this.format(item)}
+                      >
+                        ${this.display.show_badges ? renderStatusBadges(item, false, [], this.movieStatusLabels, this.libraryBadgeStyle) : nothing}
+                        ${this.pendingCollectionBadge(item)}
+                        ${this.display.show_format || this.display.show_audio_format ? renderFormatBadges(item, false, undefined, false, { video: this.display.show_format, audio: this.display.show_audio_format }) : nothing}
+                        ${this.display.show_format && !formatBadges(item).length ? html`<small>${this.format(item)}</small>` : nothing}
+                        ${(item.version_count ?? 1) > 1 ? html`<small>${counted(item.version_count!, "version")}</small>` : nothing}
+                      </div>
+                    </td>
+                    <td title=${this.years(item)}>${this.years(item)}</td>
+                    <td>
+                      <span
+                        class="collection-cell"
+                        title=${item.collections
+                          .filter((name) => !statusCollection(name))
+                          .map(collectionLabel)
+                          .join(", ")}
+                        >${
+                          item.collections
+                            .filter((name) => !statusCollection(name))
+                            .map(collectionLabel)
+                            .join(", ") || "—"
+                        }</span
+                      >
+                    </td>
+                    <td>${this.runtime(item)}</td>
+                    <td>
+                      ${(movieStatuses(item).length ? movieStatuses(item) : [item.watched_status === "unknown" ? "unknown" : "none"]).map((status) => movieStatusLabel(status, this.movieStatusLabels)).join(", ")}
+                    </td>
+                    <td
+                      title=${item.purchased_on ? "Imported purchase date" : "First detected by Companion"}
+                    >
+                      ${this.date(item.purchased_on ?? item.first_seen)}
+                    </td>
+                  </tr>`,
+              )}
+            </tbody>
+          </table>
+        </div>`;
+  }
+  private renderBrowser(criteria: ActiveCriterion[]) {
+    const activeFilters = criteria.length;
+    const step = this.page?.limit ?? this.requestLimit;
+    const paging = this.loading || !!this.layoutTimer;
     const admin = this.scope?.permissions.edit;
-    const activeFilters = [...FILTERS.map(([key]) => key), "status"].reduce(
-      (count, key) =>
-        count + ((this.applied[key] as string[] | undefined)?.length ?? 0),
-      ((this.applied.system_filters as string[] | undefined)?.length ?? 0) +
-        Number(!!this.applied.missing_metadata_artwork) +
-        Number(!!this.applied.missing_purchase_information) +
-        Number(!!this.applied.recently_added),
-    );
-    return html`<section
-      class="library-page"
-      @access-denied=${(event: Event) => {
-        event.stopPropagation();
-        this.fail(new ApiError("unauthorized"));
-      }}
-    >
+    return html`${this.dashboard ? nothing : this.renderCriteria(criteria)}
       <div class="library-notifications" aria-label="Library notifications">
         ${this.cachedUnverified ? html`<p role="status">${this.loading ? "Checking cached Library…" : "Cached Library could not be refreshed. Use Refresh cached data to retry."}</p>` : nothing}
         ${
@@ -2977,328 +3570,58 @@ export class KaleidescapeLibrary extends LitElement {
         }
       </div>
       ${admin && this.info?.phase && this.info.phase !== "idle" ? html`<p role="status">Syncing… ${this.info.processed ?? 0}/${this.info.total ?? "?"}</p>` : nothing}
-      <section class="card library-results">
-        <div
-          class=${`library-toolbar${this.dashboard?.search_position === "bottom" ? " toolbar-bottom" : ""}`}
-          ?hidden=${!!this.dashboard && this.dashboard.search_position === "off" && !this.dashboard.show_filters && !this.dashboard.show_sort}
-        >
-          <div
-            class="mobile-library-tools"
-            role="toolbar"
-            aria-label="Library shortcuts"
-          >
-            <button
-              type="button"
-              aria-label="Library filters"
-              title="Filters"
-              aria-haspopup="dialog"
-              aria-controls="filter-dialog"
-              class=${activeFilters ? "active-shortcut" : ""}
-              ?hidden=${this.dashboard?.show_filters === false}
-              @click=${this.openFilters}
-            >
-              ${actionIcon("filter")}
-            </button>
-            <button
-              type="button"
-              aria-label="Clear search and filters"
-              title="Clear search and filters"
-              ?hidden=${!String(this.applied.query ?? "").trim() && !activeFilters}
-              ?disabled=${this.loading}
-              @click=${this.clearFilters}
-            >
-              ${actionIcon("clear")}
-            </button>
-            <button
-              type="button"
-              aria-label=${this.applied.sort === "random" ? "Randomize Library" : this.applied.descending ? "Sort ascending" : "Sort descending"}
-              title=${this.applied.sort === "random" ? "Randomize" : this.applied.descending ? "Sort ascending" : "Sort descending"}
-              ?hidden=${this.dashboard?.show_sort === false}
-              @click=${() => this.sort(String(this.applied.sort))}
-            >
-              ${actionIcon(this.applied.sort === "random" ? "shuffle" : this.applied.descending ? "descending" : "ascending")}
-            </button>
-            <button
-              type="button"
-              aria-label="Library options"
-              title="Options"
-              aria-haspopup="dialog"
-              aria-controls="library-options"
-              ?hidden=${!!this.dashboard}
-              @click=${() => this.openDialog("library-options")}
-            >
-              ${actionIcon("options")}
-            </button>
-          </div>
-          <form
-            class="desktop-library-search"
-            ?hidden=${this.dashboard?.search_position === "off"}
-            @submit=${(event: Event) => {
-              event.preventDefault();
-              this.applySearch();
-            }}
-          >
-            <label
-              >Search titles, actors or directors<input
-                name="library_query"
-                type="search"
-                maxlength="500"
-                .value=${live(String(this.filters.query ?? ""))}
-                @input=${(event: Event) => {
-                  this.filters.query = (event.target as HTMLInputElement).value;
-                  clearTimeout(this.searchTimer);
-                  this.searchTimer = setTimeout(() => this.applySearch(), 300);
-                }}
-            /></label>
-            <button type="submit" ?disabled=${this.loading}>Search</button>
-          </form>
-          <div class="library-tools">
-            <button
-              ?hidden=${this.dashboard?.show_filters === false}
-              @click=${this.openFilters}
-            >
-              Filters${activeFilters ? ` (${activeFilters})` : ""}
-            </button>
-            <button
-              ?hidden=${this.dashboard?.show_filters === false}
-              ?disabled=${this.loading}
-              @click=${this.clearFilters}
-            >
-              Clear Filter
-            </button>
-            <label ?hidden=${this.dashboard?.show_sort === false}
-              >${this.applied.query ? "Sort after search" : "Sort by"}<select
-                name="library_sort"
-                .value=${String(this.applied.sort)}
-                @change=${(event: Event) => this.sort((event.target as HTMLSelectElement).value)}
-              >
-                ${SORTS.map(([key, label]) => html`<option value=${key}>${label}</option>`)}
-              </select></label
-            >
-            <button
-              ?hidden=${this.dashboard?.show_sort === false}
-              @click=${() => this.sort(String(this.applied.sort))}
-            >
-              ${this.applied.sort === "random" ? "Randomize" : this.applied.descending ? "Descending ↓" : "Ascending ↑"}
-            </button>
-          </div>
-          <button
-            aria-haspopup="dialog"
-            ?hidden=${!!this.dashboard}
-            aria-controls="library-options"
-            class="desktop-library-options"
-            @click=${() => this.openDialog("library-options")}
-          >
-            Options
-          </button>
-        </div>
+      <section
+        class=${this.dashboard ? "card library-results" : "library-results"}
+        aria-label="Library results"
+        aria-busy=${this.loading}
+        @scroll=${this.previewScroll}
+        tabindex=${this.dashboard ? nothing : "0"}
+      >
+        ${this.dashboard ? this.renderCardToolbar(activeFilters) : nothing}
+        ${guard(
+          [
+            this.page,
+            this.mode,
+            this.coverColumns,
+            this.coverSize,
+            this.display,
+            this.dashboard,
+            this.cachedUnverified,
+            this.client,
+            this.scope,
+            this.coverQueue ?? this.covers,
+            this.info?.collection_jobs,
+            this.movieStatusLabels,
+            this.libraryBadgeStyle,
+            this.mode === "covers" ? this.previewAnchor : undefined,
+            this.mode === "covers" ? this.previewItem : undefined,
+            this.applied.query,
+            this.applied.sort,
+            this.applied.descending,
+            ...this.widths,
+          ],
+          () => this.renderMovies(),
+        )}
         ${
-          this.mode === "covers"
-            ? html`<div
-                class="cover-grid"
-                style=${`--cover-size: ${this.coverSize}px; --cover-columns: ${this.coverColumns}`}
-              >
-                ${coverItems.map(
-                  (item) =>
-                    html`<button
-                      ?disabled=${this.cachedUnverified}
-                      class=${`cover-tile${this.display.show_titles ? " has-title" : ""}${this.display.show_rating && item.rating ? " has-rating" : ""}`}
-                      aria-label=${`Details for ${item.title}${item.year ? ` (${item.year})` : ""}${this.warningMessage(item) ? `; ${this.warningMessage(item)}` : ""}`}
-                      aria-describedby=${this.previewItem?.id === item.id && this.previewAnchor ? "library-movie-preview" : nothing}
-                      @pointerenter=${(event: PointerEvent) => {
-                        if (event.pointerType === "touch") return;
-                        const anchor = event.currentTarget as HTMLElement;
-                        if (this.previewAnchor && this.previewAnchor !== anchor)
-                          this.closePreview();
-                        this.previewHovered = true;
-                        if (
-                          this.pendingPreviewAnchor === anchor &&
-                          this.previewFocused
-                        )
-                          return;
-                        if (this.previewAnchor !== anchor)
-                          this.previewFocused = false;
-                        this.startPreview(item, anchor, true);
-                      }}
-                      @pointerleave=${(event: PointerEvent) => {
-                        if (this.pendingPreviewAnchor === event.currentTarget) {
-                          this.previewHovered = false;
-                          if (!this.previewFocused) {
-                            this.previewGate.cancel();
-                            this.pendingPreviewAnchor = undefined;
-                          }
-                        }
-                        if (this.previewAnchor !== event.currentTarget) return;
-                        this.previewHovered = false;
-                        if (this.previewPointerAnchor === event.currentTarget)
-                          this.previewFocused = false;
-                        this.closePreviewWhenIdle();
-                      }}
-                      @pointerdown=${(event: PointerEvent) => {
-                        this.previewGate.cancel();
-                        this.pendingPreviewAnchor = undefined;
-                        this.previewPointerAnchor =
-                          event.currentTarget as HTMLElement;
-                      }}
-                      @focus=${(event: FocusEvent) => {
-                        if (this.previewPointerAnchor === event.currentTarget)
-                          return;
-                        this.previewFocused = true;
-                        this.startPreview(
-                          item,
-                          event.currentTarget as HTMLElement,
-                          false,
-                        );
-                      }}
-                      @blur=${(event: FocusEvent) => {
-                        if (this.pendingPreviewAnchor === event.currentTarget) {
-                          this.previewFocused = false;
-                          if (!this.previewHovered) {
-                            this.previewGate.cancel();
-                            this.pendingPreviewAnchor = undefined;
-                          }
-                        }
-                        if (this.previewAnchor !== event.currentTarget) return;
-                        this.previewFocused = false;
-                        this.closePreviewWhenIdle();
-                      }}
-                      @click=${() => this.select(item)}
-                    >
-                      <div class="cover-image">${this.cover(item)}</div>
-                      ${this.display.show_badges || this.pendingCollection(item) ? html`<div class=${`cover-flags${this.pendingCollection(item) ? " collection-pending" : ""}`}>${this.display.show_badges ? renderStatusBadges(item, true, ["unwatched"], this.movieStatusLabels, this.libraryBadgeStyle) : nothing}${this.pendingCollectionBadge(item)}</div>` : nothing}
-                      ${this.display.show_format || this.display.show_audio_format ? html`<div class="cover-formats">${renderFormatBadges(item, true, undefined, false, { video: this.display.show_format, audio: this.display.show_audio_format })}</div>` : nothing}
-                      ${this.display.show_rating ? html`<div class="cover-rating">${renderRatingBadge(item.rating)}</div>` : nothing}
-                      ${this.conflictIcon(item)}
-                      ${this.display.show_titles ? html`<span class="cover-caption">${item.title}${item.year ? ` (${item.year})` : ""}</span>` : nothing}
-                    </button>`,
-                )}
+          !this.page?.items.length
+            ? html`<div class="empty" role="status">
+                ${
+                  this.loading
+                    ? "Loading library…"
+                    : this.error
+                      ? "Library results unavailable."
+                      : this.applied.query || activeFilters
+                        ? html`<strong>No movies match.</strong>
+                            ${this.applied.query ? html`<button @click=${() => this.updateSearch("", true)}>Clear search</button>` : nothing}
+                            ${activeFilters ? html`<button @click=${this.clearFilters}>Clear search and filters</button>` : nothing}`
+                        : "No cached titles yet."
+                }
               </div>`
-            : html`<div class="table-wrap">
-                <table
-                  class="library-table"
-                  style=${`--library-width: ${this.widths.reduce((a, b) => a + b, 0)}px`}
-                >
-                  <colgroup>
-                    ${this.widths.map((width) => html`<col style=${`width: ${width}px`} />`)}
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      ${SORTS.filter(([key]) => key !== "random").map(
-                        ([key, label], index) =>
-                          html`<th
-                            aria-sort=${!this.applied.query && this.applied.sort === key ? (this.applied.descending ? "descending" : "ascending") : "none"}
-                          >
-                            <button
-                              class="sort-heading"
-                              @click=${() => this.sort(key)}
-                            >
-                              <span>${label}</span
-                              ><span class="sort-icon" aria-hidden="true"
-                                >${!this.applied.query && this.applied.sort === key ? (this.applied.descending ? "↓" : "↑") : "↕"}</span
-                              >
-                            </button>
-                            <span
-                              class="column-resize"
-                              role="separator"
-                              aria-label=${`Resize ${label} column`}
-                              aria-orientation="vertical"
-                              aria-valuemin="80"
-                              aria-valuemax="800"
-                              aria-valuenow=${this.widths[index]}
-                              tabindex="0"
-                              title="Drag or use Left/Right to resize; Home resets"
-                              @keydown=${(event: KeyboardEvent) => this.resizeColumn(event, index)}
-                              @pointerdown=${(event: PointerEvent) => {
-                                event.preventDefault();
-                                this.resize = {
-                                  index,
-                                  start: event.clientX,
-                                  width: this.widths[index],
-                                };
-                                (
-                                  event.currentTarget as HTMLElement
-                                ).setPointerCapture(event.pointerId);
-                              }}
-                              @pointermove=${(event: PointerEvent) => {
-                                if (this.resize?.index !== index) return;
-                                this.widths[index] = Math.max(
-                                  80,
-                                  Math.min(
-                                    800,
-                                    this.resize.width +
-                                      event.clientX -
-                                      this.resize.start,
-                                  ),
-                                );
-                                this.requestUpdate();
-                              }}
-                              @pointerup=${this.finishColumnResize}
-                              @pointercancel=${this.finishColumnResize}
-                              @lostpointercapture=${this.finishColumnResize}
-                            ></span>
-                          </th>`,
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${(this.page?.items ?? []).map(
-                      (item) =>
-                        html`<tr>
-                          <td>
-                            <button
-                              class="link"
-                              ?disabled=${this.cachedUnverified}
-                              @click=${() => this.select(item)}
-                            >
-                              ${item.title}
-                            </button>
-                            ${this.conflictIcon(item)}
-                            <div
-                              class=${`library-summary-line${this.pendingCollection(item) ? " collection-pending" : ""}`}
-                              title=${this.format(item)}
-                            >
-                              ${this.display.show_badges ? renderStatusBadges(item, false, [], this.movieStatusLabels, this.libraryBadgeStyle) : nothing}
-                              ${this.pendingCollectionBadge(item)}
-                              ${this.display.show_format || this.display.show_audio_format ? renderFormatBadges(item, false, undefined, false, { video: this.display.show_format, audio: this.display.show_audio_format }) : nothing}
-                              ${this.display.show_format && !formatBadges(item).length ? html`<small>${this.format(item)}</small>` : nothing}
-                              ${(item.version_count ?? 1) > 1 ? html`<small>${counted(item.version_count!, "version")}</small>` : nothing}
-                            </div>
-                          </td>
-                          <td title=${this.years(item)}>${this.years(item)}</td>
-                          <td>
-                            <span
-                              class="collection-cell"
-                              title=${item.collections
-                                .filter((name) => !statusCollection(name))
-                                .map(collectionLabel)
-                                .join(", ")}
-                              >${
-                                item.collections
-                                  .filter((name) => !statusCollection(name))
-                                  .map(collectionLabel)
-                                  .join(", ") || "—"
-                              }</span
-                            >
-                          </td>
-                          <td>${this.runtime(item)}</td>
-                          <td>
-                            ${(movieStatuses(item).length ? movieStatuses(item) : [item.watched_status === "unknown" ? "unknown" : "none"]).map((status) => movieStatusLabel(status, this.movieStatusLabels)).join(", ")}
-                          </td>
-                          <td
-                            title=${item.purchased_on ? "Imported purchase date" : "First detected by Companion"}
-                          >
-                            ${this.date(item.purchased_on ?? item.first_seen)}
-                          </td>
-                        </tr>`,
-                    )}
-                  </tbody>
-                </table>
-              </div>`
+            : nothing
         }
-        ${!this.page?.items.length ? html`<p class="empty" role="status">${this.loading ? "Loading library…" : "No cached titles match. Adjust your filters or wait for a library sync."}</p>` : nothing}
       </section>
       <footer
-        class=${`library-footer${this.dashboard?.search_position === "off" ? "" : " has-mobile-search"}`}
+        class=${`library-footer${this.dashboard && this.dashboard.search_position !== "off" ? " has-mobile-search" : ""}`}
         aria-label="Library status and navigation"
         ?hidden=${this.dashboard?.show_stats === false && !this.page?.offset && !this.page?.has_more}
       >
@@ -3307,43 +3630,28 @@ export class KaleidescapeLibrary extends LitElement {
           role="status"
           ?hidden=${this.dashboard?.show_stats === false}
         >
-          <span class="footer-desktop-summary">
-            ${String(this.applied.query ?? "").trim() || activeFilters ? html`<strong class="match-count">Matches ${this.page?.total ?? 0}</strong> · ` : nothing}
-            ${this.applied.query ? html`Relevance order · ` : nothing}
-            ${`Total ${this.info?.group_count ?? 0}`} ·
-            ${movieStatusLabel("unwatched", this.movieStatusLabels)}
-            ${this.info?.status_counts?.unwatched ?? 0} ·
-            ${movieStatusLabel("watched", this.movieStatusLabels)}
-            ${this.info?.status_counts?.watched ?? 0} ·
-            ${movieStatusLabel("in_progress", this.movieStatusLabels)}
-            ${this.info?.status_counts?.in_progress ?? 0}
-          </span>
+          ${this.loading && !this.dashboard && this.page ? html`<span class="results-pending">Updating…</span>` : nothing}
+          ${this.renderCounts(activeFilters)}
           <span class="footer-mobile-summary"
             >${String(this.applied.query ?? "").trim() || activeFilters ? `Matches ${this.page?.total ?? 0}` : `Total ${this.info?.group_count ?? 0}`}</span
           >
-          ${admin && this.info ? html`<span class="footer-admin">${counted(this.info.collection_count, "collection")}${this.info.artwork_enabled ? ` · Artwork ${((this.info.artwork_bytes ?? 0) / 1048576).toFixed(1)} MiB` : ""}${this.display.show_library_cost ? ` · Library cost ${this.purchaseAmount("library_cost")}` : ""} · Synced ${this.date(this.info.last_synced_at)}</span>` : nothing}
-          ${admin && this.info?.metadata ? html`<span class="scraper-status footer-admin">${this.scraperSummary()}</span>` : nothing}
-          ${admin && (this.info?.collection_jobs ?? []).some((job) => ["queued", "working", "syncing"].includes(job.status)) ? html`<span class="collection-queue-status">Collection changes: ${this.info?.collection_jobs?.filter((job) => job.status === "queued").length ?? 0} queued · ${this.info?.collection_jobs?.filter((job) => ["working", "syncing"].includes(job.status)).length ?? 0} in progress</span>` : nothing}
+          ${
+            this.dashboard
+              ? this.renderDiagnostics()
+              : admin && this.info
+                ? html`
+                    <span class="footer-sync"
+                      >${this.info.last_synced_at ? `Synced ${this.date(this.info.last_synced_at)}` : "Not yet synced"}</span
+                    >
+                    ${this.display.show_library_cost ? html`<span class="footer-cost">Library cost ${this.purchaseAmount("library_cost")}</span>` : nothing}
+                  `
+                : nothing
+          }
         </div>
         <div
           class="footer-actions actions"
           ?hidden=${!!this.dashboard && (!this.page || (!this.page.offset && !this.page.has_more))}
         >
-          ${
-            !this.dashboard
-              ? html`<button
-                    type="button"
-                    class="footer-maintenance"
-                    aria-label="Refresh cached data"
-                    title="Refresh cached data"
-                    ?disabled=${this.loading}
-                    @click=${this.refreshCached}
-                  >
-                    Refresh<span class="footer-cache-label"> cached data</span>
-                  </button>
-                  ${admin ? html`<button type="button" class="footer-maintenance" title="Sync now" ?disabled=${this.requesting || (!!this.info?.phase && this.info.phase !== "idle")} @click=${this.sync}>Sync now</button>` : nothing}`
-              : nothing
-          }
           ${
             this.page && (this.page.offset > 0 || this.page.has_more)
               ? html` <button
@@ -3374,37 +3682,34 @@ export class KaleidescapeLibrary extends LitElement {
           }
         </div>
       </footer>
-      <form
-        class="mobile-library-search"
-        role="search"
-        ?hidden=${this.dashboard?.search_position === "off"}
-        @submit=${(event: Event) => {
-          event.preventDefault();
-          this.applySearch();
-        }}
-      >
-        <input
-          type="search"
-          aria-label="Search Library"
-          placeholder="Search titles, actors or directors"
-          maxlength="500"
-          .value=${live(String(this.filters.query ?? ""))}
-          @input=${(event: Event) => {
-            this.filters.query = (event.target as HTMLInputElement).value;
-            clearTimeout(this.searchTimer);
-            this.searchTimer = setTimeout(() => this.applySearch(), 300);
-          }}
-        />
-        <button
-          type="submit"
-          aria-label="Search Library"
-          ?disabled=${this.loading}
-        >
-          ${actionIcon("search")}
-        </button>
-      </form>
+      ${this.dashboard ? this.renderCardSearch() : nothing}
       ${this.renderPreview()} ${this.renderOptionsDialog()}
       ${this.renderFilterDialog()} ${this.renderTitleDialog()}
+      ${this.dashboard ? nothing : this.renderStatusDialog(activeFilters)}`;
+  }
+  protected render() {
+    if (this.dialogOnly)
+      return html`${this.error ? html`<p role="alert" class="error">${this.error}</p>` : nothing}${this.renderTitleDialog()}`;
+    const criteria = this.activeCriteria();
+    const activeFilters = criteria.length;
+    return html`<section
+      class=${this.dashboard ? "library-page" : "library-page fullscreen-library"}
+      @access-denied=${(event: Event) => {
+        event.stopPropagation();
+        this.fail(new ApiError("unauthorized"));
+      }}
+    >
+      ${this.dashboard ? nothing : this.renderToolbar(activeFilters)}
+      ${
+        !this.preferencesReady
+          ? html`<div class="library-initial-state">
+              <p role="status">
+                ${this.error || "Loading Library preferences…"}
+              </p>
+              ${this.error ? html`<button @click=${this.initializePreferences}>Retry Library</button>` : nothing}
+            </div>`
+          : this.renderBrowser(criteria)
+      }
     </section>`;
   }
 }

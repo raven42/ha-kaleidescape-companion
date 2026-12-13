@@ -1,3 +1,4 @@
+import { focusPageNavigation } from "./app-navigation";
 import { CoverSession } from "../library/cover";
 import "./journal-shortcuts";
 import "./journal-calendar";
@@ -34,7 +35,6 @@ import { NavigationScroll } from "./navigation-scroll";
 import { isLibraryLocation, readLibraryFilters } from "../library/url-filters";
 import "../library/library";
 import "../playback/now-playing";
-import type { KaleidescapeNowPlaying } from "../playback/now-playing";
 import "./journal-options";
 import type { JournalOptions, JournalOptionsValue } from "./journal-options";
 import type { LibraryCriterion } from "../library/criteria";
@@ -360,7 +360,7 @@ export class KaleidescapeReader extends LitElement {
     fromHistory = false,
   ) {
     if (
-      this.controlLocked ||
+      !this.confirmNavigation() ||
       (page === "library" && !this.scope?.library_enabled)
     )
       return;
@@ -404,17 +404,17 @@ export class KaleidescapeReader extends LitElement {
               (current + (event.key === "ArrowRight" ? 1 : -1) + pages.length) %
                 pages.length
             ];
+    this.navigateAndFocus(page);
+  }
+  private navigateFromMenu = (event: CustomEvent<string>) => {
+    const page = event.detail;
+    if (page === "now-playing" || page === "library" || page === "journal")
+      this.navigateAndFocus(page);
+  };
+  private navigateAndFocus(page: "now-playing" | "library" | "journal") {
     this.selectPage(page);
-    void this.updateComplete.then(() => {
-      if (page === "now-playing") {
-        this.renderRoot
-          .querySelector<KaleidescapeNowPlaying>("kaleidescape-now-playing")
-          ?.focusNavigation();
-      } else
-        this.renderRoot
-          .querySelector<HTMLButtonElement>(`#reader-${page}`)
-          ?.focus();
-    });
+    if (this.activePage === page)
+      void focusPageNavigation(this, page, `reader-${page}`);
   }
   private clearJournalSearch() {
     this.query = this.searchText = "";
@@ -425,12 +425,16 @@ export class KaleidescapeReader extends LitElement {
   }
   protected render() {
     const marquee = this.activePage === "now-playing" && !!this.scope;
+    const library = this.activePage === "library" && !!this.scope;
+    const fullscreen = marquee || library;
     const calendarView = this.journalView === "calendar" && !this.query.trim();
     const detailTag =
       window.innerWidth <= 700 ? literal`dialog` : literal`section`;
-    return html`<main class=${marquee ? "marquee-shell" : ""}>
+    return html`<main
+      class=${library ? "marquee-shell library-shell" : marquee ? "marquee-shell" : ""}
+    >
       ${
-        marquee
+        fullscreen
           ? nothing
           : html`<header>
                 ${this.hass && this.narrow ? html`<button aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
@@ -469,9 +473,9 @@ export class KaleidescapeReader extends LitElement {
           this.controlLocked = event.detail;
           this.requestUpdate();
         }}
-        role=${marquee ? "region" : "tabpanel"}
-        aria-label=${marquee ? "Now Playing" : nothing}
-        aria-labelledby=${marquee ? nothing : `reader-${this.activePage}`}
+        role=${fullscreen ? "region" : "tabpanel"}
+        aria-label=${library ? "Library" : marquee ? "Now Playing" : nothing}
+        aria-labelledby=${fullscreen ? nothing : `reader-${this.activePage}`}
         @playback-started=${(event: CustomEvent<string>) => {
           this.playbackPlayer = event.detail;
           if (this.activePage !== "now-playing") this.selectPage("now-playing");
@@ -486,10 +490,7 @@ export class KaleidescapeReader extends LitElement {
                 .sidebarAvailable=${!!this.hass && this.narrow}
                 .navigationLocked=${this.controlLocked}
                 .playerId=${this.playbackPlayer}
-                @marquee-navigate=${(event: CustomEvent<string>) => {
-                  if (event.detail === "library" || event.detail === "journal")
-                    this.selectPage(event.detail);
-                }}
+                @marquee-navigate=${this.navigateFromMenu}
                 @player-changed=${(event: CustomEvent<string>) => {
                   this.playbackPlayer = event.detail;
                 }}
@@ -500,6 +501,9 @@ export class KaleidescapeReader extends LitElement {
               ? html`<kaleidescape-library
                   .client=${this.api ?? undefined}
                   .scope=${this.scope}
+                  .sidebarAvailable=${!!this.hass && this.narrow}
+                  .navigationLocked=${this.controlLocked}
+                  @marquee-navigate=${this.navigateFromMenu}
                   .coverQueue=${this.coverSession.queue}
                   .pageCache=${this.coverSession.pages}
                   .cacheUser=${this.hass?.user?.id}
@@ -510,6 +514,7 @@ export class KaleidescapeReader extends LitElement {
                     this.activePage = "journal";
                     void this.refresh();
                   }}
+                  ><slot name="view-mode" slot="view-mode"></slot
                 ></kaleidescape-library>`
               : html`<section
                   class=${`card journal${calendarView ? " journal-calendar-mode" : ""}`}
