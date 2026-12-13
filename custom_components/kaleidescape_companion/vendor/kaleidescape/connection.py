@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import logging
 import socket
+import time
 from collections.abc import Callable, Coroutine
 from typing import TYPE_CHECKING, cast
 
@@ -26,6 +27,20 @@ _LOGGER = logging.getLogger(__name__)
 
 SEPARATOR = "\n"
 SEPARATOR_BYTES = SEPARATOR.encode("latin-1")
+
+
+def _enable_keepalive(sock: socket.socket) -> None:
+    """Have the OS drop a connection whose peer went silent for about a minute."""
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+    for name, value in (
+        ("TCP_KEEPIDLE", 30),
+        ("TCP_KEEPALIVE", 30),
+        ("TCP_KEEPINTVL", 10),
+        ("TCP_KEEPCNT", 3),
+        ("TCP_USER_TIMEOUT", 60_000),
+    ):
+        if (option := getattr(socket, name, None)) is not None:
+            sock.setsockopt(socket.IPPROTO_TCP, option, value)
 
 
 class Connection:
@@ -54,6 +69,7 @@ class Connection:
         self._writer: asyncio.StreamWriter | None = None
         self._response_handler_task: asyncio.Task | None = None
         self._reconnect_delay: float | None = None
+        self._connected_at: float = 0.0
         self._reconnect_task: asyncio.Task | None = None
         self._reconnect_enabled: bool = False
         self._pending_requests: dict[int, Request] = {}
@@ -97,6 +113,9 @@ class Connection:
         if self._state == const.STATE_CONNECTED:
             return
 
+        if self._state == const.STATE_RECONNECTING:
+            raise ConnectionError("Reconnecting to the device in the background")
+
         self._ip = ip
         self._port = port
         self._timeout = timeout
@@ -114,10 +133,12 @@ class Connection:
     async def _connect(self) -> None:
         """Connect to server."""
         try:
-            connection = asyncio.open_connection(self._ip, self._port)
-            self._reader, self._writer = await asyncio.wait_for(
-                connection, self._timeout
-            )
+            async with asyncio.timeout(self._timeout):
+                self._reader, self._writer = await asyncio.open_connection(
+                    self._ip, self._port
+                )
+                with contextlib.suppress(OSError):
+                    _enable_keepalive(self._writer.get_extra_info("socket"))
         except ConnectionError:
             # Don't allow subclasses of ConnectionError to be cast as OSErrors below
             raise
@@ -127,6 +148,7 @@ class Connection:
 
         self._response_handler_task = asyncio.create_task(self._response_handler())
 
+        self._connected_at = time.monotonic()
         self._state = const.STATE_CONNECTED
 
     async def _response_handler(self) -> None:
@@ -176,14 +198,17 @@ class Connection:
 
     async def _handle_connection_error(self, err: Exception):
         """Handle connection failures and schedule reconnect."""
-        if self._reconnect_task:
+        if self._state != const.STATE_CONNECTED:
             return
+
+        assert self._reconnect_delay is not None
+        short_lived = time.monotonic() - self._connected_at < self._reconnect_delay
 
         await self._disconnect()
 
         if self._reconnect_enabled:
             self._state = const.STATE_RECONNECTING
-            self._reconnect_task = asyncio.create_task(self._reconnect())
+            self._reconnect_task = asyncio.create_task(self._reconnect(short_lived))
         else:
             self._state = const.STATE_DISCONNECTED
 
@@ -192,28 +217,34 @@ class Connection:
         )
         self._dispatcher.send(const.STATE_DISCONNECTED)
 
-    async def _reconnect(self):
+    async def _reconnect(self, short_lived: bool):
         """Reconnect to server."""
-        assert self._reconnect_delay
+        assert self._reconnect_delay is not None
         try:
-            while self._state != const.STATE_CONNECTED:
+            if short_lived:
+                await asyncio.sleep(self._reconnect_delay)
+
+            while True:
                 try:
                     await self._connect()
+                    break
                 except ConnectionError as err:
                     _LOGGER.warning("Failed reconnect to %s with '%s'", self._ip, err)
                     await self._disconnect()
                     await asyncio.sleep(self._reconnect_delay)
-                else:
-                    self._reconnect_task = None
-                    if self._on_reconnect:
-                        try:
-                            await self._on_reconnect()
-                        except Exception:  # pylint: disable=broad-except
-                            _LOGGER.exception(
-                                "Post-reconnect callback failed for %s", self._ip
-                            )
-                    self._dispatcher.send(const.STATE_CONNECTED)
-                    _LOGGER.info("Reconnected to %s", self._ip)
+
+            writer = self._writer
+            # Cleared first so the callback can call disconnect() without cancelling itself.
+            self._reconnect_task = None
+            if self._on_reconnect:
+                try:
+                    await self._on_reconnect()
+                except Exception:  # pylint: disable=broad-except
+                    _LOGGER.exception("Post-reconnect callback failed for %s", self._ip)
+
+            if self._writer is writer:
+                self._dispatcher.send(const.STATE_CONNECTED)
+                _LOGGER.info("Reconnected to %s", self._ip)
         except Exception:  # pylint: disable=broad-except
             _LOGGER.exception("Unhandled exception in reconnect")
             raise
@@ -238,8 +269,6 @@ class Connection:
 
     async def _disconnect(self):
         """Disconnect from server."""
-        for request in self._pending_requests.values():
-            request.fail(RequestOutcomeUnknownError("Connection closed before reply"))
         if self._response_handler_task:
             self._response_handler_task.cancel()
             with contextlib.suppress(BaseException):
@@ -251,6 +280,8 @@ class Connection:
             self._writer = None
 
         self._reader = None
+        for request in self._pending_requests.values():
+            request.fail(RequestOutcomeUnknownError("Connection closed before reply"))
         self._pending_requests.clear()
 
     async def send(self, request: Request) -> Response:

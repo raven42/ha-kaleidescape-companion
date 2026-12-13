@@ -63,7 +63,7 @@ class PykOverlayTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "differs"):
                 check_pyk.reconstruct(overlay)
             patch.write_text(original)
-            # All three PRs are needed to produce the vendored runtime.
+            # All four patches are needed to produce the vendored runtime.
             last = overlay / patch_files[-1]["file"]
             last.rename(last.with_suffix(".missing"))
             with self.assertRaises(subprocess.CalledProcessError):

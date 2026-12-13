@@ -1,13 +1,10 @@
 diff --git a/kaleidescape/const.py b/kaleidescape/const.py
-index 8e29f0b..137e266 100644
+index 8e29f0b..930cbd2 100644
 --- a/kaleidescape/const.py
 +++ b/kaleidescape/const.py
-@@ -293,3 +293,14 @@ VOLUME_CAPABILITIES_MUTE_CONTROL = 2
- VOLUME_CAPABILITIES_VOLUME_FEEDBACK = 4
- VOLUME_CAPABILITIES_MUTE_FEEDBACK = 8
- VOLUME_CAPABILITIES_SET_VOLUME = 16
-+
-+# Additional documented commands
+@@ -104,3 +104,12 @@ GO_MOVIE_COVERS = "GO_MOVIE_COVERS"
+ KALEIDESCAPE_MENU_TOGGLE = "KALEIDESCAPE_MENU_TOGGLE"
+-
 +PLAY_OR_PAUSE = "PLAY_OR_PAUSE"
 +PAUSE_ON = "PAUSE_ON"
 +PAUSE_OFF = "PAUSE_OFF"
@@ -17,13 +14,13 @@ index 8e29f0b..137e266 100644
 +GO_SEARCH = "GO_SEARCH"
 +KALEIDESCAPE_MENU_ON = "KALEIDESCAPE_MENU_ON"
 +KALEIDESCAPE_MENU_OFF = "KALEIDESCAPE_MENU_OFF"
++
+ DEVICE_POWER_STATE = "DEVICE_POWER_STATE"
 diff --git a/kaleidescape/device.py b/kaleidescape/device.py
-index 941e672..603ffd8 100644
+index 335cca5..bd6592d 100644
 --- a/kaleidescape/device.py
 +++ b/kaleidescape/device.py
-@@ -310,6 +310,46 @@ class Device:
-         """Send menu toggle command."""
-         await self._send(messages.MenuToggle)
+@@ -316,2 +316,42 @@ class Device:
  
 +    async def play_or_pause(self) -> None:
 +        """Send PLAY_OR_PAUSE command."""
@@ -66,15 +63,11 @@ index 941e672..603ffd8 100644
 +        await self.cancel()
 +
      async def set_volume_capabilities(self, value: int) -> None:
-         """Send volume capabilities event."""
-         if not isinstance(value, int) or isinstance(value, bool):
 diff --git a/kaleidescape/message.py b/kaleidescape/message.py
-index 1a37dea..1c58492 100644
+index 1f5e5fc..cbb3b8a 100644
 --- a/kaleidescape/message.py
 +++ b/kaleidescape/message.py
-@@ -1506,3 +1506,57 @@ class MenuToggle(Request):
-     """Class for KALEIDESCAPE_MENU_TOGGLE messages."""
- 
+@@ -1503 +1503,55 @@ class MenuToggle(Request):
      name = const.KALEIDESCAPE_MENU_TOGGLE
 +
 +
