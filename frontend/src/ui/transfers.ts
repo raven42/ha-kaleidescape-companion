@@ -26,6 +26,9 @@ export class KaleidescapeTransfers extends LitElement {
   static styles = [
     styles,
     css`
+      :host([external-controls]) .actions[aria-label="Import and export"] {
+        display: none;
+      }
       .database-dialog {
         width: min(1100px, calc(100% - 32px));
       }
@@ -160,10 +163,7 @@ export class KaleidescapeTransfers extends LitElement {
     this.error = this.notice = "";
     this.busy();
   }
-  private async openDialog(
-    dialog: "import" | "export",
-    purchaseReview = false,
-  ) {
+  async openDialog(dialog: "import" | "export", purchaseReview = false) {
     if (this.disabled || this.working || this.pending) return;
     if (
       !this.dispatchEvent(

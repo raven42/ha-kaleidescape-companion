@@ -115,7 +115,7 @@ def _purchase_review_message(result):
     ]
     if pending or "unmatched" in reasons:
         messages.append(
-            "Open Kaleidescape Companion → Database → Reconcile purchases "
+            "Open Kaleidescape Companion → Database → Reconciliation "
             "to link saved unmatched purchases."
         )
     if reasons - {"unmatched"}:

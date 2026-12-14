@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from ..library import purchases
-from ..library.title_matching import TitleMatcher
+from ..library.purchase_evidence import PurchaseEvidence
 from .importing import parse_bundle
 from .models import JournalError, invalid, text, validate_times
 
@@ -26,7 +26,7 @@ VIEWING_MERGE_FIELDS = (
 )
 
 
-def review(db, payload, import_format, actor, *, purchase_only=False):
+def review(db, payload, import_format, actor, *, purchase_only=False, automatic=False):
     bundle = parse_bundle(payload, import_format)
     if purchase_only and (
         bundle["viewings"] or bundle["library"] or not bundle["purchases"]
@@ -61,29 +61,7 @@ def review(db, payload, import_format, actor, *, purchase_only=False):
         key = (prior["title"].casefold(), prior["purchased_on"])
         by_title_date.setdefault(key, []).append(existing_id)
     deadline = time.monotonic() + 30
-    matcher = (
-        TitleMatcher(
-            db,
-            deadline,
-            preferred_ids=(
-                {
-                    link["owner"]
-                    for link in purchase_index.values()
-                    if not link["pending"]
-                }
-                | {
-                    row[0]
-                    for row in db.execute(
-                        "SELECT id FROM library WHERE NOT EXISTS "
-                        "(SELECT 1 FROM purchase_records WHERE library_id=library.id) "
-                        "AND (purchase_price IS NOT NULL OR retail_price IS NOT NULL)"
-                    )
-                }
-            ),
-        )
-        if bundle["purchases"]
-        else None
-    )
+    matcher = PurchaseEvidence(db, deadline) if bundle["purchases"] else None
     for table, records in bundle.items():
         for record in records:
             if time.monotonic() > deadline:
@@ -112,7 +90,9 @@ def review(db, payload, import_format, actor, *, purchase_only=False):
                     )
                     continue
                 old = purchase_index.get(record["id"])
-                target, detail = purchases.propose_link(db, record, old, matcher)
+                target, detail, evidence = purchases.propose_link(
+                    db, record, old, matcher, automatic=automatic
+                )
                 row, operation = purchase_proposal(key, record, old, target, detail)
                 candidates_to_review = []
                 more_candidates = False
@@ -217,8 +197,11 @@ def review(db, payload, import_format, actor, *, purchase_only=False):
                             operation = None
                 rows.append(row)
                 if operation:
+                    row["can_match"] = old is None or old["pending"]
+                    if automatic and (old is None or old["pending"]):
+                        operation["evidence"] = evidence
                     operations[key] = operation
-                if possible or target is None or (old and old["pending"]):
+                if old is None or old["pending"] or target is None:
                     row["can_match"] = True
                     purchase_matches[key] = {
                         "record": dict(record),
@@ -384,6 +367,7 @@ def review(db, payload, import_format, actor, *, purchase_only=False):
         "operations": operations,
         "purchase_matches": purchase_matches,
         "purchase_only": purchase_only,
+        "automatic": automatic,
         "actor": actor,
         "expires": time.monotonic() + REVIEW_SECONDS,
     }
@@ -641,7 +625,25 @@ def apply(db, plan, request_id, plan_id, revision, selected, actor, pending_reco
                 "VALUES (?,?,?,?,?,?,?,?,NULL,'unmatched')",
                 (record["id"], *(record[key] for key in purchases.INVOICE_FIELDS), now),
             )
-            pending_count += cursor.rowcount
+            if cursor.rowcount:
+                pending_count += 1
+            else:
+                cursor = db.execute(
+                    "UPDATE purchase_records SET "
+                    "purchase_price=coalesce(purchase_price,?),"
+                    "retail_price=coalesce(retail_price,?) "
+                    "WHERE id=? AND library_id IS NULL "
+                    "AND ((purchase_price IS NULL AND ? IS NOT NULL) "
+                    "OR (retail_price IS NULL AND ? IS NOT NULL))",
+                    (
+                        record["purchase_price"],
+                        record["retail_price"],
+                        record["id"],
+                        record["purchase_price"],
+                        record["retail_price"],
+                    ),
+                )
+                updated += cursor.rowcount
         for key in selected:
             operation = plan["operations"][key]
             table, record = operation["table"], operation["record"]
@@ -659,6 +661,17 @@ def apply(db, plan, request_id, plan_id, revision, selected, actor, pending_reco
                         db, record, operation["target"], now, operation["old_owner"]
                     )
                 )
+                if operation["old_owner"] is None:
+                    from .purchase_repair import record_link
+
+                    record_link(
+                        db,
+                        record["id"],
+                        actor,
+                        "automatic" if plan.get("automatic") else "confirm",
+                        now,
+                        operation.get("evidence"),
+                    )
                 if operation["action"] == "new":
                     imported += 1
                 else:

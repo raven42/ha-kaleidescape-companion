@@ -242,6 +242,24 @@ def async_register_commands(hass: HomeAssistant) -> None:
         "library/purchases/summary": scoped,
         "purchases/reconcile": scoped,
         "purchases/auto_match": scoped,
+        "purchases/queue": {
+            **scoped,
+            p.Optional("origin"): str,
+            p.Optional("limit"): int,
+            p.Optional("status", default="review"): p.In(
+                ["review", "unmatched", "linked"]
+            ),
+            p.Optional("query", default=""): str,
+            p.Optional("offset", default=0): int,
+            p.Optional("purchase_id"): str,
+            p.Optional("library_id"): str,
+            p.Optional("revision"): int,
+        },
+        "purchases/targets": {
+            **scoped,
+            p.Required("query"): str,
+            p.Required("revision"): int,
+        },
         "library/viewings": {
             **scoped,
             p.Optional("focus"): str,
@@ -323,7 +341,19 @@ def async_register_commands(hass: HomeAssistant) -> None:
         "database/mutate": {**mutations, p.Required("data"): dict},
         "purchases/repair/preview": {
             **scoped,
-            p.Required("action"): p.In(["correct", "void", "reverse"]),
+            p.Optional("revision"): int,
+            p.Required("action"): p.In(
+                [
+                    "correct",
+                    "void",
+                    "reverse",
+                    "confirm",
+                    "associate",
+                    "unlink",
+                    "reject",
+                    "defer",
+                ]
+            ),
             p.Required("key"): str,
             p.Required("token"): str,
             p.Required("changes"): dict,
@@ -1176,6 +1206,21 @@ async def async_handle(
                         sort=msg.get("sort"),
                         descending=msg["descending"],
                     )
+                case "purchases/queue":
+                    result = await repository.async_purchase_queue(
+                        msg["status"],
+                        msg["query"],
+                        msg["offset"],
+                        msg.get("purchase_id"),
+                        msg.get("library_id"),
+                        msg.get("revision"),
+                        limit=msg.get("limit", 40),
+                        origin=msg.get("origin"),
+                    )
+                case "purchases/targets":
+                    result = await repository.async_purchase_targets(
+                        msg["query"], msg["revision"]
+                    )
                 case "purchases/reconcile":
                     result = await repository.async_purchase_reconciliation(user.id)
                 case "purchases/auto_match":
@@ -1183,7 +1228,12 @@ async def async_handle(
                     result = await repository.async_purchase_auto_match(library.source)
                 case "purchases/repair/preview":
                     result = await repository.async_purchase_repair_preview(
-                        msg["action"], msg["key"], msg["token"], msg["changes"], user.id
+                        msg["action"],
+                        msg["key"],
+                        msg["token"],
+                        msg["changes"],
+                        user.id,
+                        msg.get("revision"),
                     )
                 case "purchases/repair/apply":
                     result = await repository.async_purchase_repair_apply(

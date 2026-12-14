@@ -73,27 +73,33 @@ const validation: Record<string, string> = {
     "Choose a purchase window of 0–520 weeks and an artwork cache limit of 32–4096 MiB.",
 };
 
+import { adminToolbar, adminStyles } from "./admin-toolbar";
+import { ToolbarPopovers } from "./app-navigation";
+
 export class KaleidescapeSettings extends LitElement {
   static properties = {
     client: { attribute: false },
     scope: { attribute: false },
     navigationUser: { attribute: false },
+    sidebarAvailable: { type: Boolean },
+    navigationLocked: { type: Boolean },
   };
   static styles = [
     styles,
     settingsStyles,
+    ...adminStyles,
     css`
       [hidden] {
         display: none !important;
       }
       .settings-page {
         max-width: 1240px;
-        padding: 0;
-        margin: 22px auto 0;
+        padding: 0 clamp(12px, 3vw, 36px) 24px;
+        margin: 0 auto;
       }
       .settings-top {
         position: sticky;
-        top: var(--companion-sticky-top, 0px);
+        top: 0;
         z-index: 15;
         background: var(--primary-background-color, #f5f7f6);
         border-bottom: 1px solid var(--line);
@@ -101,13 +107,16 @@ export class KaleidescapeSettings extends LitElement {
         justify-content: space-between;
         gap: 20px;
         align-items: center;
-        padding: 16px 0;
-        margin-bottom: 26px;
+        padding: 8px 0;
+        margin-bottom: 16px;
       }
       .settings-top h2 {
         font-size: 30px;
         margin: 4px 0 5px;
         letter-spacing: -0.04em;
+      }
+      .settings-top[data-dirty="true"] {
+        border-bottom-color: var(--accent);
       }
       .save-status {
         color: var(--muted);
@@ -122,7 +131,7 @@ export class KaleidescapeSettings extends LitElement {
       }
       .settings-sidebar {
         position: sticky;
-        top: calc(var(--companion-sticky-top, 0px) + 132px);
+        top: 70px;
         min-width: 0;
       }
       .settings-search {
@@ -1585,189 +1594,212 @@ export class KaleidescapeSettings extends LitElement {
         return this.renderAbout();
     }
   }
+  sidebarAvailable = false;
+  navigationLocked = false;
+  private menus = new ToolbarPopovers(this);
+  focusNavigation() {
+    this.renderRoot
+      .querySelector<HTMLElement>("#app-menu-button")
+      ?.focus({ preventScroll: true });
+  }
   protected render() {
     const dirty = this.dirtyKeys;
     const ready = this.flow?.type === "form" && !!this.scope?.permissions.edit;
     const results = searchSettings(this.search);
-    return html`<section class="settings-page" aria-labelledby="settings-title">
-      <div class="settings-top">
-        <div>
-          <span class="eyebrow">Your household, your way</span>
-          <h2 id="settings-title">Settings</h2>
-          <p class="save-status" role="status">
-            ${this.loading ? "Loading settings…" : this.saving ? "Saving configuration…" : this.uncertain ? "Save result unconfirmed" : dirty.length ? `${dirty.length} unsaved ${dirty.length === 1 ? "setting" : "settings"} · save to apply` : "No unsaved configuration changes"}
-          </p>
-        </div>
-        <div class="actions">
-          <button
-            type="button"
-            ?disabled=${this.saving || this.savingCollections || this.loading || this.automationBusy || this.dashboardBusy || (!dirty.length && !this.collectionsDirty && !this.uncertain)}
-            @click=${this.reload}
+    return html`<div class="fullscreen-admin">
+      ${adminToolbar(this, this.menus, "settings", this.scope, this.sidebarAvailable, this.navigationLocked)}
+      <div class="admin-body">
+        <section class="settings-page" aria-label="Settings configuration">
+          <div
+            class="settings-top"
+            data-dirty=${!!dirty.length || this.collectionsDirty}
           >
-            Cancel changes</button
-          ><button
-            type="button"
-            class="primary"
-            @click=${this.submitForm}
-            ?disabled=${!ready || this.blocked || this.loading || this.dashboardBusy || this.automationBusy || this.savingCollections || this.collectionsDirty || !dirty.length}
-          >
-            ${this.saving ? "Saving…" : "Save settings"}
-          </button>
-        </div>
-      </div>
-      ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}
-      ${this.collectionsDirty ? html`<p class="settings-note" role="status">Save or discard Collection visibility changes before saving other settings.</p>` : nothing}
-      ${this.uncertain ? html`<p class="warning">The save result is unconfirmed. Reload settings to inspect the saved values before making another change.</p>` : nothing}
-      ${
-        ready
-          ? html`<div class="settings-layout">
-              <aside class="settings-sidebar">
-                <label class="setting-field settings-search"
-                  >Find a setting<input
-                    type="search"
-                    placeholder="Search settings…"
-                    maxlength="120"
-                    .value=${this.search}
-                    @input=${(event: Event) => {
-                      this.search = (event.target as HTMLInputElement).value;
-                      this.requestUpdate();
-                    }}
-                    @keydown=${(event: KeyboardEvent) => {
-                      if (event.key === "Escape") {
-                        this.search = "";
-                        this.requestUpdate();
-                      }
-                    }}
-                /></label>
-                <nav
-                  class="settings-tabs"
-                  role="tablist"
-                  aria-orientation="vertical"
-                  aria-label="Settings categories"
-                >
-                  ${SETTINGS_SECTIONS.map(
-                    ([key, label]) =>
-                      html`<button
-                        type="button"
-                        role="tab"
-                        id=${`settings-tab-${key}`}
-                        aria-controls=${`settings-${key}`}
-                        aria-selected=${this.tab === key}
-                        tabindex=${this.tab === key ? 0 : -1}
-                        class=${dirty.some((name) => SETTINGS_INDEX.find((field) => field.key === name)?.section === key) ? "has-changes" : ""}
-                        @click=${() => {
-                          this.search = "";
-                          void this.selectTab(key);
+            <div>
+              <p class="save-status" role="status">
+                ${this.loading ? "Loading settings…" : this.saving ? "Saving configuration…" : this.uncertain ? "Save result unconfirmed" : dirty.length ? `${dirty.length} unsaved ${dirty.length === 1 ? "setting" : "settings"} · save to apply` : "No unsaved configuration changes"}
+              </p>
+            </div>
+            <div class="actions">
+              <button
+                type="button"
+                ?disabled=${this.saving || this.savingCollections || this.loading || this.automationBusy || this.dashboardBusy || (!dirty.length && !this.collectionsDirty && !this.uncertain)}
+                @click=${this.reload}
+              >
+                Cancel changes</button
+              ><button
+                type="button"
+                class="primary"
+                @click=${this.submitForm}
+                ?disabled=${!ready || this.blocked || this.loading || this.dashboardBusy || this.automationBusy || this.savingCollections || this.collectionsDirty || !dirty.length}
+              >
+                ${this.saving ? "Saving…" : "Save settings"}
+              </button>
+            </div>
+          </div>
+          ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}
+          ${this.collectionsDirty ? html`<p class="settings-note" role="status">Save or discard Collection visibility changes before saving other settings.</p>` : nothing}
+          ${this.uncertain ? html`<p class="warning">The save result is unconfirmed. Reload settings to inspect the saved values before making another change.</p>` : nothing}
+          ${
+            ready
+              ? html`<div class="settings-layout">
+                  <aside class="settings-sidebar">
+                    <label class="setting-field settings-search"
+                      >Find a setting<input
+                        type="search"
+                        placeholder="Search settings…"
+                        maxlength="120"
+                        .value=${this.search}
+                        @input=${(event: Event) => {
+                          this.search = (
+                            event.target as HTMLInputElement
+                          ).value;
+                          this.requestUpdate();
                         }}
-                        @keydown=${(event: KeyboardEvent) => this.tabKey(event, key)}
-                      >
-                        ${label}
-                      </button>`,
-                  )}
-                </nav>
-                <label class="setting-field mobile-category"
-                  >Settings category<select
-                    .value=${this.tab}
-                    @change=${(event: Event) => {
-                      this.search = "";
-                      void this.selectTab(
-                        (event.target as HTMLSelectElement).value,
-                      );
-                    }}
-                  >
-                    ${SETTINGS_SECTIONS.map(([key, label]) => html`<option value=${key} ?selected=${this.tab === key}>${label}</option>`)}
-                  </select></label
-                >
-                <p class="settings-legend">
-                  Configuration changes apply together when you save. Sections
-                  marked “saves immediately” do not need Save settings.
-                </p>
-              </aside>
-              <div class="settings-content">
-                ${
-                  this.search.trim()
-                    ? html`<section
-                        class="settings-card search-results"
-                        aria-label="Settings search results"
-                      >
-                        <h3>Search results</h3>
-                        <p role="status">
-                          ${results.length}
-                          ${results.length === 1 ? "setting" : "settings"} found
-                        </p>
-                        ${
-                          results.length
-                            ? html`<ul>
-                                ${results.map(
-                                  (field) =>
-                                    html`<li>
-                                      <button
-                                        type="button"
-                                        @click=${() => this.findSetting(field)}
-                                      >
-                                        <span
-                                          ><strong>${field.label}</strong
-                                          ><small>${field.hint}</small></span
-                                        ><span class="scope-tag"
-                                          >${SETTINGS_SECTIONS.find(([key]) => key === field.section)?.[1]}</span
-                                        >
-                                      </button>
-                                    </li>`,
-                                )}
-                              </ul>`
-                            : html`<p>
-                                Try a feature such as journaling, artwork,
-                                receipts or calendar.
-                              </p>`
-                        }<button
-                          type="button"
-                          class="link"
-                          @click=${() => {
+                        @keydown=${(event: KeyboardEvent) => {
+                          if (event.key === "Escape") {
                             this.search = "";
                             this.requestUpdate();
-                          }}
-                        >
-                          Clear search
-                        </button>
-                      </section>`
-                    : nothing
-                }
-                <form
-                  id="companion-settings-form"
-                  novalidate
-                  @submit=${this.save}
-                  @input=${() => this.requestUpdate()}
-                  @change=${() => this.requestUpdate()}
-                  ?hidden=${!!this.search.trim()}
-                >
-                  <fieldset class="settings-fieldset" ?disabled=${this.blocked}>
-                    ${SETTINGS_SECTIONS.map(
-                      ([key, , title, description]) =>
-                        html`<section
-                          role="tabpanel"
-                          id=${`settings-${key}`}
-                          aria-labelledby=${`settings-tab-${key}`}
-                          data-settings-tab=${key}
-                          ?hidden=${this.tab !== key}
-                        >
-                          <div class="category-heading">
-                            <h2 tabindex="-1">${title}</h2>
-                            <p>${description}</p>
-                          </div>
-                          ${this.sectionContent(key)}
-                        </section>`,
-                    )}
-                  </fieldset>
-                </form>
-              </div>
-            </div>`
-          : this.loading
-            ? html`<p class="settings-note" role="status">
-                Loading your configuration and preferences…
-              </p>`
-            : nothing
-      }
-    </section>`;
+                          }
+                        }}
+                    /></label>
+                    <nav
+                      class="settings-tabs"
+                      role="tablist"
+                      aria-orientation="vertical"
+                      aria-label="Settings categories"
+                    >
+                      ${SETTINGS_SECTIONS.map(
+                        ([key, label]) =>
+                          html`<button
+                            type="button"
+                            role="tab"
+                            id=${`settings-tab-${key}`}
+                            aria-controls=${`settings-${key}`}
+                            aria-selected=${this.tab === key}
+                            tabindex=${this.tab === key ? 0 : -1}
+                            class=${dirty.some((name) => SETTINGS_INDEX.find((field) => field.key === name)?.section === key) ? "has-changes" : ""}
+                            @click=${() => {
+                              this.search = "";
+                              void this.selectTab(key);
+                            }}
+                            @keydown=${(event: KeyboardEvent) => this.tabKey(event, key)}
+                          >
+                            ${label}
+                          </button>`,
+                      )}
+                    </nav>
+                    <label class="setting-field mobile-category"
+                      >Settings category<select
+                        .value=${this.tab}
+                        @change=${(event: Event) => {
+                          this.search = "";
+                          void this.selectTab(
+                            (event.target as HTMLSelectElement).value,
+                          );
+                        }}
+                      >
+                        ${SETTINGS_SECTIONS.map(([key, label]) => html`<option value=${key} ?selected=${this.tab === key}>${label}</option>`)}
+                      </select></label
+                    >
+                    <p class="settings-legend">
+                      Configuration changes apply together when you save.
+                      Sections marked “saves immediately” do not need Save
+                      settings.
+                    </p>
+                  </aside>
+                  <div class="settings-content">
+                    ${
+                      this.search.trim()
+                        ? html`<section
+                            class="settings-card search-results"
+                            aria-label="Settings search results"
+                          >
+                            <h3>Search results</h3>
+                            <p role="status">
+                              ${results.length}
+                              ${results.length === 1 ? "setting" : "settings"}
+                              found
+                            </p>
+                            ${
+                              results.length
+                                ? html`<ul>
+                                    ${results.map(
+                                      (field) =>
+                                        html`<li>
+                                          <button
+                                            type="button"
+                                            @click=${() => this.findSetting(field)}
+                                          >
+                                            <span
+                                              ><strong>${field.label}</strong
+                                              ><small
+                                                >${field.hint}</small
+                                              ></span
+                                            ><span class="scope-tag"
+                                              >${SETTINGS_SECTIONS.find(([key]) => key === field.section)?.[1]}</span
+                                            >
+                                          </button>
+                                        </li>`,
+                                    )}
+                                  </ul>`
+                                : html`<p>
+                                    Try a feature such as journaling, artwork,
+                                    receipts or calendar.
+                                  </p>`
+                            }<button
+                              type="button"
+                              class="link"
+                              @click=${() => {
+                                this.search = "";
+                                this.requestUpdate();
+                              }}
+                            >
+                              Clear search
+                            </button>
+                          </section>`
+                        : nothing
+                    }
+                    <form
+                      id="companion-settings-form"
+                      novalidate
+                      @submit=${this.save}
+                      @input=${() => this.requestUpdate()}
+                      @change=${() => this.requestUpdate()}
+                      ?hidden=${!!this.search.trim()}
+                    >
+                      <fieldset
+                        class="settings-fieldset"
+                        ?disabled=${this.blocked}
+                      >
+                        ${SETTINGS_SECTIONS.map(
+                          ([key, , title, description]) =>
+                            html`<section
+                              role="tabpanel"
+                              id=${`settings-${key}`}
+                              aria-labelledby=${`settings-tab-${key}`}
+                              data-settings-tab=${key}
+                              ?hidden=${this.tab !== key}
+                            >
+                              <div class="category-heading">
+                                <h2 tabindex="-1">${title}</h2>
+                                <p>${description}</p>
+                              </div>
+                              ${this.sectionContent(key)}
+                            </section>`,
+                        )}
+                      </fieldset>
+                    </form>
+                  </div>
+                </div>`
+              : this.loading
+                ? html`<p class="settings-note" role="status">
+                    Loading your configuration and preferences…
+                  </p>`
+                : nothing
+          }
+        </section>
+      </div>
+    </div>`;
   }
   private renderCollections() {
     if (!this.sharedReady)

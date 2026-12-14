@@ -422,6 +422,7 @@ class DatabaseStorageTest(unittest.IsolatedAsyncioTestCase):
         groups = {group["table"]: group for group in result["groups"]}
         self.assertEqual(groups["viewings"]["key"], {"library_title_id": "id"})
         self.assertEqual(len(groups["viewings"]["items"]), 10)
+        self.assertEqual(groups["viewings"]["labels"], [library.ROWS[0]["title"]] * 10)
         self.assertTrue(groups["viewings"]["more"])
         self.assertEqual(
             groups["library_memberships"]["items"],

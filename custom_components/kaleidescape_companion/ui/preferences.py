@@ -189,6 +189,7 @@ def validate_shared(patch, previous=None):
 
 
 DATABASE_DEFAULTS = {
+    "workspace": "reconciliation",
     "limit": "fit",
     "show_system": False,
     "table": "viewings",
@@ -212,6 +213,8 @@ def validate_database(patch, previous=None):
         raise invalid("Invalid Database view options")
     if not isinstance(values["table"], str) or values["table"] not in TABLE_KEYS:
         raise invalid("Invalid Database table")
+    if values["workspace"] not in ("reconciliation", "records"):
+        raise invalid("Invalid Database workspace")
     sorts = values["sorts"]
     if not isinstance(sorts, dict) or set(sorts) - TABLE_KEYS.keys():
         raise invalid("Invalid table sort preferences")

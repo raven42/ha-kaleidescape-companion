@@ -3,7 +3,7 @@
 import unittest
 
 import test_importing as importing
-import test_library as library
+from test_purchase_email import receipt_title
 from test_receipt_parser import envelope
 
 
@@ -38,7 +38,7 @@ class ReceiptCurrencyTest(unittest.IsolatedAsyncioTestCase):
             with self.subTest(name=name):
                 rows = "".join(
                     '<tr><td><a href="/movie-store/movie/details/'
-                    f'{case * 10 + index + 1}">{library.ROWS[index]["title"]}</a></td>'
+                    f'{case * 10 + index + 1}">{receipt_title(index)}</a></td>'
                     f"<td><s>$19.99</s> {paid or ''}</td></tr>"
                     for index, paid in enumerate(prices)
                 )
@@ -73,7 +73,7 @@ class ReceiptCurrencyTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(saved), len(prices))
                 by_title = {row["title"]: row for row in saved}
                 for index, paid in enumerate(prices):
-                    row = by_title[library.ROWS[index]["title"]]
+                    row = by_title[receipt_title(index)]
                     self.assertTrue(row["library_id"])
                     self.assertEqual(row["purchase_price"], paid if selected else None)
 
@@ -84,8 +84,8 @@ class ReceiptCurrencyTest(unittest.IsolatedAsyncioTestCase):
                 members = "".join(
                     '<tr><td><a href="/movie-store/movie/details/'
                     f'{1000 + index * 10 + n}">'
-                    f"{row['title']}</a></td><td>Included</td></tr>"
-                    for n, row in enumerate(library.ROWS[:2])
+                    f"{receipt_title(n)}</a></td><td>Included</td></tr>"
+                    for n in range(2)
                 )
                 html = (
                     f"<div>Order ID bundle-{index}</div><table>"

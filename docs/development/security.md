@@ -135,29 +135,28 @@ being saved for administrator review; the heuristic is not proof of identity and
 does not repair existing duplicates. The administrator-only import review shows
 up to five possible existing invoices and their Library associations; it does
 not select a possible duplicate for import automatically, even after a Library
-match is chosen. Unique proposed matches are applied without human review and
-are not proof of identity. Completed Library scans and the administrator's
-Auto-match purchases action can link unambiguous unlinked purchases using exact
-Store-link or title/year evidence without changing invoice fields; identity
-repair barriers and explicit unlink repairs remain protected. An administrator
-can reconcile saved unmatched purchases while recording remains active; choices
-are actor- and revision-bound and require an available scanned Library entry.
-Match results include only cached artwork keys; cover images use the existing
-authenticated Library artwork endpoint. HA automation traces and action
-responses may contain private invoice data and need appropriate access controls.
-Public store refresh may fill a missing retail price, but never a purchase
-price. The missing purchase information sensor exposes its count and bounded
-movie names to HA entity readers. Its Library filter and purchase editing are
-limited to administrators. The administrator's Advanced movie details include
-bounded group-wide purchase history and row tokens. Reader version responses
-contain neither those records nor their tokens. A purchase linked to one group
-member is not proof of a particular format. The group editor validates the
-administrator, group snapshot, receipt ownership and actor-bound request ID.
-Receipt corrections use the revision-bound repair workflow and atomically
-include matching manual group values and unavailable flags in reversible
-evidence. Group-only changes use the same snapshot and retry safeguards. Store
-links accept only recognized official Store hosts and paths, use HTTPS and
-`noopener noreferrer`, and are never fetched automatically.
+match is chosen. Receipt automation, full scans and batch auto-match require a
+unique compatible movie group supported by title or bound Store evidence. Only
+an explicit reviewed operation can confirm, replace or remove an existing link.
+The private queue and version search recheck the current HA administrator and
+dataset after the worker returns. Rejections persist per invoice and scanned
+source group. Repair history, prices and order data use the existing
+administrator-only projections. Match results include only cached artwork keys;
+cover images use the existing authenticated Library artwork endpoint. HA
+automation traces and action responses may contain private invoice data and need
+appropriate access controls. Public store refresh may fill a missing retail
+price, but never a purchase price. The missing purchase information sensor
+exposes its count and bounded movie names to HA entity readers. Its Library
+filter and purchase editing are limited to administrators. The administrator's
+Advanced movie details include bounded group-wide purchase history and row
+tokens. Reader version responses contain neither those records nor their tokens.
+A purchase linked to one group member is not proof of a particular format. The
+group editor validates the administrator, group snapshot, receipt ownership and
+actor-bound request ID. Receipt corrections use the revision-bound repair
+workflow and atomically include matching manual group values and unavailable
+flags in reversible evidence. Group-only changes use the same snapshot and retry
+safeguards. Store links accept only recognized official Store hosts and paths,
+use HTTPS and `noopener noreferrer`, and are never fetched automatically.
 
 When HA automations are available, Companion installs missing packaged
 blueprints through HA's blueprint manager. It does not create or enable an

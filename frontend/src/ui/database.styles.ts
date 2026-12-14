@@ -2,6 +2,67 @@
 import { css } from "lit";
 
 export const databaseStyles = css`
+  .fullscreen-admin .database {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    background: transparent;
+  }
+  .database .entries-header,
+  .database .entries-footer {
+    position: relative;
+    border-radius: 0;
+    flex: none;
+    z-index: 2;
+  }
+  .database .entries-header {
+    z-index: 3;
+  }
+  .database .entries-layout {
+    height: auto;
+    min-height: 0;
+    flex: 1;
+  }
+  .database .database-filters[hidden] {
+    display: none;
+  }
+  .workspaces {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-block-end: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .workspaces button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--secondary-background-color);
+  }
+  .admin-tools {
+    display: grid;
+  }
+  .records-back {
+    display: none;
+  }
+  @container (max-width:700px) {
+    .database .entries-layout {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .database .entries-layout[data-selected="true"] .entries-list,
+    .database .entries-layout[data-selected="false"] .entries-detail {
+      display: none;
+    }
+    .records-back {
+      display: block;
+    }
+  }
   .database {
     overflow: visible;
     margin-top: 24px;
@@ -106,9 +167,6 @@ export const databaseStyles = css`
   .database-references small {
     color: var(--muted);
   }
-  .database-options-button {
-    margin-left: 0;
-  }
   .database-filters select {
     width: auto;
     max-width: 250px;
@@ -197,14 +255,6 @@ export const databaseStyles = css`
     }
     .system-table-picker select {
       min-height: 44px;
-    }
-    .database-options-button {
-      position: sticky;
-      right: 0;
-      margin-left: auto;
-      background: var(--surface);
-      z-index: 1;
-      box-shadow: -8px 0 8px var(--surface);
     }
   }
 `;

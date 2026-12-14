@@ -236,8 +236,7 @@ export class KaleidescapeReader extends LitElement {
   };
   private navigateAndFocus(page: "now-playing" | "library" | "journal") {
     this.selectPage(page);
-    if (this.activePage === page)
-      void focusPageNavigation(this, page, `reader-${page}`);
+    if (this.activePage === page) void focusPageNavigation(this, page);
   }
   protected render() {
     if (!this.scope)

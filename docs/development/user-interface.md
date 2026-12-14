@@ -16,11 +16,9 @@ presentation preference. Toggling updates management controls and navigation in
 place, retaining the open menu, search, selection and page position. Leaving
 Advanced from Database or Settings opens the configured household landing page.
 A Library search using a maintenance filter reloads its results when Basic
-removes that filter. Now Playing, Library and Journal fill the available
-viewport and share application menu navigation. HA's custom-panel host reserves
-the phone's safe area around all three views. Their toolbars and footers sit
-inside that space. Administrators can reach the Basic/Advanced switch in these
-views. Database and Settings use the Companion header.
+removes that filter. All five views fill the available viewport and use the same
+application menu and compact logo. HA's custom-panel host reserves the phone's
+safe area. Administrators can reach the Basic/Advanced switch in More.
 
 Backend HA permissions remain authoritative.
 
@@ -111,22 +109,23 @@ Bundled history does not describe an operator's local edits.
 
 ## Database and per-title management
 
-Database shows Viewings, Sessions, Library and Purchases by default. Options
-exposes protected system tables in a grouped picker and fixed, viewport-fitted
-or incrementally loaded All rows. Its entry list and details have separate
-keyboard-scrollable regions, with a shared footer showing row range, total,
-selection count and First/Previous/Next navigation. Library and artwork rows can
-preview authenticated cached covers; relationship links open the referenced row.
+Database opens in Reconciliation for a new profile. Records shows Viewings,
+Sessions, Library and Purchases. More → Database options exposes protected
+system tables in a grouped picker and fixed, viewport-fitted or incrementally
+loaded All rows. Its entry list and details have separate keyboard-scrollable
+regions, with a shared footer showing row range, total, selection count and
+First/Previous/Next navigation. Library and artwork rows can preview
+authenticated cached covers; relationship links open the referenced row.
 Protected records remain read-only.
 
-**Reconcile purchases** loads unmatched purchases already saved in the database.
-Review starts with no purchases selected; unresolved purchases appear first and
-**Match title…** selects an available Library movie. The review and match picker
-use cached covers when available. Review search, 25/100/500-row pages and
-selection across pages help manage larger sets. Purchase reconciliation remains
-available while automatic recording is enabled; general Merge Import requires
-recording disabled. See [data management](data-management.md) for revision
-checks, conflict preservation, limits and retry behavior.
+Reconciliation has an invoice list and association inspector, with a single
+detail pane and Back on phones. Search, status counts and version-specific
+Library search support reviewing historical and pending links. More exposes
+Database options, imports, export and cleanup. Purchases support fixed page
+sizes or All with incremental loading. Settings retains category navigation,
+search and cross-category drafts. Native changes use the sticky Save/Cancel
+controls. Personal display settings continue saving immediately. See
+[data management](data-management.md#purchase-reconciliation).
 
 The administrator's Library metadata dialog separates **Scraper Sources**,
 **Field Mapping** and **History**. Refresh searches the selected source even if

@@ -239,6 +239,35 @@ class BackendTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["result"], {"matched_count": 2})
             match.assert_awaited_once_with(self.entry.runtime_data.library.source)
 
+    async def test_private_purchase_workspace_rechecks_access_after_worker_reads(self):
+        viewer = SimpleNamespace(id="reader", is_active=True, is_admin=False)
+        for endpoint, method, fields in (
+            ("purchases/queue", "async_purchase_queue", {}),
+            (
+                "purchases/targets",
+                "async_purchase_targets",
+                {"query": "Fictional", "revision": 1},
+            ),
+        ):
+            with self.subTest(endpoint=endpoint):
+                self.admin.is_admin = True
+
+                async def revoked(*args, **kwargs):
+                    self.admin.is_admin = False
+                    return {"result": "private fictional invoice"}
+
+                with patch.object(
+                    self.entry.runtime_data.repository, method, side_effect=revoked
+                ) as read:
+                    denied = await self.call(
+                        endpoint, user=viewer, **self.scope, **fields
+                    )
+                    self.assertEqual(denied["code"], "unauthorized")
+                    read.assert_not_awaited()
+                    denied = await self.call(endpoint, **self.scope, **fields)
+                    self.assertEqual(denied["code"], "unauthorized")
+                    self.assertNotIn("private fictional invoice", str(denied))
+
     async def test_purchase_repair_requires_and_rechecks_admin(self):
         user = SimpleNamespace(id="viewer", is_active=True, is_admin=False)
         arguments = {

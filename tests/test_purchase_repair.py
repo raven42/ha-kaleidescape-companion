@@ -129,7 +129,8 @@ class PurchaseRepairTest(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(
                     db.execute(
-                        "SELECT count(*) FROM purchase_repair_events"
+                        "SELECT count(*) FROM purchase_repair_events "
+                        "WHERE operation='void'"
                     ).fetchone()[0],
                     1,
                 )
@@ -247,9 +248,10 @@ class PurchaseRepairTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(sqlite3.IntegrityError):
                 db.execute("DELETE FROM purchase_repair_events")
             db.rollback()
-            return db.execute("SELECT actor_id FROM purchase_repair_events").fetchone()[
-                0
-            ]
+            return db.execute(
+                "SELECT actor_id FROM purchase_repair_events WHERE request_id=?",
+                (request,),
+            ).fetchone()[0]
 
         self.assertEqual(await self.repository._call(inspect), "admin")
 
@@ -270,8 +272,14 @@ class PurchaseRepairTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             (await self.repository.async_inspect("purchase_records"))["items"][0], row
         )
+        events = (await self.repository.async_inspect("purchase_repair_events"))[
+            "items"
+        ]
+        self.assertEqual(len(events), 1)
+        self.assertNotEqual(events[0]["request_id"], request)
         self.assertEqual(
-            (await self.repository.async_inspect("purchase_repair_events"))["total"], 0
+            json.loads(events[0]["after_library"])["association_review"]["kind"],
+            "confirm",
         )
 
         def unblock():

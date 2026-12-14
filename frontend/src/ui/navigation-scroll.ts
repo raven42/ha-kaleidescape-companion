@@ -10,6 +10,10 @@ export class NavigationScroll {
   ) {}
 
   private container(): HTMLElement {
+    const settings = this.host.shadowRoot
+      ?.querySelector("kaleidescape-settings")
+      ?.shadowRoot?.querySelector<HTMLElement>(".admin-body");
+    if (settings) return settings;
     let node: Element | null = this.host;
     while (node) {
       const parent: Element | null =

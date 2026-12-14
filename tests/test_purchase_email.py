@@ -27,6 +27,11 @@ def invoice(*items):
     }
 
 
+def receipt_title(index):
+    row = library.ROWS[index]
+    return f"{row['title']} ({row['year']})"
+
+
 def movie(title, **kwargs):
     return {
         "title": title,
@@ -61,7 +66,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
         from test_receipt_parser import MIXED_PRICE_HTML, MIXED_PRICE_TEXT, envelope
 
         await self.seed_library()
-        first, second = library.ROWS[0]["title"], library.ROWS[1]["title"]
+        first, second = receipt_title(0), receipt_title(1)
         body = MIXED_PRICE_TEXT.replace("Fictional Voyage", first).replace(
             "Second Film", second
         )
@@ -91,7 +96,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
         from test_receipt_parser import SINGLE_PRICE_HTML, envelope
 
         target = await self.seed_library()
-        title = library.ROWS[0]["title"]
+        title = receipt_title(0)
         body = SINGLE_PRICE_HTML.replace("Fictional Voyage", title)
         partial = envelope(body.replace("<td>$18.00</td></tr>", "<td></td></tr>", 1))
         await self.repository.async_purchase_email(partial)
@@ -138,7 +143,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(normalize(email)[0]["href"], "/movie-store/movie/details/999")
 
     async def test_unmatched_receipt_is_saved_then_linked_after_library_sync(self):
-        email = invoice(movie(library.ROWS[0]["title"]))
+        email = invoice(movie(receipt_title(0)))
         result = await self.repository.async_purchase_email(email)
         self.assertEqual(result["status"], "needs_review")
         rows = (await self.repository.async_inspect("purchase_records"))["items"]
@@ -225,37 +230,79 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
             (record["purchase_price"], record["retail_price"]), ("$9.99", "$19.99")
         )
 
-    async def test_automatic_match_uses_a_confirmed_identical_store_link(self):
-        first = movie(library.ROWS[0]["title"], href="/movie-store/movie/details/123")
-        first_invoice = invoice(first)
-        await self.seed_library()
-        await self.repository.async_purchase_email(first_invoice)
-        later_invoice = invoice(
-            movie(
-                "A Different Receipt Name",
-                href="https://store.kaleidescape.com/movie-store/movie/details/123",
-            )
+    async def test_numeric_store_link_requires_independently_bound_metadata(self):
+        target = await self.seed_library()
+        original = library.ROWS[0]
+        remake = {
+            **original,
+            "source_handle": "another-release",
+            "source_group": "another-release",
+            "year": 1991,
+        }
+        await self.repository.async_library_catalog(
+            library.ORIGIN, [original, remake], {}
         )
-        later_invoice.update(order_id="ORDER-2", purchased_on="2021-01-02")
-        await self.repository.async_purchase_email(later_invoice)
-        before = (await self.repository.async_inspect("purchase_records"))["items"]
-        self.assertEqual(sum(row["library_id"] is None for row in before), 1)
-        self.assertEqual(
-            await self.repository.async_purchase_auto_match(library.SOURCE),
-            {"matched_count": 1},
-        )
-        after = (await self.repository.async_inspect("purchase_records"))["items"]
-        self.assertEqual(len({row["library_id"] for row in after}), 1)
-        self.assertEqual({row["order_id"] for row in after}, {"ORDER-1", "ORDER-2"})
+        path = "/movie-store/movie/details/123"
+        email = invoice(movie(library.ROWS[0]["title"], href=path))
+        await self.repository.async_purchase_email(email)
+
+        async def bind(provider_id, year=2025):
+            def write():
+                db = self.repository._db()
+                with db:
+                    db.execute(
+                        "UPDATE library SET enrichment=? WHERE id=?",
+                        (
+                            json.dumps(
+                                {
+                                    "matches": {
+                                        "kaleidescape": {"provider_id": provider_id}
+                                    },
+                                    "kaleidescape": {
+                                        "provider_id": "edition-42",
+                                        "year": year,
+                                        "title": library.ROWS[0]["title"],
+                                        "url": "https://www.kaleidescape.com" + path,
+                                    },
+                                }
+                            ),
+                            target,
+                        ),
+                    )
+
+            await self.repository._call(write)
+
+        await bind("other-edition")
         self.assertEqual(
             await self.repository.async_purchase_auto_match(library.SOURCE),
             {"matched_count": 0},
         )
+        await bind("edition-42", 1980)
+        self.assertEqual(
+            await self.repository.async_purchase_auto_match(library.SOURCE),
+            {"matched_count": 0},
+        )
+        await bind("edition-42")
+        self.assertEqual(
+            await self.repository.async_purchase_auto_match(library.SOURCE),
+            {"matched_count": 1},
+        )
+        item = (await self.repository.async_inspect("purchase_records"))["items"][0]
+        self.assertEqual(item["library_id"], target)
+        later = invoice(movie("A Different Receipt Name", href=path))
+        later.update(order_id="ORDER-2", purchased_on="2021-01-02")
+        await self.repository.async_purchase_email(later)
+        self.assertEqual(
+            await self.repository.async_purchase_auto_match(library.SOURCE),
+            {"matched_count": 0},
+        )
+        rows = (await self.repository.async_inspect("purchase_records"))["items"]
+        self.assertIsNone(
+            next(r for r in rows if r["order_id"] == "ORDER-2")["library_id"]
+        )
 
     async def test_automatic_match_keeps_conflicting_manual_prices_unlinked(self):
-        await self.repository.async_purchase_email(
-            invoice(movie(library.ROWS[0]["title"]))
-        )
+        await self.repository.async_purchase_email(invoice(movie(receipt_title(0))))
         target = await self.seed_library()
 
         # Restore the unlinked state to exercise the manual match against existing data.
@@ -322,7 +369,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
         )
 
         target = await self.seed_library()
-        item = normalize(invoice(movie(library.ROWS[0]["title"])))[0]
+        item = normalize(invoice(movie(receipt_title(0))))[0]
         keys = (
             "id",
             "title",
@@ -374,7 +421,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_single_import_replay_conflict_and_serialized_json(self):
         await self.seed_library()
-        email = invoice(movie(library.ROWS[0]["title"]))
+        email = invoice(movie(receipt_title(0)))
         result = await self.repository.async_purchase_email(json.dumps(email))
         self.assertEqual((result["status"], result["imported_count"]), ("imported", 1))
         again = await self.repository.async_purchase_email(email)
@@ -399,7 +446,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
             "Set",
             purchase_price="$10.00",
             retail_price="$12.01",
-            included_titles=[{"title": library.ROWS[0]["title"]}, {"title": "Missing"}],
+            included_titles=[{"title": receipt_title(0)}, {"title": "Missing"}],
         )
         email = invoice(item)
         records = normalize(email)
@@ -433,7 +480,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_no_response_mode_still_saves_receipt(self):
         await self.seed_library()
-        email = invoice(movie(library.ROWS[0]["title"]), movie("Missing"))
+        email = invoice(movie(receipt_title(0)), movie("Missing"))
         result = await self.repository.async_purchase_email(email, allow_partial=False)
         self.assertEqual(result["status"], "needs_review")
         self.assertEqual(result["imported_count"], 1)
@@ -453,7 +500,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
         await self.repository._call(
             lambda: fill_retail_price(self.repository._db(), target, "$25.00")
         )
-        email = invoice(movie(library.ROWS[0]["title"], retail_price=None))
+        email = invoice(movie(receipt_title(0), retail_price=None))
         await self.repository.async_purchase_email(email)
         await self.repository._call(
             lambda: fill_retail_price(self.repository._db(), target, "$99.00")
@@ -481,7 +528,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
             {"purchased_on": "2020-01-02", "purchase_price": "$5.00"},
         )
         result = await self.repository.async_purchase_email(
-            invoice(movie(library.ROWS[0]["title"]))
+            invoice(movie(receipt_title(0)))
         )
         self.assertEqual(result["status"], "needs_review")
         self.assertEqual(result["issues"][0]["reason"], "conflict")
@@ -516,9 +563,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
             review["snapshot"],
             {"purchased_on": "2020-01-02", "purchase_price": "$9.99"},
         )
-        await self.repository.async_purchase_email(
-            invoice(movie(library.ROWS[0]["title"]))
-        )
+        await self.repository.async_purchase_email(invoice(movie(receipt_title(0))))
         raw = await self.repository._call(
             lambda: (
                 self.repository._db()
@@ -544,14 +589,12 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
             review["snapshot"],
             {"purchased_on": "2020-01-02", "purchase_price": "$5.00"},
         )
-        email = invoice(
-            movie(library.ROWS[0]["title"]), movie(library.ROWS[1]["title"])
-        )
+        email = invoice(movie(receipt_title(0)), movie(receipt_title(1)))
         result = await self.repository.async_purchase_email(email)
         self.assertEqual(result["status"], "needs_review")
         self.assertEqual(result["imported_count"], 1)
         self.assertEqual(result["issues"][0]["reason"], "conflict")
-        self.assertEqual(result["review_records"][0]["title"], library.ROWS[0]["title"])
+        self.assertEqual(result["review_records"][0]["title"], receipt_title(0))
         rows = (await self.repository.async_inspect("library"))["items"]
         self.assertEqual(
             next(row for row in rows if row["id"] == target)["purchase_price"], "$5.00"
@@ -575,7 +618,12 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
                     }
                 )
         await self.repository.async_library_catalog(library.ORIGIN, rows, {})
-        email = invoice(*(movie(f"Fictional film {index}") for index in range(96)))
+        email = invoice(
+            *(
+                movie(f"Fictional film {index}" + (" (2000)" if index < 90 else ""))
+                for index in range(96)
+            )
+        )
         result = await self.repository.async_purchase_email(email)
         self.assertEqual(result["status"], "needs_review")
         self.assertEqual(result["imported_count"], 90)
@@ -615,7 +663,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
         from custom_components.kaleidescape_companion.core.importing import parse_bundle
 
         await self.seed_library()
-        original = invoice(movie(library.ROWS[1]["title"]))
+        original = invoice(movie(receipt_title(1)))
         first = await self.repository.async_purchase_email(original)
         self.assertEqual(first["status"], "imported")
         self.assertEqual(
@@ -623,7 +671,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
             "unchanged",
         )
         enriched = invoice(
-            movie(library.ROWS[1]["title"], href="/movie-store/movie/details/123")
+            movie(receipt_title(1), href="/movie-store/movie/details/123")
         )
         result = await self.repository.async_purchase_email(enriched)
         self.assertEqual(result["status"], "needs_review")
@@ -646,7 +694,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_changed_receipt_evidence_is_held_for_review(self):
         await self.seed_library()
-        title = library.ROWS[1]["title"]
+        title = receipt_title(1)
         base = invoice(movie(title))
         self.assertEqual(
             (await self.repository.async_purchase_email(base))["status"], "imported"
@@ -666,7 +714,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_link_enrichment_without_order_does_not_double_count(self):
         await self.seed_library()
-        title = library.ROWS[1]["title"]
+        title = receipt_title(1)
         original = {**invoice(movie(title)), "order_id": None}
         first = await self.repository.async_purchase_email(original)
         self.assertEqual(first["status"], "imported")
@@ -709,7 +757,7 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_or_unreconciled_rejected_without_write(self):
         await self.seed_library()
         for email in (
-            invoice(movie(library.ROWS[0]["title"], purchase_price="-$5.00")),
+            invoice(movie(receipt_title(0), purchase_price="-$5.00")),
             {**invoice(movie("A")), "prices_reconciled": False},
             invoice(movie("A"), movie("A")),
         ):

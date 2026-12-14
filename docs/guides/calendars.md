@@ -88,8 +88,8 @@ Watched status, device collections or playback.
 If the calendar is unavailable, queued work waits for it. A failed or timed-out
 call that may have reached the provider becomes uncertain and is not retried
 automatically. Inspect the real calendar first. Administrators can review
-publication receipts under **Database → Options → Show system tables →
-calendar_publications**; these records are read-only.
+publication receipts under **Database → Records → More → Database options → Show
+system tables → calendar_publications**; these records are read-only.
 
 ## Export existing completed history
 

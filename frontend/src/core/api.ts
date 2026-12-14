@@ -303,6 +303,7 @@ export interface DatabaseReferenceGroup {
   table: string;
   key: Record<string, string>;
   items: Record<string, string | number>[];
+  labels?: string[];
   more: boolean;
 }
 export interface DatabasePage {
@@ -749,14 +750,97 @@ export interface ImportReviewRow {
   conflicts: string[];
   reason: string;
 }
+export type PurchaseQueueStatus = "review" | "linked" | "unmatched";
+export type AssociationAction =
+  "confirm" | "associate" | "unlink" | "reject" | "defer";
+export interface PurchaseTarget {
+  id: string;
+  title: string;
+  year: number | null;
+  source_id: string;
+  source_group: string;
+  source_handle: string;
+  edition: string | null;
+  directors: string[];
+  runtime_minutes: number | null;
+  artwork_key: string | null;
+  available: number;
+}
+export interface QueueInvoice {
+  id: string;
+  title: string;
+  purchased_on: string | null;
+  purchase_price: string | null;
+}
+export interface PurchaseQueue {
+  items: (QueueInvoice & {
+    library_title: string | null;
+    library_year: number | null;
+    needs_review: boolean;
+    reason: string;
+  })[];
+  counts: Record<PurchaseQueueStatus, number>;
+  revision: number;
+  offset: number;
+  limit: number;
+  detail: null | {
+    record: QueueInvoice & {
+      library_id: string | null;
+      retail_price: string | null;
+      order_id: string | null;
+      href: string | null;
+    };
+    token: string;
+    kind: string;
+    reason: string;
+    origin: string;
+    release_year: number | null;
+    needs_review: boolean;
+    current: PurchaseTarget | null;
+    suggested: PurchaseTarget | null;
+    alternatives?: PurchaseTarget[];
+    more_history: boolean;
+    history: {
+      request_id: string;
+      actor_id: string;
+      operation: string;
+      decision: string | null;
+      occurred_at: string;
+      previous: string | null;
+      destination: string | null;
+      reviewed_title: string | null;
+      evidence: string | null;
+      reverses: string | null;
+    }[];
+  };
+}
+export interface PurchaseQueueFilter {
+  origin?: string;
+  limit?: number;
+  status: PurchaseQueueStatus;
+  query: string;
+  offset: number;
+  purchase_id?: string;
+  library_id?: string;
+  revision?: number;
+}
 export interface PurchaseRepairReview {
   plan_id: string;
   revision: number;
-  action: "correct" | "void" | "reverse";
+  action: "correct" | "void" | "reverse" | AssociationAction;
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
   before_library: Record<string, unknown> | null;
   after_library: Record<string, unknown> | null;
+  reversal_of?: string | null;
+  warnings?: string[];
+  projections?: {
+    id: string;
+    title: string;
+    year: number | null;
+    before: unknown;
+    after: unknown;
+  }[];
   totals_change: { source_id: string; before: unknown; after: unknown }[];
   expires_in: number;
 }
@@ -1875,7 +1959,10 @@ export class JournalClient {
     key: Record<string, unknown>,
     token: string,
     revision: number,
-  ): Promise<{ groups: DatabaseReferenceGroup[] }> {
+  ): Promise<{
+    groups: DatabaseReferenceGroup[];
+    outgoing_labels?: Record<string, string>;
+  }> {
     return this.call({
       type: `${DOMAIN}/database/referenced_by`,
       ...scopeFields(scope),
@@ -2018,6 +2105,28 @@ export class JournalClient {
     );
     return JSON.parse(await blob.text()) as ImportReview;
   }
+  purchaseQueue(
+    scope: Scope,
+    filters: PurchaseQueueFilter,
+  ): Promise<PurchaseQueue> {
+    return this.call({
+      ...scopeFields(scope),
+      type: `${DOMAIN}/purchases/queue`,
+      ...filters,
+    });
+  }
+  purchaseTargets(
+    scope: Scope,
+    query: string,
+    revision: number,
+  ): Promise<{ items: PurchaseTarget[]; more: boolean }> {
+    return this.call({
+      ...scopeFields(scope),
+      type: `${DOMAIN}/purchases/targets`,
+      query,
+      revision,
+    });
+  }
   autoMatchPurchases(scope: Scope): Promise<{ matched_count: number }> {
     return this.call({
       type: `${DOMAIN}/purchases/auto_match`,
@@ -2036,10 +2145,12 @@ export class JournalClient {
     key: string,
     token: string,
     changes: Record<string, unknown>,
+    revision?: number,
   ): Promise<PurchaseRepairReview> {
     return this.call({
       ...scopeFields(scope),
       type: `${DOMAIN}/purchases/repair/preview`,
+      ...(revision === undefined ? {} : { revision }),
       action,
       key,
       token,

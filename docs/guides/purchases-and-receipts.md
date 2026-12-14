@@ -51,9 +51,9 @@ mailbox for the first check; **Run actions** alone lacks the trigger fields.
 ## Check what was saved
 
 After a matching receipt arrives, inspect the automation trace's
-`purchase_import` response and Companion **Database → Purchases**. The response
-distinguishes imported, updated, unchanged and pending counts plus review
-issues. `needs_review` does not mean nothing was saved: valid matched and
+`purchase_import` response and Companion **Database → Records → Purchases**. The
+response distinguishes imported, updated, unchanged and pending counts plus
+review issues. `needs_review` does not mean nothing was saved: valid matched and
 unmatched items can be retained while other fields or items require attention.
 
 Unselected fields are not stored. A missing selected date remains unknown;
@@ -64,25 +64,33 @@ performed. A set's price may be allocated across its included movies as an
 estimate, not as evidence of itemized charges.
 
 Fewer identity fields can make distinct purchases harder to distinguish. A
-unique title match is a proposal, not independently verified movie identity;
-review representative saved results, especially repeats, sets and editions.
-Numeric Store IDs and local Library handles are different identifiers.
+unique title match creates a provisional association; review representative
+saved results, especially repeats, sets and editions. Numeric Store IDs and
+local Library handles are different identifiers.
 
 ## Reconcile saved unmatched purchases
 
-1. Enable and scan the intended Library, then open **Database → Reconcile
-   purchases** as administrator in Advanced view.
-2. Review the unlinked records, which start unchecked. Choose **Match title…**
-   for an unresolved row and identify the correct available movie by title,
-   year, director and versions. **Clear match** returns a row to unresolved.
-3. Select only the verified matched rows. Inspect the proposed changes and
-   choose **Apply N selected changes**.
+1. In Advanced view, open **Database → Reconciliation**. Use **Needs review**
+   for questionable matches, **Awaiting Library** for purchases waiting for a
+   match, or **Linked** to check a saved association. Search by title, order or
+   date.
+2. Select the receipt. Compare its date and prices with the current and
+   suggested movies. Search Library versions to find the correct release and
+   edition. **Review link** lets you move the invoice directly to that version.
+3. Check the old and new association, purchase summaries and totals, then
+   confirm and apply. **Confirm current link** records your approval. **Unlink
+   purchase** retains the full invoice. **Reject suggestion** protects against
+   that movie being chosen again for this invoice. **Defer review** keeps the
+   decision open until you return to it.
 
-This reads saved purchases directly; no JSON from an email trace is needed, and
-automatic recording may stay enabled. Choosing a match changes the review until
-you apply it. Unmatched rows cannot be selected for application, and
-reconciliation does not create a new Library movie. A changed database or review
-requires a fresh review.
+A unique matching title can link provisionally even when the receipt has no
+release year. If a later scan discovers a remake, the current link stays in
+place. Open **Needs review** to compare the matching releases, confirm the
+current link or choose another release. Older links with uncertain origins stay
+available for inspection. The inspector's repair history lets you open a
+decision in Records and review a reversal. **More → Database options** sets the
+number of purchases per page. Choose **All** to load more purchases as you
+scroll.
 
 ## Duplicates, corrections and reversals
 
@@ -100,16 +108,16 @@ the movie from missing-purchase checks without erasing stored values. Existing
 populated fields are not silently overwritten by a new receipt.
 
 To correct an invoice's title, date, prices, transaction ID or Store link, open
-**Database → Purchases**, select it and choose **Edit entry**. Review the
-before/after receipt, associations and recalculated totals, then confirm. Its
-Library association is read-only in that correction dialog. Identity collisions
-are rejected and prior identities remain replay barriers.
+**Database → Records → Purchases**, select it and choose **Edit entry**. Review
+the before/after receipt, associations and recalculated totals, then confirm.
+Its Library association is read-only in that correction dialog. Identity
+collisions are rejected and prior identities remain replay barriers.
 
-**Database → Options → Show system tables → Purchase repair history** exposes
-the retained correction evidence. Select an event and use **Review reversal** to
-inspect a proposed reversal before confirming. A changed record or reserved
-identity, unavailable destination or already reversed event can block reversal;
-do not treat it as an unconditional undo.
+**Database → Records → More → Database options → Show system tables → Purchase
+repair history** exposes the retained correction evidence. Select an event and
+use **Review reversal** to inspect a proposed reversal before confirming. A
+changed record or reserved identity, unavailable destination or already reversed
+event can block reversal; do not treat it as an unconditional undo.
 
 ## Troubleshoot and retry
 
