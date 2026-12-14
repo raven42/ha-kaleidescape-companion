@@ -1,34 +1,16 @@
 {
-  "commit": "2d3861466ed2e1135af26a8493311232318782f5",
-  "archive_sha256": "be1dc9974b518907fd5b0032ef964a7918e82719408b015731e7f7d8f9dded32",
+  "commit": "8437b1ea0c3cd66cfd97fdc9dc87ccd1be70f041",
+  "archive_sha256": "fb8b558a632ad446f4f7a9c02aefb6d9e7ca43f2b284cb126b50d6be5db2bb2d",
   "paths": [
     "kaleidescape",
     "LICENSE"
   ],
   "patches": [
     {
-      "file": "0001-connection-robustness.patch",
-      "branch": "integration/combined-prs",
-      "commit": "42e855dd1de796254ca3dfa032c7d9bbd710df0b",
-      "scope": "connection robustness"
-    },
-    {
-      "file": "0002-request-routing.patch",
-      "branch": "integration/combined-prs",
-      "commit": "03ec0985791cdfcffc2774feafdbd37fa32f4985",
-      "scope": "request routing"
-    },
-    {
-      "file": "0003-documented-commands.patch",
-      "branch": "integration/combined-prs",
-      "commit": "bcc9da18492727ba22492a020e0eb53803f2ea09",
-      "scope": "documented commands"
-    },
-    {
-      "file": "0004-user-input.patch",
-      "branch": "integration/combined-prs",
-      "commit": "a66ba32a588a18bef2b556006c0de6095b7b9619",
-      "scope": "user input"
+      "file": "0001-user-input.patch",
+      "branch": "pr-user-input",
+      "commit": "c301fcf3b4e6769d981e17eeed366eaff9762665",
+      "scope": "user input and navigation"
     }
   ]
 }
