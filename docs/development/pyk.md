@@ -1,8 +1,7 @@
 # Pyk ownership and compatibility
 
-Companion bundles upstream `main` at `8437b1ea0c3cd66cfd97fdc9dc87ccd1be70f041`
-plus the local `pr-user-input` change at
-`c301fcf3b4e6769d981e17eeed366eaff9762665`. The changes originated in
+Companion bundles upstream `main` at `4431eb36e9819bd1828a73153966ea36b642cc1e`
+with no local patches. The changes originated in
 [upstream issue #26](https://github.com/SteveEasley/pykaleidescape/issues/26).
 The module reports upstream version `1.2.0`. The patch list and hashes identify
 the exact source included in the integration.
@@ -71,8 +70,7 @@ the
 
 ## Compatibility and upstream path
 
-Upstream main includes PRs #27, #28 and #29. The remaining patch adds user input
-and navigation commands and uses the merged request-field escaping.
+Upstream main includes PRs #27 through #30 and subsequent reconnect fixes.
 
 | Branch                     | Scope                                                                                    |
 | -------------------------- | ---------------------------------------------------------------------------------------- |
@@ -82,13 +80,13 @@ and navigation commands and uses the merged request-field escaping.
 | `pr-user-input`            | User input events and keyboard, screensaver and navigation commands; depends on routing. |
 
 The [development guide](README.md) describes reconstructing the vendor directory
-from the pinned offline source and the user-input patch. HA installs the
-manifest dependency `pykaleidescape>=1.2.0` for compatibility with the built-in
-integration. Companion selects its private copy in `playback/_pyk.py`. When the
-user-input change is merged and released, verify the released dependency with
-both integrations, update the manifest minimum and that import, and remove the
-vendor directory and its reconstruction assets. `LivePlayer` and the server
-browser continue to ship with Companion.
+from the pinned offline source. HA installs the manifest dependency
+`pykaleidescape>=1.2.0` for compatibility with the built-in integration.
+Companion selects its private copy in `playback/_pyk.py`. When the upstream
+changes are released, verify the released dependency with both integrations,
+update the manifest minimum and that import, and remove the vendor directory and
+its reconstruction assets. `LivePlayer` and the server browser continue to ship
+with Companion.
 
 ## Test strategy and concrete hardware runs
 

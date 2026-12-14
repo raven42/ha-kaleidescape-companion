@@ -1,16 +1,9 @@
 {
-  "commit": "8437b1ea0c3cd66cfd97fdc9dc87ccd1be70f041",
-  "archive_sha256": "fb8b558a632ad446f4f7a9c02aefb6d9e7ca43f2b284cb126b50d6be5db2bb2d",
+  "commit": "4431eb36e9819bd1828a73153966ea36b642cc1e",
+  "archive_sha256": "8e5b1f05be03a0f9c4e4cea5d3e3ea1592f4f1753d3336cb3d54142ecf9c775b",
   "paths": [
     "kaleidescape",
     "LICENSE"
   ],
-  "patches": [
-    {
-      "file": "0001-user-input.patch",
-      "branch": "pr-user-input",
-      "commit": "c301fcf3b4e6769d981e17eeed366eaff9762665",
-      "scope": "user input and navigation"
-    }
-  ]
+  "patches": []
 }
