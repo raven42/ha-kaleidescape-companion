@@ -3,7 +3,15 @@
 Entries record development history. Later entries can supersede earlier
 behavior; the [documentation index](docs/README.md) owns current contracts.
 
-## Unreleased — Now Playing
+## 0.8.0-alpha
+
+- Browse the redesigned Library and Journal, including the Journal year view and
+  viewing insights.
+- Review purchase matches in the Database workspace. Receipt imports and Library
+  scans share matching rules and preserve administrator decisions.
+- Reorganize Settings and update the bundled pykaleidescape player library.
+
+### Now Playing
 
 - Give Now Playing a full-screen theater marquee with a role-aware navigation
   menu, persistent Remote and Power, and cached movie backdrops. Now Playing and
@@ -23,19 +31,19 @@ behavior; the [documentation index](docs/README.md) owns current contracts.
 - Offer compact and full dashboard card layouts and use journaling terminology
   for automatic Journal tracking.
 
-## Unreleased — Receipt logging
+### Receipt logging
 
 - Format purchase import review counts and issues for readability; keep raw
   receipt diagnostics in automation traces and opt-in debug logs.
 
-## Unreleased — Library filters
+### Library filters
 
 - Add an Advanced System Filter for movies with multiple purchase records.
 - Explain metadata and artwork warnings in movie details and show unresolved
   provider conflicts in the metadata manager. Align warning and filter rules
   across editions, including purchase completeness across saved records.
 
-## Unreleased — Release workflow
+### Release workflow
 
 - Run CI jobs in parallel and reuse the successful main-branch CI result for the
   exact tagged commit before publishing, while retaining tag-specific
@@ -166,7 +174,7 @@ behavior; the [documentation index](docs/README.md) owns current contracts.
 - Order ratings from general audiences upward and distinguish SDR, HDR10, Dolby
   Vision, and Dolby Atmos badges.
 
-## Unreleased — Library filters and blueprint versions
+### Library filters and blueprint versions
 
 - Show installed and bundled blueprint versions in About and guard panel
   elements against duplicate registration.
