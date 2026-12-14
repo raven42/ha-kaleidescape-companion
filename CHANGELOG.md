@@ -3,6 +3,11 @@
 Entries record development history. Later entries can supersede earlier
 behavior; the [documentation index](docs/README.md) owns current contracts.
 
+## 0.8.1-alpha
+
+- Update bundled pykaleidescape to include merged user-input support and
+  reconnect fixes.
+
 ## 0.8.0-alpha
 
 - Browse the redesigned Library and Journal, including the Journal year view and
