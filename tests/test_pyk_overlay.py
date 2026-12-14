@@ -58,12 +58,14 @@ class PykOverlayTest(unittest.TestCase):
             patch = overlay / patch_files[0]["file"]
             original = patch.read_text()
             patch.write_text(
-                original.replace("Event callback failed", "Changed callback")
+                original.replace(
+                    'KEYBOARD_LITERAL = "KEYBOARD_LITERAL"',
+                    'KEYBOARD_LITERAL = "OTHER"',
+                )
             )
             with self.assertRaisesRegex(ValueError, "differs"):
                 check_pyk.reconstruct(overlay)
             patch.write_text(original)
-            # All four patches are needed to produce the vendored runtime.
             last = overlay / patch_files[-1]["file"]
             last.rename(last.with_suffix(".missing"))
             with self.assertRaises(subprocess.CalledProcessError):

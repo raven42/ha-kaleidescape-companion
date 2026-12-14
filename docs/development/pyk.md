@@ -1,9 +1,8 @@
 # Pyk ownership and compatibility
 
-Companion currently bundles pykaleidescape from upstream `main` at
-`2d3861466ed2e1135af26a8493311232318782f5` with the four proposed changes from
-local `integration/combined-prs` at `a66ba32a588a18bef2b556006c0de6095b7b9619`,
-including the review fixes. The changes originated in
+Companion bundles upstream `main` at `8437b1ea0c3cd66cfd97fdc9dc87ccd1be70f041`
+plus the local `pr-user-input` change at
+`c301fcf3b4e6769d981e17eeed366eaff9762665`. The changes originated in
 [upstream issue #26](https://github.com/SteveEasley/pykaleidescape/issues/26).
 The module reports upstream version `1.2.0`. The patch list and hashes identify
 the exact source included in the integration.
@@ -72,11 +71,8 @@ the
 
 ## Compatibility and upstream path
 
-The first three proposed pyk changes have independent branches rebased onto the
-upstream commit above. The local combined branch applies their review changes
-and the user-input commit in order. User input depends on request routing for
-protocol field escaping. The recorded runtime diffs describe the combined
-branch, including its response-handler conflict resolution.
+Upstream main includes PRs #27, #28 and #29. The remaining patch adds user input
+and navigation commands and uses the merged request-field escaping.
 
 | Branch                     | Scope                                                                                    |
 | -------------------------- | ---------------------------------------------------------------------------------------- |
@@ -86,13 +82,13 @@ branch, including its response-handler conflict resolution.
 | `pr-user-input`            | User input events and keyboard, screensaver and navigation commands; depends on routing. |
 
 The [development guide](README.md) describes reconstructing the vendor directory
-from the pinned offline source and four runtime diffs. HA installs the manifest
-dependency `pykaleidescape>=1.2.0` for compatibility with the built-in
+from the pinned offline source and the user-input patch. HA installs the
+manifest dependency `pykaleidescape>=1.2.0` for compatibility with the built-in
 integration. Companion selects its private copy in `playback/_pyk.py`. When the
-four patches are merged and released, verify the released dependency with both
-integrations, update the manifest minimum and that import, and remove the vendor
-directory and its reconstruction assets. `LivePlayer` and the server browser
-continue to ship with Companion.
+user-input change is merged and released, verify the released dependency with
+both integrations, update the manifest minimum and that import, and remove the
+vendor directory and its reconstruction assets. `LivePlayer` and the server
+browser continue to ship with Companion.
 
 ## Test strategy and concrete hardware runs
 

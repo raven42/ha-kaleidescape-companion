@@ -35,14 +35,14 @@ The Python tests and local HA launcher use the reviewed source at
 `custom_components/kaleidescape_companion/vendor/kaleidescape`. They verify its
 package files against `scripts/assets/pyk-overlay/hashes.json` before use.
 `base.tar.gz` contains upstream commit
-`2d3861466ed2e1135af26a8493311232318782f5`'s `kaleidescape` and `LICENSE` paths.
+`8437b1ea0c3cd66cfd97fdc9dc87ccd1be70f041`'s `kaleidescape` and `LICENSE` paths.
 `base.json` records the archive checksum and the branch, commit and runtime diff
-for each stage of the local combined pyk branch. Reconstruction copies the
-upstream MIT license into the private package, applies the diffs in order and
-verifies every file against its recorded hash. The standalone
-`LivePlayer(Device)` in `playback/live_player.py` provides discovery, live
-playback reads and experimental movie launch. The Apache-2.0 server browser and
-its independent tests live in `kaleidescape_browser/`.
+for the local user-input change. Reconstruction copies the upstream MIT license
+into the private package, applies the patch and verifies every file against its
+recorded hash. The standalone `LivePlayer(Device)` in `playback/live_player.py`
+provides discovery, live playback reads and experimental movie launch. The
+Apache-2.0 server browser and its independent tests live in
+`kaleidescape_browser/`.
 
 The normal `check` reconstructs from the pinned fixture without network access
 or an adjacent checkout. To independently compare the fixture with an upstream
