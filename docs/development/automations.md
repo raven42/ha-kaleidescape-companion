@@ -162,9 +162,9 @@ reconciliation even when no new row was saved. Notifications contain no receipt
 contents. Conflicts and possible duplicates still require a response variable
 and raise an action error when one was not requested.
 
-Open **Database → Reconcile purchases** to review saved unlinked purchases,
-choose available Library entries (with cached cover art where available), and
-apply selected changes. Playback tracking can remain enabled for purchase-only
+Open **Database → Reconciliation** to review saved unlinked purchases, choose
+available Library entries (with cached cover art where available), and apply
+selected changes. Playback tracking can remain enabled for purchase-only
 reconciliation. This workflow reads the database; it does not require JSON from
 the email trace. Linked price conflicts use the Library purchase editor rather
 than the unlinked-purchase picker. Detailed mutation/conflict rules and current

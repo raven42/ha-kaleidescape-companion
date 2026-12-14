@@ -195,6 +195,16 @@ def referencing_rows(db, table, key, token, revision):
         raise JournalError(
             "refresh_required", "Selected entry changed; refresh the database"
         )
+    outgoing_labels = {}
+    for ref in references(db, table):
+        parent = ref["table"]
+        local = ref["key"].get("id")
+        if parent in MAIN_TABLES and local and selected.get(local):
+            target = db.execute(
+                f'SELECT title FROM "{parent}" WHERE id=?', (selected[local],)
+            ).fetchone()
+            if target:
+                outgoing_labels[local] = target["title"]
     groups = []
     seen = set()
     for child in TABLE_KEYS:
@@ -211,6 +221,8 @@ def referencing_rows(db, table, key, token, revision):
             child_keys = TABLE_KEYS[child].split(",")
             child_where = " AND ".join(f'"{local}"=?' for local in mapping.values())
             columns = ",".join(f'"{name}"' for name in child_keys)
+            if child in MAIN_TABLES:
+                columns += ",title"
             matches = db.execute(
                 f'SELECT {columns} FROM "{child}" WHERE {child_where} LIMIT ?',
                 (*[selected[name] for name in mapping], MAX_REFERENCING_ROWS + 1),
@@ -224,10 +236,15 @@ def referencing_rows(db, table, key, token, revision):
                             {name: row[name] for name in child_keys}
                             for row in matches[:MAX_REFERENCING_ROWS]
                         ],
+                        "labels": [
+                            row["title"] for row in matches[:MAX_REFERENCING_ROWS]
+                        ]
+                        if child in MAIN_TABLES
+                        else [],
                         "more": len(matches) > MAX_REFERENCING_ROWS,
                     }
                 )
-    return {"groups": groups}
+    return {"groups": groups, "outgoing_labels": outgoing_labels}
 
 
 def row_token(row):

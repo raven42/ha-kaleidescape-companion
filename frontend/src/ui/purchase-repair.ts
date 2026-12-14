@@ -20,6 +20,47 @@ const FIELDS = [
   ["href", "Store link"],
 ] as const;
 
+const reviewHeadings: Record<string, string> = {
+  associate: "Review Library association",
+  unlink: "Unlink purchase",
+  confirm: "Confirm current association",
+  reject: "Reject suggested movie",
+  defer: "Defer purchase review",
+};
+
+function associationLabel(owner: Record<string, unknown> | null) {
+  return owner?.title
+    ? [owner.title, owner.year, owner.edition].filter(Boolean).join(" · ")
+    : "Unmatched";
+}
+
+function associationChange(review: PurchaseRepairReview) {
+  const decision = review.after_library?.association_review as
+    Record<string, unknown> | undefined;
+  switch (review.action) {
+    case "confirm":
+      return html`<p>
+        Keep and confirm
+        <strong>${associationLabel(review.after_library)}</strong>.
+      </p>`;
+    case "reject":
+      return html`<p>
+        Exclude <strong>${associationLabel(decision ?? null)}</strong> from
+        automatic matching for this invoice.
+      </p>`;
+    case "defer":
+      return html`<p>
+        Keep the current association and hold this invoice for administrator
+        review.
+      </p>`;
+    default:
+      return html`<p>
+        <strong>${associationLabel(review.before_library)}</strong> →
+        <strong>${associationLabel(review.after_library)}</strong>
+      </p>`;
+  }
+}
+
 function flatten(value: unknown, prefix = ""): Record<string, unknown> {
   if (value !== null && typeof value === "object") {
     return Object.fromEntries(
@@ -82,6 +123,7 @@ export class KaleidescapePurchaseRepair extends LitElement {
     token: { type: String },
     reverse: { type: Boolean },
     editOnly: { type: Boolean },
+    initialReview: { attribute: false },
   };
   static styles = [
     styles,
@@ -139,6 +181,7 @@ export class KaleidescapePurchaseRepair extends LitElement {
   token = "";
   reverse = false;
   editOnly = false;
+  initialReview?: PurchaseRepairReview;
   private action: "correct" | "void" = "correct";
   private draft: Record<string, string> = {};
   private query = "";
@@ -159,6 +202,7 @@ export class KaleidescapePurchaseRepair extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    this.review = this.initialReview;
     this.draft = Object.fromEntries(
       FIELDS.map(([key]) => [key, String(this.row[key] ?? "")]),
     );
@@ -395,6 +439,22 @@ export class KaleidescapePurchaseRepair extends LitElement {
       }
     }
   }
+  private fieldsAndOwner(review: PurchaseRepairReview) {
+    return html`${comparison("Purchase", review.before, review.after)}${comparison("Library association", review.before_library, review.after_library)}`;
+  }
+  private totals(review: PurchaseRepairReview) {
+    return comparison(
+      "Library totals",
+      review.totals_change.map((entry) => ({
+        source_id: entry.source_id,
+        totals: entry.before,
+      })),
+      review.totals_change.map((entry) => ({
+        source_id: entry.source_id,
+        totals: entry.after,
+      })),
+    );
+  }
   protected render() {
     return html`
       <dialog
@@ -404,7 +464,7 @@ export class KaleidescapePurchaseRepair extends LitElement {
       >
         <div class="card-head">
           <h2 id="repair-heading">
-            ${this.reverse ? "Reverse purchase repair" : this.editOnly ? "Edit purchase" : "Repair purchase"}
+            ${this.reverse ? "Reverse purchase repair" : this.initialReview ? reviewHeadings[this.initialReview.action] : this.editOnly ? "Edit purchase" : "Repair purchase"}
           </h2>
           ${closeButton((event) => this.close(event), this.busy || !!this.pending)}
         </div>
@@ -414,182 +474,207 @@ export class KaleidescapePurchaseRepair extends LitElement {
         </p>
         ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}
         ${
-          !this.review
-            ? html`
-                ${
-                  !this.reverse
-                    ? html`
-                        ${
-                          !this.editOnly
-                            ? html`<label
-                                >Action<select
-                                  .value=${this.action}
-                                  ?disabled=${this.busy}
-                                  @change=${(event: Event) => {
-                                    this.action = (
-                                      event.target as HTMLSelectElement
-                                    ).value as "correct" | "void";
-                                    this.requestUpdate();
-                                  }}
-                                >
-                                  <option value="correct">
-                                    Correct purchase
-                                  </option>
-                                  <option value="void">Void purchase</option>
-                                </select></label
-                              >`
-                            : nothing
-                        }
-                        ${
-                          this.action === "correct"
-                            ? html`
-                                <div class="fields">
-                                  ${FIELDS.map(
-                                    ([key, label]) => html`
-                                      <label
-                                        >${label}<input
-                                          name=${key}
-                                          type=${key === "purchased_on" ? "date" : "text"}
-                                          .value=${this.draft[key] ?? ""}
-                                          aria-invalid=${this.fieldErrors[key] ? "true" : "false"}
-                                          aria-describedby=${this.fieldErrors[key] ? `error-${key}` : nothing}
-                                          ?disabled=${this.busy}
-                                          @input=${(event: Event) => {
-                                            this.draft[key] = (
-                                              event.target as HTMLInputElement
-                                            ).value;
-                                            if (this.fieldErrors[key]) {
-                                              delete this.fieldErrors[key];
-                                              this.requestUpdate();
-                                            }
-                                          }}
-                                        />${this.fieldErrors[key] ? html`<span class="error" id=${`error-${key}`}>${this.fieldErrors[key]}</span>` : nothing}</label
-                                      >
-                                    `,
-                                  )}
-                                </div>
-                                <p>Library association: ${this.ownerLabel}</p>
-                                <div class="association-controls">
-                                  <label
-                                    >Find a Library movie
-                                    <input
-                                      type="search"
-                                      .value=${this.query}
-                                      ?disabled=${this.busy}
-                                      aria-describedby="library-search-hint"
-                                      @input=${(event: Event) => this.search((event.target as HTMLInputElement).value)}
-                                    />
-                                  </label>
-                                  <small id="library-search-hint"
-                                    >Enter at least 3 characters to
-                                    search.</small
-                                  >
-                                  ${this.searching ? html`<small role="status">Searching Library…</small>` : nothing}
-                                  ${
-                                    this.searched
-                                      ? html`<label
-                                          >Matching Library movies
-                                          <select
-                                            ?disabled=${this.busy}
-                                            .value=${""}
-                                            @change=${(event: Event) => {
-                                              const item = this.results.find(
-                                                (entry) =>
-                                                  entry.id ===
-                                                  (
-                                                    event.target as HTMLSelectElement
-                                                  ).value,
-                                              );
-                                              if (item) {
-                                                this.owner = item.id;
-                                                this.ownerLabel = `${item.title}${item.year ? ` (${item.year})` : ""}`;
-                                                this.search("");
-                                              }
-                                            }}
-                                          >
-                                            <option value="">
-                                              ${this.results.length ? "Select a movie" : "No matching movies"}
-                                            </option>
-                                            ${this.results.map((item) => html`<option value=${item.id}>${item.title} ${item.year ? `(${item.year})` : ""}</option>`)}
-                                          </select>
-                                        </label>`
-                                      : nothing
-                                  }
-                                  <button
-                                    type="button"
-                                    ?disabled=${this.busy || !this.owner}
-                                    @click=${() => {
-                                      this.owner = null;
-                                      this.ownerLabel = "Unlinked";
-                                      this.search("");
+          !this.review && this.initialReview
+            ? html`<button @click=${this.close}>Return to invoice</button>`
+            : !this.review
+              ? html`
+                  ${
+                    !this.reverse
+                      ? html`
+                          ${
+                            !this.editOnly
+                              ? html`<label
+                                  >Action<select
+                                    .value=${this.action}
+                                    ?disabled=${this.busy}
+                                    @change=${(event: Event) => {
+                                      this.action = (
+                                        event.target as HTMLSelectElement
+                                      ).value as "correct" | "void";
+                                      this.requestUpdate();
                                     }}
                                   >
-                                    Unlink purchase
-                                  </button>
-                                </div>
-                              `
-                            : html`<p class="warning">
-                                Voiding removes this invoice from active totals
-                                and prevents its identity from being imported
-                                again.
-                              </p>`
+                                    <option value="correct">
+                                      Correct purchase
+                                    </option>
+                                    <option value="void">Void purchase</option>
+                                  </select></label
+                                >`
+                              : nothing
+                          }
+                          ${
+                            this.action === "correct"
+                              ? html`
+                                  <div class="fields">
+                                    ${FIELDS.map(
+                                      ([key, label]) => html`
+                                        <label
+                                          >${label}<input
+                                            name=${key}
+                                            type=${key === "purchased_on" ? "date" : "text"}
+                                            .value=${this.draft[key] ?? ""}
+                                            aria-invalid=${this.fieldErrors[key] ? "true" : "false"}
+                                            aria-describedby=${this.fieldErrors[key] ? `error-${key}` : nothing}
+                                            ?disabled=${this.busy}
+                                            @input=${(event: Event) => {
+                                              this.draft[key] = (
+                                                event.target as HTMLInputElement
+                                              ).value;
+                                              if (this.fieldErrors[key]) {
+                                                delete this.fieldErrors[key];
+                                                this.requestUpdate();
+                                              }
+                                            }}
+                                          />${this.fieldErrors[key] ? html`<span class="error" id=${`error-${key}`}>${this.fieldErrors[key]}</span>` : nothing}</label
+                                        >
+                                      `,
+                                    )}
+                                  </div>
+                                  <p>Library association: ${this.ownerLabel}</p>
+                                  <div class="association-controls">
+                                    <label
+                                      >Find a Library movie
+                                      <input
+                                        type="search"
+                                        .value=${this.query}
+                                        ?disabled=${this.busy}
+                                        aria-describedby="library-search-hint"
+                                        @input=${(event: Event) => this.search((event.target as HTMLInputElement).value)}
+                                      />
+                                    </label>
+                                    <small id="library-search-hint"
+                                      >Enter at least 3 characters to
+                                      search.</small
+                                    >
+                                    ${this.searching ? html`<small role="status">Searching Library…</small>` : nothing}
+                                    ${
+                                      this.searched
+                                        ? html`<label
+                                            >Matching Library movies
+                                            <select
+                                              ?disabled=${this.busy}
+                                              .value=${""}
+                                              @change=${(event: Event) => {
+                                                const item = this.results.find(
+                                                  (entry) =>
+                                                    entry.id ===
+                                                    (
+                                                      event.target as HTMLSelectElement
+                                                    ).value,
+                                                );
+                                                if (item) {
+                                                  this.owner = item.id;
+                                                  this.ownerLabel = `${item.title}${item.year ? ` (${item.year})` : ""}`;
+                                                  this.search("");
+                                                }
+                                              }}
+                                            >
+                                              <option value="">
+                                                ${this.results.length ? "Select a movie" : "No matching movies"}
+                                              </option>
+                                              ${this.results.map((item) => html`<option value=${item.id}>${item.title} ${item.year ? `(${item.year})` : ""}</option>`)}
+                                            </select>
+                                          </label>`
+                                        : nothing
+                                    }
+                                    <button
+                                      type="button"
+                                      ?disabled=${this.busy || !this.owner}
+                                      @click=${() => {
+                                        this.owner = null;
+                                        this.ownerLabel = "Unlinked";
+                                        this.search("");
+                                      }}
+                                    >
+                                      Unlink purchase
+                                    </button>
+                                  </div>
+                                `
+                              : html`<p class="warning">
+                                  Voiding removes this invoice from active
+                                  totals and prevents its identity from being
+                                  imported again.
+                                </p>`
+                          }
+                        `
+                      : nothing
+                  }
+                  <div class="actions">
+                    <button ?disabled=${this.busy} @click=${this.close}>
+                      Cancel</button
+                    ><button ?disabled=${this.busy} @click=${this.preview}>
+                      Review change
+                    </button>
+                  </div>
+                `
+              : html`
+                  ${
+                    this.initialReview
+                      ? html`<h3>${this.row.title}</h3>
+                          ${associationChange(this.review)}`
+                      : nothing
+                  }
+                  ${this.review.after && !this.review.after.library_id ? html`<p>This invoice will remain unmatched.</p>` : nothing}
+                  ${this.review.reversal_of ? html`<p>Reverses the recorded ${this.review.reversal_of} decision.</p>` : nothing}
+                  ${
+                    this.review.warnings?.length
+                      ? html`<ul class="warning">
+                          ${this.review.warnings.map((w) => html`<li>${w}</li>`)}
+                        </ul>`
+                      : nothing
+                  }
+                  ${
+                    this.initialReview
+                      ? html`<details>
+                          <summary>Invoice and association fields</summary>
+                          ${this.fieldsAndOwner(this.review)}
+                        </details>`
+                      : this.fieldsAndOwner(this.review)
+                  }
+                  ${this.review.projections?.map((p) => comparison([p.title, p.year, "purchase summary"].filter(Boolean).join(" · "), p.before, p.after))}
+                  ${
+                    this.initialReview
+                      ? html`<details>
+                          <summary>Library totals</summary>
+                          ${this.totals(this.review)}
+                        </details>`
+                      : this.totals(this.review)
+                  }
+                  <label class="check"
+                    ><input
+                      type="checkbox"
+                      .checked=${this.confirmed}
+                      ?disabled=${this.busy || !!this.pending}
+                      @change=${(event: Event) => {
+                        this.confirmed = (
+                          event.target as HTMLInputElement
+                        ).checked;
+                        this.requestUpdate();
+                      }}
+                    />I reviewed this change and its totals.</label
+                  >
+                  <div class="actions">
+                    <button
+                      ?disabled=${this.busy || !!this.pending}
+                      @click=${() => {
+                        if (this.initialReview) {
+                          this.close();
+                          return;
                         }
-                      `
-                    : nothing
-                }
-                <div class="actions">
-                  <button ?disabled=${this.busy} @click=${this.close}>
-                    Cancel</button
-                  ><button ?disabled=${this.busy} @click=${this.preview}>
-                    Review change
-                  </button>
-                </div>
-              `
-            : html`
-                ${comparison("Purchase", this.review.before, this.review.after)}
-                ${comparison("Library association", this.review.before_library, this.review.after_library)}
-                ${comparison(
-                  "Library totals",
-                  this.review.totals_change.map((entry) => ({
-                    source_id: entry.source_id,
-                    totals: entry.before,
-                  })),
-                  this.review.totals_change.map((entry) => ({
-                    source_id: entry.source_id,
-                    totals: entry.after,
-                  })),
-                )}
-                <label class="check"
-                  ><input
-                    type="checkbox"
-                    .checked=${this.confirmed}
-                    ?disabled=${this.busy || !!this.pending}
-                    @change=${(event: Event) => {
-                      this.confirmed = (
-                        event.target as HTMLInputElement
-                      ).checked;
-                      this.requestUpdate();
-                    }}
-                  />I reviewed this change and its totals.</label
-                >
-                <div class="actions">
-                  <button
-                    ?disabled=${this.busy || !!this.pending}
-                    @click=${() => {
-                      this.review = undefined;
-                      this.requestUpdate();
-                    }}
-                  >
-                    Back
-                  </button>
-                  <button
-                    ?disabled=${this.busy || !this.confirmed}
-                    @click=${this.apply}
-                  >
-                    ${this.pending ? "Retry change" : "Apply reviewed change"}
-                  </button>
-                </div>
-              `
+                        this.review = undefined;
+                        this.requestUpdate();
+                      }}
+                    >
+                      Back
+                    </button>
+                    <button
+                      ?disabled=${this.busy || !this.confirmed}
+                      @click=${this.apply}
+                    >
+                      ${this.pending ? "Retry change" : "Apply reviewed change"}
+                    </button>
+                  </div>
+                `
         }
       </dialog>
     `;

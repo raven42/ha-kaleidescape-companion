@@ -272,26 +272,26 @@ var e = Object.defineProperty, t = (e, t, n) => () => {
 }));
 // node_modules/lit-html/lit-html.js
 function me(e, t) {
-	if (!Te(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	if (!Ee(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
 	return ye === void 0 ? t : ye.createHTML(t);
 }
 function he(e, t, n = e, r) {
 	if (t === y) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = we(t) ? void 0 : t._$litDirective$;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = Te(t) ? void 0 : t._$litDirective$;
 	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = he(e, i._$AS(e, t.values), i, r)), t;
 }
-var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne, Pe, Fe, _, v, y, b, Ie, Le, Re, ze, Be, Ve, He, Ue, We, Ge, Ke, qe, Je, x = t((() => {
-	ge = globalThis, _e = (e) => e, ve = ge.trustedTypes, ye = ve ? ve.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, be = "$lit$", h = `lit$${Math.random().toFixed(9).slice(2)}$`, xe = "?" + h, Se = `<${xe}>`, g = document, Ce = () => g.createComment(""), we = (e) => e === null || typeof e != "object" && typeof e != "function", Te = Array.isArray, Ee = (e) => Te(e) || typeof e?.[Symbol.iterator] == "function", De = "[ 	\n\f\r]", Oe = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ke = /-->/g, Ae = />/g, je = RegExp(`>|${De}(?:([^\\s"'>=/]+)(${De}*=${De}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), Me = /'/g, Ne = /"/g, Pe = /^(?:script|style|textarea|title)$/i, Fe = (e) => (t, ...n) => ({
+var ge, _e, ve, ye, be, h, xe, Se, Ce, we, Te, Ee, De, Oe, ke, Ae, je, g, Me, Ne, Pe, Fe, _, v, y, b, Ie, Le, Re, ze, Be, Ve, He, Ue, We, Ge, Ke, qe, Je, x = t((() => {
+	ge = globalThis, _e = (e) => e, ve = ge.trustedTypes, ye = ve ? ve.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, be = "$lit$", h = `lit$${Math.random().toFixed(9).slice(2)}$`, xe = "?" + h, Se = `<${xe}>`, Ce = document, we = () => Ce.createComment(""), Te = (e) => e === null || typeof e != "object" && typeof e != "function", Ee = Array.isArray, De = (e) => Ee(e) || typeof e?.[Symbol.iterator] == "function", Oe = "[ 	\n\f\r]", ke = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Ae = /-->/g, je = />/g, g = RegExp(`>|${Oe}(?:([^\\s"'>=/]+)(${Oe}*=${Oe}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), Me = /'/g, Ne = /"/g, Pe = /^(?:script|style|textarea|title)$/i, Fe = (e) => (t, ...n) => ({
 		_$litType$: e,
 		strings: t,
 		values: n
-	}), _ = Fe(1), v = Fe(2), Fe(3), y = Symbol.for("lit-noChange"), b = Symbol.for("lit-nothing"), Ie = /* @__PURE__ */ new WeakMap(), Le = g.createTreeWalker(g, 129), Re = (e, t) => {
-		let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = Oe;
+	}), _ = Fe(1), v = Fe(2), Fe(3), y = Symbol.for("lit-noChange"), b = Symbol.for("lit-nothing"), Ie = /* @__PURE__ */ new WeakMap(), Le = Ce.createTreeWalker(Ce, 129), Re = (e, t) => {
+		let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = ke;
 		for (let t = 0; t < n; t++) {
 			let n = e[t], s, c, l = -1, u = 0;
-			for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === Oe ? c[1] === "!--" ? o = ke : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = je) : (Pe.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = je) : o = Ae : o === je ? c[0] === ">" ? (o = i ?? Oe, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? je : c[3] === "\"" ? Ne : Me) : o === Ne || o === Me ? o = je : o === ke || o === Ae ? o = Oe : (o = je, i = void 0);
-			let d = o === je && e[t + 1].startsWith("/>") ? " " : "";
-			a += o === Oe ? n + Se : l >= 0 ? (r.push(s), n.slice(0, l) + be + n.slice(l) + h + d) : n + h + (l === -2 ? t : d);
+			for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === ke ? c[1] === "!--" ? o = Ae : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = g) : (Pe.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = g) : o = je : o === g ? c[0] === ">" ? (o = i ?? ke, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? g : c[3] === "\"" ? Ne : Me) : o === Ne || o === Me ? o = g : o === Ae || o === je ? o = ke : (o = g, i = void 0);
+			let d = o === g && e[t + 1].startsWith("/>") ? " " : "";
+			a += o === ke ? n + Se : l >= 0 ? (r.push(s), n.slice(0, l) + be + n.slice(l) + h + d) : n + h + (l === -2 ? t : d);
 		}
 		return [me(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
 	}, ze = class e {
@@ -322,11 +322,11 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 						let e = i.textContent.split(h), t = e.length - 1;
 						if (t > 0) {
 							i.textContent = ve ? ve.emptyScript : "";
-							for (let n = 0; n < t; n++) i.append(e[n], Ce()), Le.nextNode(), c.push({
+							for (let n = 0; n < t; n++) i.append(e[n], we()), Le.nextNode(), c.push({
 								type: 2,
 								index: ++a
 							});
-							i.append(e[t], Ce());
+							i.append(e[t], we());
 						}
 					}
 				} else if (i.nodeType === 8) {
@@ -346,7 +346,7 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 			}
 		}
 		static createElement(e, t) {
-			let n = g.createElement("template");
+			let n = Ce.createElement("template");
 			return n.innerHTML = e, n;
 		}
 	}, Be = class {
@@ -360,7 +360,7 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 			return this._$AM._$AU;
 		}
 		u(e) {
-			let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? g).importNode(t, !0);
+			let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? Ce).importNode(t, !0);
 			Le.currentNode = r;
 			let i = Le.nextNode(), a = 0, o = 0, s = n[0];
 			for (; s !== void 0;) {
@@ -370,7 +370,7 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 				}
 				a !== s?.index && (i = Le.nextNode(), a++);
 			}
-			return Le.currentNode = g, r;
+			return Le.currentNode = Ce, r;
 		}
 		p(e) {
 			let t = 0;
@@ -394,7 +394,7 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 			return this._$AB;
 		}
 		_$AI(e, t = this) {
-			e = he(this, e, t), we(e) ? e === b || e == null || e === "" ? (this._$AH !== b && this._$AR(), this._$AH = b) : e !== this._$AH && e !== y && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? Ee(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+			e = he(this, e, t), Te(e) ? e === b || e == null || e === "" ? (this._$AH !== b && this._$AR(), this._$AH = b) : e !== this._$AH && e !== y && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? De(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 		}
 		O(e) {
 			return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -403,7 +403,7 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 			this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 		}
 		_(e) {
-			this._$AH !== b && we(this._$AH) ? this._$AA.nextSibling.data = e : this.T(g.createTextNode(e)), this._$AH = e;
+			this._$AH !== b && Te(this._$AH) ? this._$AA.nextSibling.data = e : this.T(Ce.createTextNode(e)), this._$AH = e;
 		}
 		$(e) {
 			let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = ze.createElement(me(n.h, n.h[0]), this.options)), n);
@@ -418,9 +418,9 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 			return t === void 0 && Ie.set(e.strings, t = new ze(e)), t;
 		}
 		k(t) {
-			Te(this._$AH) || (this._$AH = [], this._$AR());
+			Ee(this._$AH) || (this._$AH = [], this._$AR());
 			let n = this._$AH, r, i = 0;
-			for (let a of t) i === n.length ? n.push(r = new e(this.O(Ce()), this.O(Ce()), this, this.options)) : r = n[i], r._$AI(a), i++;
+			for (let a of t) i === n.length ? n.push(r = new e(this.O(we()), this.O(we()), this, this.options)) : r = n[i], r._$AI(a), i++;
 			i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 		}
 		_$AR(e = this._$AA.nextSibling, t) {
@@ -444,10 +444,10 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 		}
 		_$AI(e, t = this, n, r) {
 			let i = this.strings, a = !1;
-			if (i === void 0) e = he(this, e, t, 0), a = !we(e) || e !== this._$AH && e !== y, a && (this._$AH = e);
+			if (i === void 0) e = he(this, e, t, 0), a = !Te(e) || e !== this._$AH && e !== y, a && (this._$AH = e);
 			else {
 				let r = e, o, s;
-				for (e = i[0], o = 0; o < i.length - 1; o++) s = he(this, r[n + o], t, o), s === y && (s = this._$AH[o]), a ||= !we(s) || s !== this._$AH[o], s === b ? e = b : e !== b && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+				for (e = i[0], o = 0; o < i.length - 1; o++) s = he(this, r[n + o], t, o), s === y && (s = this._$AH[o]), a ||= !Te(s) || s !== this._$AH[o], s === b ? e = b : e !== b && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 			}
 			a && !r && this.j(e);
 		}
@@ -497,7 +497,7 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 		C: 1,
 		L: Re,
 		R: Be,
-		D: Ee,
+		D: De,
 		V: he,
 		I: Ve,
 		H: He,
@@ -509,7 +509,7 @@ var ge, _e, ve, ye, be, h, xe, Se, g, Ce, we, Te, Ee, De, Oe, ke, Ae, je, Me, Ne
 		let r = n?.renderBefore ?? t, i = r._$litPart$;
 		if (i === void 0) {
 			let e = n?.renderBefore ?? null;
-			r._$litPart$ = i = new Ve(t.insertBefore(Ce(), e), e, void 0, n ?? {});
+			r._$litPart$ = i = new Ve(t.insertBefore(we(), e), e, void 0, n ?? {});
 		}
 		return i._$AI(e), i;
 	};
@@ -710,11 +710,10 @@ var at, ot, st = t((() => {
 	], ot = at.map((e) => e.id);
 }));
 // src/ui/app-navigation.ts
-async function ct(e, t, n) {
-	if (await e.updateComplete, t === "library" || t === "now-playing" || t === "journal") {
-		let n = e.renderRoot.querySelector(`kaleidescape-${t}`);
-		await n?.updateComplete, n?.isConnected && n.focusNavigation();
-	} else e.renderRoot.querySelector(`#${n}`)?.focus({ preventScroll: !0 });
+async function ct(e, t) {
+	await e.updateComplete;
+	let n = e.renderRoot.querySelector(`kaleidescape-${t}`);
+	await n?.updateComplete, n?.isConnected && n.focusNavigation();
 }
 function lt(e, t, n, r) {
 	let i = "marquee-navigation";
@@ -767,7 +766,7 @@ function lt(e, t, n, r) {
     </div>
     <img class="app-brand" src=${et} alt="" />`;
 }
-var ut, dt, ft = t((() => {
+var ut, dt, D = t((() => {
 	C(), T(), tt(), st(), ut = class {
 		constructor(e) {
 			this.host = e, this.open = "", this.outside = (e) => {
@@ -800,7 +799,8 @@ var ut, dt, ft = t((() => {
 	}, dt = l`
   .now-playing,
   .fullscreen-library,
-  .fullscreen-journal {
+  .fullscreen-journal,
+  .fullscreen-admin {
     --accent: #80d5ed;
     --surface: #18232d;
     --line: #ffffff2e;
@@ -884,29 +884,29 @@ var ut, dt, ft = t((() => {
 `;
 }));
 // src/core/display-profile.ts
-function pt() {
+function ft() {
 	let e = window.innerWidth;
 	return e <= 600 ? "mobile" : e <= 1024 ? "tablet" : "desktop";
 }
 // src/core/api.ts
-function mt() {
+function pt() {
 	let e = globalThis.crypto;
 	if (typeof e?.randomUUID == "function") return e.randomUUID();
-	if (typeof e?.getRandomValues != "function") throw new A("request_id_unavailable");
+	if (typeof e?.getRandomValues != "function") throw new j("request_id_unavailable");
 	let t = e.getRandomValues(/* @__PURE__ */ new Uint8Array(16));
 	t[6] = t[6] & 15 | 64, t[8] = t[8] & 63 | 128;
 	let n = Array.from(t, (e) => e.toString(16).padStart(2, "0")).join("");
 	return `${n.slice(0, 8)}-${n.slice(8, 12)}-${n.slice(12, 16)}-${n.slice(16, 20)}-${n.slice(20)}`;
 }
-async function ht(e, t, n) {
+async function mt(e, t, n) {
 	let r = e.body?.getReader();
-	if (!r) throw new A("storage_error");
+	if (!r) throw new j("storage_error");
 	let i = [], a = 0;
 	try {
 		for (;;) {
 			let { value: e, done: n } = await r.read();
 			if (n) break;
-			if (a += e.byteLength, a > t) throw new A("export_too_large");
+			if (a += e.byteLength, a > t) throw new j("export_too_large");
 			i.push(new Uint8Array(e));
 		}
 		return new Blob(i, { type: n });
@@ -914,10 +914,10 @@ async function ht(e, t, n) {
 		await r.cancel().catch(() => {}), r.releaseLock();
 	}
 }
-function D(e) {
+function O(e) {
 	return typeof e == "object" && e && "code" in e && typeof e.code == "string" ? e.code : "connection_lost";
 }
-function O(e) {
+function k(e) {
 	return {
 		unauthorized: "Access to this operation is denied. Your journal has been cleared from this view.",
 		not_ready: "The integration is not loaded. Reload the connection after it starts.",
@@ -973,57 +973,57 @@ function O(e) {
 		store_search_truncated: "The Kaleidescape Store returned too many results to verify a unique match. Refine the search and choose a match for review.",
 		store_missing_library_credits: "The Library needs four scanned actors and a director before this Store match can be verified.",
 		store_credit_mismatch: "The Store results did not match the scanned cast and director. Choose a match for review."
-	}[D(e)] ?? "The connection was interrupted. The result could not be confirmed.";
+	}[O(e)] ?? "The connection was interrupted. The result could not be confirmed.";
 }
-async function k(e, t = gt) {
+async function A(e, t = ht) {
 	let n;
 	try {
 		return await Promise.race([e, new Promise((e, r) => {
-			n = setTimeout(() => r(new A("connection_lost")), t);
+			n = setTimeout(() => r(new j("connection_lost")), t);
 		})]);
 	} finally {
 		clearTimeout(n);
 	}
 }
-var A, j, gt, M, _t, vt, yt, N = t((() => {
-	A = class extends Error {
+var j, M, ht, N, gt, _t, vt, P = t((() => {
+	j = class extends Error {
 		constructor(e) {
 			super(e), this.code = e;
 		}
-	}, j = "kaleidescape_companion", gt = 15e3, M = ({ entry_id: e, dataset_id: t }) => ({
+	}, M = "kaleidescape_companion", ht = 15e3, N = ({ entry_id: e, dataset_id: t }) => ({
 		entry_id: e,
 		dataset_id: t
-	}), _t = 268435456, vt = 5242880, yt = class {
+	}), gt = 268435456, _t = 5242880, vt = class {
 		constructor(e) {
 			this.transport = e;
 		}
 		call(e) {
-			return k(this.transport.callWS(e));
+			return A(this.transport.callWS(e));
 		}
 		aboutSensors(e) {
 			return this.call({
-				type: `${j}/about/sensors`,
-				...M(e)
+				type: `${M}/about/sensors`,
+				...N(e)
 			});
 		}
 		automationStatuses(e) {
 			return this.call({
-				type: `${j}/automations/status`,
-				...M(e)
+				type: `${M}/automations/status`,
+				...N(e)
 			});
 		}
 		updateAutomationBlueprint(e, t, n) {
 			return this.call({
-				type: `${j}/automations/update`,
-				...M(e),
+				type: `${M}/automations/update`,
+				...N(e),
 				template: t,
 				revision: n
 			});
 		}
 		automationTemplate(e, t) {
 			return this.call({
-				type: `${j}/automations/template`,
-				...M(e),
+				type: `${M}/automations/template`,
+				...N(e),
 				template: t
 			});
 		}
@@ -1038,34 +1038,34 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		controlInfo(e) {
 			return this.call({
-				type: `${j}/control/info`,
-				...M(e)
+				type: `${M}/control/info`,
+				...N(e)
 			});
 		}
 		controlDiscover(e) {
-			return k(this.transport.callWS({
-				type: `${j}/control/discover`,
-				...M(e)
+			return A(this.transport.callWS({
+				type: `${M}/control/discover`,
+				...N(e)
 			}), 7e4);
 		}
 		controlStatus(e, t) {
 			return this.call({
-				type: `${j}/control/status`,
-				...M(e),
+				type: `${M}/control/status`,
+				...N(e),
 				...t ? { player_id: t } : {}
 			});
 		}
 		controlInputStatus(e, t) {
 			return this.call({
-				type: `${j}/control/input_status`,
-				...M(e),
+				type: `${M}/control/input_status`,
+				...N(e),
 				...t ? { player_id: t } : {}
 			});
 		}
 		controlPrepare(e, t, n, r, i) {
 			return this.call({
-				type: `${j}/control/prepare`,
-				...M(e),
+				type: `${M}/control/prepare`,
+				...N(e),
 				operation: t,
 				...n ? { title_id: n } : {},
 				...r ? { player_id: r } : {},
@@ -1080,30 +1080,30 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		controlAcknowledge(e, t) {
 			return this.call({
-				type: `${j}/control/acknowledge`,
-				...M(e),
+				type: `${M}/control/acknowledge`,
+				...N(e),
 				request_id: t,
 				confirmation: "REVIEWED"
 			});
 		}
 		metadataStatus(e, t = !1, n = !1) {
 			return this.call({
-				type: `${j}/metadata/${t ? "sync" : "status"}`,
-				...M(e),
+				type: `${M}/metadata/${t ? "sync" : "status"}`,
+				...N(e),
 				...t && n ? { missing_titles_only: !0 } : {}
 			});
 		}
 		titleScrapeOptions(e, t) {
 			return this.call({
-				type: `${j}/metadata/title/options`,
-				...M(e),
+				type: `${M}/metadata/title/options`,
+				...N(e),
 				title_id: t
 			});
 		}
 		titleScrapePreview(e, t, n, r = "", i = "") {
-			return k(this.transport.callWS({
-				type: `${j}/metadata/title/preview`,
-				...M(e),
+			return A(this.transport.callWS({
+				type: `${M}/metadata/title/preview`,
+				...N(e),
 				title_id: t,
 				provider: n,
 				search_id: r,
@@ -1111,9 +1111,9 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			}), 185e3);
 		}
 		titleScrapeSearch(e, t, n, r, i) {
-			return k(this.transport.callWS({
-				type: `${j}/metadata/title/search`,
-				...M(e),
+			return A(this.transport.callWS({
+				type: `${M}/metadata/title/search`,
+				...N(e),
 				title_id: t,
 				provider: n,
 				query: r,
@@ -1121,10 +1121,10 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			}), 185e3);
 		}
 		titleScrapeRefresh(e, t, n, r, i, a = !1) {
-			return k(this.transport.callWS({
-				type: `${j}/metadata/title/refresh`,
-				...M(e),
-				request_id: mt(),
+			return A(this.transport.callWS({
+				type: `${M}/metadata/title/refresh`,
+				...N(e),
+				request_id: pt(),
 				title_id: t,
 				provider: n,
 				query: r,
@@ -1133,10 +1133,10 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			}), 185e3);
 		}
 		titleScrapeRefreshChoice(e, t, n, r, i, a = !1) {
-			return k(this.transport.callWS({
-				type: `${j}/metadata/title/refresh_choice`,
-				...M(e),
-				request_id: mt(),
+			return A(this.transport.callWS({
+				type: `${M}/metadata/title/refresh_choice`,
+				...N(e),
+				request_id: pt(),
 				title_id: t,
 				provider: n,
 				search_id: r,
@@ -1151,7 +1151,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			return this.prepareCommand(e, "metadata/title/draft", { data: t });
 		}
 		applyMetadataDraft(e) {
-			return k(this.transport.callWS({ ...e.message }), 185e3);
+			return A(this.transport.callWS({ ...e.message }), 185e3);
 		}
 		prepareTitleScrape(e, t) {
 			return this.prepareCommand(e, "metadata/title/apply", { data: t });
@@ -1167,22 +1167,22 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		cancelTitleScrape(e, t) {
 			return this.call({
-				type: `${j}/metadata/title/cancel`,
-				...M(e),
+				type: `${M}/metadata/title/cancel`,
+				...N(e),
 				plan_id: t
 			});
 		}
 		applyTitleScrape(e) {
-			return k(this.transport.callWS({ ...e.message }), 8e4);
+			return A(this.transport.callWS({ ...e.message }), 8e4);
 		}
 		async titleScrapeImage(e, t, n, r) {
-			if (!/^[a-f0-9-]{36}$/.test(t) || !/^(poster|backdrop|match)-[0-9]{1,3}$/.test(n)) throw new A("invalid_request");
-			return this.raster(`/api/${j}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/metadata/review/${t}/image/${n}`, r);
+			if (!/^[a-f0-9-]{36}$/.test(t) || !/^(poster|backdrop|match)-[0-9]{1,3}$/.test(n)) throw new j("invalid_request");
+			return this.raster(`/api/${M}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/metadata/review/${t}/image/${n}`, r);
 		}
 		metadataPreview(e) {
 			return this.call({
-				type: `${j}/journal/metadata/preview`,
-				...M(e)
+				type: `${M}/journal/metadata/preview`,
+				...N(e)
 			});
 		}
 		prepareMetadataRepair(e, t) {
@@ -1203,15 +1203,15 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		libraryEdit(e, t) {
 			return this.call({
-				type: `${j}/library/edit/get`,
-				...M(e),
+				type: `${M}/library/edit/get`,
+				...N(e),
 				title_id: t
 			});
 		}
 		groupPurchaseEdit(e, t) {
 			return this.call({
-				...M(e),
-				type: `${j}/library/purchases/edit/get`,
+				...N(e),
+				type: `${M}/library/purchases/edit/get`,
 				title_id: t
 			});
 		}
@@ -1235,15 +1235,15 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		saveLibraryEdit(e) {
 			return this.call({ ...e.message });
 		}
-		uiPreferences(e, t = !1, n = "library", r = pt()) {
+		uiPreferences(e, t = !1, n = "library", r = ft()) {
 			return this.call({
-				type: `${j}/ui/${t ? "shared" : "preferences"}/get`,
+				type: `${M}/ui/${t ? "shared" : "preferences"}/get`,
 				...n === "library" ? {} : { area: n },
 				...t ? {} : { profile: r },
-				...M(e)
+				...N(e)
 			});
 		}
-		prepareUIPreferences(e, t, n, r, i = "library", a = pt()) {
+		prepareUIPreferences(e, t, n, r, i = "library", a = ft()) {
 			return this.prepareCommand(e, `ui/${t ? "shared" : "preferences"}/update`, {
 				revision: n,
 				patch: r,
@@ -1256,16 +1256,16 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		testDashboard(e, t, n) {
 			return this.call({
-				type: `${j}/dashboard/preview`,
-				...M(e),
+				type: `${M}/dashboard/preview`,
+				...N(e),
 				request_id: t,
 				name: n
 			});
 		}
 		verifyTestDashboard(e, t) {
 			return this.call({
-				type: `${j}/dashboard/verify`,
-				...M(e),
+				type: `${M}/dashboard/verify`,
+				...N(e),
 				request_id: t
 			});
 		}
@@ -1298,14 +1298,14 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			});
 		}
 		info() {
-			return this.call({ type: `${j}/info` });
+			return this.call({ type: `${M}/info` });
 		}
 		list(e, t = "", n = "", r, i = "completed_at", a = !0, o = !1, s, c = 25, l) {
 			return this.call({
-				type: `${j}/${s ? "library/viewings" : "journal/list"}`,
+				type: `${M}/${s ? "library/viewings" : "journal/list"}`,
 				...s ? { title_id: s } : {},
 				...l ? { focus: l } : {},
-				...M(e),
+				...N(e),
 				query: t,
 				limit: c,
 				sort: i,
@@ -1319,21 +1319,21 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			let r = [], i = t.cursor, a, o, s = 0, c = /* @__PURE__ */ new Set(), l = t.pageSize === "all" ? 1e4 : t.pageSize;
 			for (; n();) {
 				if (i) {
-					if (c.has(i)) throw new A("refresh_required");
+					if (c.has(i)) throw new j("refresh_required");
 					c.add(i);
 				}
 				let u = await this.list(e, t.query, t.status, i, t.sort, t.descending, t.fuzzy, t.libraryTitleId, Math.min(100, l - r.length), i ? void 0 : t.focus);
-				if (!n()) throw new A("not_ready");
-				if (a !== void 0 && a !== u.revision) throw new A("refresh_required");
-				if (a = u.revision, o ??= u.focused, s += new TextEncoder().encode(JSON.stringify(u.items)).byteLength, r.length + u.items.length > l || s > 33554432) throw new A("journal_page_too_large");
+				if (!n()) throw new j("not_ready");
+				if (a !== void 0 && a !== u.revision) throw new j("refresh_required");
+				if (a = u.revision, o ??= u.focused, s += new TextEncoder().encode(JSON.stringify(u.items)).byteLength, r.length + u.items.length > l || s > 33554432) throw new j("journal_page_too_large");
 				if (r.push(...u.items), l <= 100 || !u.next_cursor) return {
 					...u,
 					items: r,
 					focused: o
 				};
-				if (!u.items.length) throw new A("refresh_required");
+				if (!u.items.length) throw new j("refresh_required");
 				if (r.length >= l) {
-					if (t.pageSize === "all") throw new A("journal_page_too_large");
+					if (t.pageSize === "all") throw new j("journal_page_too_large");
 					return {
 						...u,
 						items: r,
@@ -1342,20 +1342,20 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 				}
 				i = u.next_cursor;
 			}
-			throw new A("not_ready");
+			throw new j("not_ready");
 		}
 		get(e, t, n = !1) {
 			return this.call({
-				type: `${j}/journal/get`,
-				...M(e),
+				type: `${M}/journal/get`,
+				...N(e),
 				viewing_id: t,
 				...n ? { timeline: n } : {}
 			});
 		}
 		calendarMonth(e, t, n, r = "", i = "", a = !1, o) {
 			return this.call({
-				type: `${j}/journal/calendar`,
-				...M(e),
+				type: `${M}/journal/calendar`,
+				...N(e),
 				start: t,
 				end: n,
 				query: r,
@@ -1366,8 +1366,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		journalYear(e, t, n, r, i, a) {
 			return this.call({
-				type: `${j}/journal/calendar/year`,
-				...M(e),
+				type: `${M}/journal/calendar/year`,
+				...N(e),
 				year: t,
 				timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 				query: n,
@@ -1378,55 +1378,55 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		calendarDetails(e, t) {
 			return this.call({
-				type: `${j}/journal/calendar/get`,
-				...M(e),
+				type: `${M}/journal/calendar/get`,
+				...N(e),
 				viewing_id: t
 			});
 		}
 		viewingLibrary(e, t) {
 			return this.call({
-				type: `${j}/library/viewing`,
-				...M(e),
+				type: `${M}/library/viewing`,
+				...N(e),
 				viewing_id: t
 			});
 		}
 		sessions(e, t) {
 			return this.call({
-				type: `${j}/journal/sessions`,
-				...M(e),
+				type: `${M}/journal/sessions`,
+				...N(e),
 				viewing_id: t
 			});
 		}
 		nowPlaying(e, t) {
 			return this.call({
-				type: `${j}/now_playing`,
-				...M(e),
+				type: `${M}/now_playing`,
+				...N(e),
 				...t ? { player_id: t } : {}
 			});
 		}
 		libraryInfo(e) {
 			return this.call({
-				type: `${j}/library/info`,
-				...M(e)
+				type: `${M}/library/info`,
+				...N(e)
 			});
 		}
 		libraryPurchaseTotals(e) {
 			return this.call({
-				type: `${j}/library/purchases/summary`,
-				...M(e)
+				type: `${M}/library/purchases/summary`,
+				...N(e)
 			});
 		}
 		libraryList(e, t = {}) {
 			return this.call({
-				type: `${j}/library/list`,
-				...M(e),
+				type: `${M}/library/list`,
+				...N(e),
 				filters: t
 			});
 		}
 		libraryVersions(e, t, n = 0, r) {
 			return this.call({
-				type: `${j}/library/versions`,
-				...M(e),
+				type: `${M}/library/versions`,
+				...N(e),
 				title_id: t,
 				offset: n,
 				...r === void 0 ? {} : { revision: r }
@@ -1434,30 +1434,30 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		librarySync(e) {
 			return this.call({
-				type: `${j}/library/sync`,
-				...M(e)
+				type: `${M}/library/sync`,
+				...N(e)
 			});
 		}
 		collectionTargets(e, t, n) {
 			return this.call({
-				type: `${j}/library/collections/targets`,
-				...M(e),
+				type: `${M}/library/collections/targets`,
+				...N(e),
 				title_id: t,
 				revision: n
 			});
 		}
 		refreshTitleCollections(e, t, n) {
-			return k(this.transport.callWS({
-				type: `${j}/library/collections/refresh`,
-				...M(e),
+			return A(this.transport.callWS({
+				type: `${M}/library/collections/refresh`,
+				...N(e),
 				title_id: t,
 				revision: n
 			}), 31e4);
 		}
 		dismissCollectionJob(e, t) {
 			return this.call({
-				type: `${j}/library/collections/dismiss`,
-				...M(e),
+				type: `${M}/library/collections/dismiss`,
+				...N(e),
 				request_id: t
 			});
 		}
@@ -1484,22 +1484,22 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		collectionCheck(e, t) {
 			return this.call({
-				type: `${j}/library/collections/check`,
-				...M(e),
+				type: `${M}/library/collections/check`,
+				...N(e),
 				request_id: t
 			});
 		}
 		collectionAcknowledge(e, t) {
 			return this.call({
-				type: `${j}/library/collections/acknowledge`,
-				...M(e),
+				type: `${M}/library/collections/acknowledge`,
+				...N(e),
 				request_id: t,
 				confirmation: "ACKNOWLEDGE"
 			});
 		}
 		async libraryArtwork(e, t, n) {
-			if (!/^[a-f0-9]{64}$/.test(t)) throw new A("invalid_request");
-			return this.raster(`/api/${j}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/library/artwork/${t}`, n);
+			if (!/^[a-f0-9]{64}$/.test(t)) throw new j("invalid_request");
+			return this.raster(`/api/${M}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/library/artwork/${t}`, n);
 		}
 		async raster(e, t) {
 			let n = await this.transport.fetchWithAuth(e, {
@@ -1507,19 +1507,19 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 				cache: "no-store",
 				redirect: "error"
 			});
-			if (!n.ok) throw await n.body?.cancel(), new A([401, 403].includes(n.status) ? "unauthorized" : "not_found");
+			if (!n.ok) throw await n.body?.cancel(), new j([401, 403].includes(n.status) ? "unauthorized" : "not_found");
 			let r = n.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
 			if (!r || ![
 				"image/jpeg",
 				"image/png",
 				"image/webp"
-			].includes(r)) throw await n.body?.cancel(), new A("invalid_request");
-			return ht(n, vt, r);
+			].includes(r)) throw await n.body?.cancel(), new j("invalid_request");
+			return mt(n, _t, r);
 		}
 		settingsTransfer(e, t, n, r = {}, i = "") {
 			return this.call({
-				...M(e),
-				type: `${j}/settings/transfer`,
+				...N(e),
+				type: `${M}/settings/transfer`,
 				operation: t,
 				categories: n,
 				data: r,
@@ -1529,14 +1529,14 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		settings(e, t, n = {}) {
 			return this.call({
 				...n,
-				...M(e),
-				type: `${j}/settings/${t}`
+				...N(e),
+				type: `${M}/settings/${t}`
 			});
 		}
 		inspect(e, t, n = 0, r, i) {
 			return this.call({
-				type: `${j}/database/inspect`,
-				...M(e),
+				type: `${M}/database/inspect`,
+				...N(e),
 				table: t,
 				offset: n,
 				...r == null ? {} : { revision: r },
@@ -1545,8 +1545,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		referencedBy(e, t, n, r, i) {
 			return this.call({
-				type: `${j}/database/referenced_by`,
-				...M(e),
+				type: `${M}/database/referenced_by`,
+				...N(e),
 				table: t,
 				key: n,
 				token: r,
@@ -1555,15 +1555,15 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		cleanupPreview(e, t) {
 			return this.call({
-				type: `${j}/database/cleanup/preview`,
-				...M(e),
+				type: `${M}/database/cleanup/preview`,
+				...N(e),
 				policies: t
 			});
 		}
 		cleanupDatabase(e, t) {
 			return this.call({
-				type: `${j}/database/cleanup/apply`,
-				...M(e),
+				type: `${M}/database/cleanup/apply`,
+				...N(e),
 				as_of: t.as_of,
 				policies: t.policies,
 				revision: t.revision
@@ -1577,8 +1577,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		searchImportMatches(e, t, n, r) {
 			return this.call({
-				type: `${j}/database/import/search`,
-				...M(e),
+				type: `${M}/database/import/search`,
+				...N(e),
 				plan_id: t.plan_id,
 				revision: t.revision,
 				purchase_key: n,
@@ -1587,8 +1587,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		matchImportPurchase(e, t, n, r) {
 			return this.call({
-				type: `${j}/database/import/match`,
-				...M(e),
+				type: `${M}/database/import/match`,
+				...N(e),
 				plan_id: t.plan_id,
 				revision: t.revision,
 				purchase_key: n,
@@ -1607,9 +1607,9 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		async previewImport(e, t, n, r = !1) {
 			let i = /\.(sqlite|sqlite3|db)$/i.test(t.name) ? "sqlite" : /\.json$/i.test(t.name) ? "json" : null;
-			if (!i) throw new A("invalid_request");
-			if (!t.size || t.size > 33554432) throw new A("import_too_large");
-			let a = await this.transport.fetchWithAuth(`/api/${j}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/import/preview?format=${i}${r ? "&purchase_only=true" : ""}`, {
+			if (!i) throw new j("invalid_request");
+			if (!t.size || t.size > 33554432) throw new j("import_too_large");
+			let a = await this.transport.fetchWithAuth(`/api/${M}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/import/preview?format=${i}${r ? "&purchase_only=true" : ""}`, {
 				method: "POST",
 				body: t,
 				signal: n,
@@ -1624,29 +1624,45 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 					413: "import_too_large",
 					404: "not_found"
 				};
-				if (e[a.status]) throw new A(e[a.status]);
+				if (e[a.status]) throw new j(e[a.status]);
 				let t = await a.json().catch(() => null);
-				throw new A(t?.code ?? "connection_lost");
+				throw new j(t?.code ?? "connection_lost");
 			}
-			let o = await ht(a, 8388608, "application/json");
+			let o = await mt(a, 8388608, "application/json");
 			return JSON.parse(await o.text());
+		}
+		purchaseQueue(e, t) {
+			return this.call({
+				...N(e),
+				type: `${M}/purchases/queue`,
+				...t
+			});
+		}
+		purchaseTargets(e, t, n) {
+			return this.call({
+				...N(e),
+				type: `${M}/purchases/targets`,
+				query: t,
+				revision: n
+			});
 		}
 		autoMatchPurchases(e) {
 			return this.call({
-				type: `${j}/purchases/auto_match`,
-				...M(e)
+				type: `${M}/purchases/auto_match`,
+				...N(e)
 			});
 		}
 		reconcilePurchases(e) {
 			return this.call({
-				type: `${j}/purchases/reconcile`,
-				...M(e)
+				type: `${M}/purchases/reconcile`,
+				...N(e)
 			});
 		}
-		previewPurchaseRepair(e, t, n, r, i) {
+		previewPurchaseRepair(e, t, n, r, i, a) {
 			return this.call({
-				...M(e),
-				type: `${j}/purchases/repair/preview`,
+				...N(e),
+				type: `${M}/purchases/repair/preview`,
+				...a === void 0 ? {} : { revision: a },
 				action: t,
 				key: n,
 				token: r,
@@ -1666,7 +1682,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			return this.call({ ...e.message });
 		}
 		async artwork(e, t) {
-			if (!/^media_player\.[a-z0-9_]{1,255}$/.test(e)) throw new A("invalid_request");
+			if (!/^media_player\.[a-z0-9_]{1,255}$/.test(e)) throw new j("invalid_request");
 			let n = await this.transport.fetchWithAuth(`/api/media_player_proxy/${e}`, {
 				signal: t,
 				cache: "no-store",
@@ -1674,19 +1690,19 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			});
 			if (!n.ok) {
 				if (await n.body?.cancel(), n.status === 404) return null;
-				throw new A([401, 403].includes(n.status) ? "unauthorized" : "not_ready");
+				throw new j([401, 403].includes(n.status) ? "unauthorized" : "not_ready");
 			}
 			let r = n.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
 			return !r || ![
 				"image/jpeg",
 				"image/png",
 				"image/webp"
-			].includes(r) ? (await n.body?.cancel(), null) : ht(n, vt, r);
+			].includes(r) ? (await n.body?.cancel(), null) : mt(n, _t, r);
 		}
 		librarySuggestions(e, t, n, r = !1) {
 			return this.call({
-				type: `${j}/library/suggest`,
-				...M(e),
+				type: `${M}/library/suggest`,
+				...N(e),
 				field: t,
 				query: n,
 				fuzzy: r
@@ -1694,16 +1710,16 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		librarySearch(e, t, n = !0) {
 			return this.call({
-				type: `${j}/library/search`,
-				...M(e),
+				type: `${M}/library/search`,
+				...N(e),
 				query: t,
 				fuzzy: n
 			});
 		}
 		calendarStatus(e) {
 			return this.call({
-				type: `${j}/calendar/status`,
-				...M(e)
+				type: `${M}/calendar/status`,
+				...N(e)
 			});
 		}
 		prepareCalendarSync(e, t) {
@@ -1717,8 +1733,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		calendarMaintain(e, t, n, r = "") {
 			return this.call({
-				type: `${j}/calendar/maintain`,
-				...M(e),
+				type: `${M}/calendar/maintain`,
+				...N(e),
 				action: t,
 				fingerprint: n,
 				review_token: r,
@@ -1727,15 +1743,15 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		}
 		calendarCancel(e, t) {
 			return this.call({
-				type: `${j}/calendar/cancel`,
-				...M(e),
+				type: `${M}/calendar/cancel`,
+				...N(e),
 				job_id: t
 			});
 		}
 		validateDatabaseQuery(e, t, n) {
 			return this.call({
-				type: `${j}/database/validate_query`,
-				...M(e),
+				type: `${M}/database/validate_query`,
+				...N(e),
 				table: t,
 				query: n
 			});
@@ -1760,9 +1776,9 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 						...r.random_seed === void 0 ? {} : { random_seed: r.random_seed }
 					} : {}
 				});
-				if (!n()) throw new A("not_ready");
-				if (r && (s.revision !== r.revision || s.preferences_key !== r.preferences_key)) throw new A("refresh_required");
-				if (r && (s.cache_revision !== r.cache_revision || JSON.stringify(s.cache_context) !== JSON.stringify(r.cache_context)) && (o = !1), a += new TextEncoder().encode(JSON.stringify(s.items)).byteLength, i.length + s.items.length > 1e4 || a > 33554432) throw new A("library_page_too_large");
+				if (!n()) throw new j("not_ready");
+				if (r && (s.revision !== r.revision || s.preferences_key !== r.preferences_key)) throw new j("refresh_required");
+				if (r && (s.cache_revision !== r.cache_revision || JSON.stringify(s.cache_context) !== JSON.stringify(r.cache_context)) && (o = !1), a += new TextEncoder().encode(JSON.stringify(s.items)).byteLength, i.length + s.items.length > 1e4 || a > 33554432) throw new j("library_page_too_large");
 				if (i.push(...s.items), r = s, !s.has_more) return {
 					...s,
 					cache_revision: o ? s.cache_revision : void 0,
@@ -1772,9 +1788,9 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 					limit: i.length,
 					has_more: !1
 				};
-				if (!s.items.length) throw new A("refresh_required");
+				if (!s.items.length) throw new j("refresh_required");
 			}
-			throw new A("not_ready");
+			throw new j("not_ready");
 		}
 		prepare(e, t, n) {
 			return this.prepareCommand(e, `journal/${t}`, n);
@@ -1782,12 +1798,12 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		prepareCommand(e, t, n) {
 			let r = structuredClone({
 				...n,
-				...M(e),
-				type: `${j}/${t}`,
-				request_id: mt()
+				...N(e),
+				type: `${M}/${t}`,
+				request_id: pt()
 			});
 			return {
-				scope: M(e),
+				scope: N(e),
 				message: Object.freeze(r)
 			};
 		}
@@ -1795,23 +1811,23 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			return this.call({ ...e.message });
 		}
 		async download(e, t, n) {
-			let r = `/api/${j}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/export?format=${t}`, i = await this.transport.fetchWithAuth(r, {
+			let r = `/api/${M}/${encodeURIComponent(e.entry_id)}/${encodeURIComponent(e.dataset_id)}/export?format=${t}`, i = await this.transport.fetchWithAuth(r, {
 				signal: n,
 				cache: "no-store",
 				redirect: "error"
 			});
-			if (!i.ok) throw new A({
+			if (!i.ok) throw new j({
 				401: "unauthorized",
 				403: "unauthorized",
 				404: "not_found",
 				413: "export_too_large",
 				503: "busy"
 			}[i.status] ?? "storage_error");
-			return ht(i, _t, t === "json" ? "application/json" : "application/vnd.sqlite3");
+			return mt(i, gt, t === "json" ? "application/json" : "application/vnd.sqlite3");
 		}
 	};
-})), bt, xt = t((() => {
-	bt = class {
+})), yt, bt = t((() => {
+	yt = class {
 		constructor(e) {
 			this.namespace = e;
 		}
@@ -1865,8 +1881,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			});
 		}
 	};
-})), St, Ct = t((() => {
-	xt(), St = class {
+})), xt, St = t((() => {
+	bt(), xt = class {
 		constructor(e = 536870912, t = 4096) {
 			this.maxBytes = e, this.maxEntries = t, this.entries = /* @__PURE__ */ new Map(), this.readers = /* @__PURE__ */ new Map(), this.bytes = 0, this.closed = !1, this.unlimited = !1, this.epoch = 0, this.clearing = !1, this.writes = /* @__PURE__ */ new Set();
 		}
@@ -1875,7 +1891,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			return t && (this.entries.delete(e), this.entries.set(e, t)), t?.url;
 		}
 		setPersistent(e) {
-			this.persistent?.close(), this.epoch++, this.persistent = e ? new bt(e) : void 0;
+			this.persistent?.close(), this.epoch++, this.persistent = e ? new yt(e) : void 0;
 			let t = this.persistent, n = this.epoch;
 			if (t) {
 				let e = (async () => {
@@ -1934,7 +1950,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			this.epoch++, this.clearing = !0, await Promise.all([...this.writes]);
 			let t;
 			if (e) {
-				let n = new bt(e);
+				let n = new yt(e);
 				try {
 					await n.clear();
 				} catch (e) {
@@ -1972,8 +1988,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			this.readers.clear();
 		}
 	};
-})), wt, Tt, Et, Dt, Ot = t((() => {
-	wt = 8388608, Tt = 4, Et = class {
+})), Ct, wt, Tt, Et, Dt = t((() => {
+	Ct = 8388608, wt = 4, Tt = class {
 		constructor(e) {
 			this.namespace = e;
 		}
@@ -2001,10 +2017,10 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			return new Promise((n, r) => {
 				let i = t.transaction("pages", "readwrite"), a = i.objectStore("pages"), o = a.get(this.namespace);
 				o.onsuccess = () => {
-					let t = o.result, n = Array.isArray(t) ? t.filter((t) => t && typeof t.key == "string" && t.key !== e.key && typeof t.bytes == "number" && t.bytes >= 0 && t.bytes <= wt) : [];
+					let t = o.result, n = Array.isArray(t) ? t.filter((t) => t && typeof t.key == "string" && t.key !== e.key && typeof t.bytes == "number" && t.bytes >= 0 && t.bytes <= Ct) : [];
 					n.push(e);
 					let r = n.reduce((e, t) => e + t.bytes, 0);
-					for (; n.length > Tt || r > wt;) r -= n.shift().bytes;
+					for (; n.length > wt || r > Ct;) r -= n.shift().bytes;
 					a.put(n, this.namespace);
 				}, i.oncomplete = () => n(), i.onerror = () => r(i.error), i.onabort = () => r(i.error);
 			});
@@ -2016,12 +2032,12 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 				r.objectStore("pages").delete(this.namespace), r.oncomplete = () => t(), r.onerror = () => n(r.error), r.onabort = () => n(r.error);
 			});
 		}
-	}, Dt = class {
+	}, Et = class {
 		constructor() {
 			this.entries = /* @__PURE__ */ new Map(), this.bytes = 0, this.epoch = 0, this.closed = !1, this.clearing = !1, this.writes = /* @__PURE__ */ new Set();
 		}
 		setPersistent(e) {
-			this.store?.close(), this.epoch++, this.store = e ? new Et(e) : void 0;
+			this.store?.close(), this.epoch++, this.store = e ? new Tt(e) : void 0;
 			let t = this.store, n = this.epoch;
 			t && this.track((async () => {
 				for (let e of this.entries.values()) {
@@ -2055,8 +2071,8 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 		putMemory(e, t) {
 			if (this.closed) return;
 			let n = new TextEncoder().encode(JSON.stringify(t)).byteLength;
-			if (this.remove(e), n > wt) return;
-			for (; this.entries.size >= Tt || this.bytes + n > wt;) {
+			if (this.remove(e), n > Ct) return;
+			for (; this.entries.size >= wt || this.bytes + n > Ct;) {
 				let e = this.entries.keys().next().value;
 				if (e === void 0) break;
 				this.remove(e);
@@ -2076,7 +2092,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			this.epoch++, this.clearing = !0, await Promise.all([...this.writes]), this.entries.clear(), this.bytes = 0;
 			try {
 				if (e) {
-					let t = new Et(e);
+					let t = new Tt(e);
 					try {
 						await t.clear();
 					} finally {
@@ -2091,10 +2107,10 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			this.closed = !0, this.epoch++, this.store?.close(), this.store = void 0, this.entries.clear(), this.bytes = 0;
 		}
 	};
-})), P, kt, At, F = t((() => {
-	C(), N(), Ct(), Ot(), P = class {
+})), F, Ot, kt, I = t((() => {
+	C(), P(), St(), Dt(), F = class {
 		constructor() {
-			this.cache = new St(), this.active = 0, this.waiting = [];
+			this.cache = new xt(), this.active = 0, this.waiting = [];
 		}
 		acquire(e, t = !1) {
 			return new Promise((n, r) => {
@@ -2137,7 +2153,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 					let i = await e.libraryArtwork(t, a, s.signal);
 					!r.aborted && !s.signal.aborted && this.cache.put(n, i);
 				} catch (e) {
-					if (!r.aborted && D(e) === "unauthorized") {
+					if (!r.aborted && O(e) === "unauthorized") {
 						i();
 						return;
 					}
@@ -2146,9 +2162,9 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 				}
 			}
 		}
-	}, kt = class {
+	}, Ot = class {
 		constructor() {
-			this.key = "", this.queue = new P(), this.pages = new Dt();
+			this.key = "", this.queue = new F(), this.pages = new Et();
 		}
 		bind(e) {
 			let t = JSON.stringify([
@@ -2161,9 +2177,9 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 			t !== this.key && (this.reset(), this.key = t);
 		}
 		reset() {
-			this.queue.cache.dispose(), this.pages.dispose(), this.pages = new Dt(), this.queue = new P(), this.key = "";
+			this.queue.cache.dispose(), this.pages.dispose(), this.pages = new Et(), this.queue = new F(), this.key = "";
 		}
-	}, At = class extends S {
+	}, kt = class extends S {
 		constructor(...e) {
 			super(...e), this.fit = "cover", this.title = "", this.visible = !1, this.generation = 0, this.failed = !1, this.visibility = () => {
 				document.hidden ? this.cancelLoad() : this.load();
@@ -2263,7 +2279,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 				if (t !== this.generation || n.signal.aborted || !this.isConnected || document.hidden) return;
 				this.url = this.queue.cache.put(this.cacheKey, o), this.requestUpdate();
 			} catch (e) {
-				t === this.generation && (this.failed = !0, this.requestUpdate()), t === this.generation && D(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+				t === this.generation && (this.failed = !0, this.requestUpdate()), t === this.generation && O(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 					bubbles: !0,
 					composed: !0
 				}));
@@ -2283,9 +2299,9 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
           >${this.artworkKey && !this.failed ? "Loading artwork…" : "No cached artwork"}</span
         >`;
 		}
-	}, customElements.get("kaleidescape-library-cover") || customElements.define("kaleidescape-library-cover", At);
-})), I, L = t((() => {
-	C(), I = l`
+	}, customElements.get("kaleidescape-library-cover") || customElements.define("kaleidescape-library-cover", kt);
+})), L, R = t((() => {
+	C(), L = l`
   :host {
     display: block;
     min-height: 0;
@@ -3120,7 +3136,7 @@ var A, j, gt, M, _t, vt, yt, N = t((() => {
 `;
 }));
 // src/ui/dialog.ts
-function R(e, t = !1) {
+function z(e, t = !1) {
 	return _`<button
     type="button"
     class="dialog-close"
@@ -3140,26 +3156,26 @@ function R(e, t = !1) {
     </svg>
   </button>`;
 }
-function z(e) {
+function B(e) {
 	let t = e.currentTarget;
 	if (e.target !== t) return;
 	let n = t.getBoundingClientRect();
 	e.clientX >= n.left && e.clientX <= n.right && e.clientY >= n.top && e.clientY <= n.bottom || t.dispatchEvent(new Event("cancel", { cancelable: !0 })) && t.close();
 }
-var B = t((() => {
+var V = t((() => {
 	C();
 }));
-ft(), F(), L(), B(), C();
-var jt = {
+D(), I(), R(), V(), C();
+var At = {
 	calendar_show_month: !0,
 	calendar_show_year: !0,
 	calendar_show_total: !0
 };
-function Mt(e = 0) {
+function jt(e = 0) {
 	let t = Math.floor(e / 60);
 	return `${Math.floor(t / 60)}h ${t % 60}m`;
 }
-function Nt(e, t, n = !!t, r = jt) {
+function Mt(e, t, n = !!t, r = At) {
 	if (n) {
 		let n = [
 			r.calendar_show_month ? _`<span title="All viewings attributed to the selected month"
@@ -3182,17 +3198,17 @@ function Nt(e, t, n = !!t, r = jt) {
 	}
 	return _`<span
     >Total Viewings ${e?.viewing_count ?? 0} · Watched Time
-    ${Mt(e?.watched_seconds)}</span
+    ${jt(e?.watched_seconds)}</span
   >`;
 }
-function Pt(e, t) {
+function Nt(e, t) {
 	return e ? e.error ? _`<span class="error" role="alert"
         >${e.error} <button @click=${t}>Retry month</button></span
       >` : e.loading ? _`<span role="status">Loading month…</span>` : e.empty ? _`<span class="calendar-empty-notice" role="status"
             >No viewings match this month</span
           >` : b : b;
 }
-var Ft = l`
+var Pt = l`
   .calendar-totals {
     display: grid;
     width: 100%;
@@ -3216,17 +3232,17 @@ var Ft = l`
       display: none;
     }
   }
-`, It, Lt = t((() => {
-	It = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20type='positive'%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(1.33,%200)'%3e%3cg%20transform='translate(0,%2016.27)'%3e%3cmask%20id='mask-2'%20fill='white'%3e%3cpolygon%20points='0.000109100102%200.246970954%2077.0827837%200.246970954%2077.0827837%2063.7145228%200.000109100102%2063.7145228'%3e%3c/polygon%3e%3c/mask%3e%3cpath%20d='M77.0137759,27.0426556%20C76.2423237,14.6741909%2069.9521992,5.42041494%2060.4876349,0.246970954%20C60.5414108,0.548381743%2060.273195,0.925145228%2059.9678008,0.791701245%20C53.7772614,-1.91634855%2043.2753527,6.84780083%2035.9365975,2.25825726%20C35.9917012,3.90539419%2035.6700415,11.940249%2024.3515353,12.4063071%20C24.0843154,12.4172614%2023.9372614,12.1443983%2024.1062241,11.9512033%20C25.619917,10.2247303%2027.1482158,5.85360996%2024.9507054,3.5233195%20C20.2446473,7.74041494%2017.5117012,9.32746888%208.48829876,7.23319502%20C2.71103734,13.2740249%20-0.562655602,21.5419087%200.08,31.8413278%20C1.39120332,52.86639%2021.0848133,64.8846473%2040.9165145,63.6471369%20C60.746888,62.4106224%2078.3253112,48.0677178%2077.0137759,27.0426556'%20fill='%23FA320A'%20mask='url(%23mask-2)'%3e%3c/path%3e%3c/g%3e%3cpath%20d='M40.8717012,11.4648963%20C44.946722,10.49361%2056.6678838,11.3702905%2060.4232365,16.3518672%20C60.6486307,16.6506224%2060.3312863,17.2159336%2059.9678008,17.0572614%20C53.7772614,14.3492116%2043.2753527,23.113361%2035.9365975,18.5238174%20C35.9917012,20.1709544%2035.6700415,28.2058091%2024.3515353,28.6718672%20C24.0843154,28.6828216%2023.9372614,28.4099585%2024.1062241,28.2167635%20C25.619917,26.4902905%2027.1478838,22.1191701%2024.9507054,19.7888797%20C19.8243983,24.3827386%2017.0453112,25.8589212%205.91900415,22.8514523%20C5.55485477,22.753195%205.67900415,22.1679668%206.06639004,22.020249%20C8.16929461,21.2165975%2012.933444,17.6965975%2017.4406639,16.1450622%20C18.2987552,15.8499585%2019.1541909,15.6209129%2019.9890456,15.4878008%20C15.02639,15.0443154%2012.7893776,14.3541909%209.63286307,14.8302075%20C9.28697095,14.8823237%209.05195021,14.479668%209.26639004,14.2034855%20C13.5193361,8.7253112%2021.3540249,7.07087137%2026.1878838,9.98107884%20C23.2082988,6.28912863%2020.8743568,3.34473029%2020.8743568,3.34473029%20L26.4046473,0.203485477%20C26.4046473,0.203485477%2028.6894606,5.30821577%2030.3518672,9.02340249%20C34.4657261,2.94506224%2042.119834,2.38406639%2045.3536929,6.69676349%20C45.5455602,6.95302905%2045.3450622,7.31751037%2045.0247303,7.30987552%20C42.3926971,7.24580913%2040.9434025,9.63983402%2040.833527,11.4605809%20L40.8717012,11.4648963'%20fill='%2300912D'%3e%3c/path%3e%3c/g%3e%3c/svg%3e";
-})), Rt, zt = t((() => {
-	Rt = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20type='negative'%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(0,%201.23)'%3e%3cg%3e%3cmask%20id='mask-2'%20fill='white'%3e%3cpolygon%20points='0%200.161950465%2079.7417075%200.161950465%2079.7417075%2077.522807%200%2077.522807'%3e%3c/polygon%3e%3c/mask%3e%3cpath%20d='M71.4638596,70.225614%20C56.3459649,71.0192982%2053.2568421,53.7203509%2047.325614,53.8435088%20C44.7982456,53.8964912%2042.8063158,56.5389474%2043.6810526,59.6185965%20C44.1621053,61.3115789%2045.4964912,63.794386%2046.337193,65.3350877%20C49.302807,70.7719298%2044.9185965,76.9245614%2039.7880702,77.4449123%20C31.2621053,78.3098246%2027.705614,73.3638596%2027.925614,68.3007018%20C28.1729825,62.6168421%2032.9922807,56.8091228%2028.0494737,54.3378947%20C22.8694737,51.7480702%2018.6585965,61.8754386%2013.7017544,64.1357895%20C9.2154386,66.1817544%202.9877193,64.5954386%200.773684211,59.6136842%20C-0.781403509,56.1129825%20-0.498596491,49.3722807%206.42526316,46.8003509%20C10.7501754,45.1940351%2020.3880702,48.9010526%2020.8824561,44.205614%20C21.4522807,38.7929825%2010.7575439,38.3364912%207.53754386,37.0385965%20C1.84,34.7424561%20-1.52280702,29.8291228%201.11192982,24.5582456%20C3.08877193,20.6045614%208.90526316,18.9957895%2013.3449123,20.7277193%20C18.6635088,22.8024561%2019.517193,28.3189474%2022.2421053,30.6129825%20C24.5894737,32.5901754%2027.8021053,32.8375439%2029.9031579,31.4782456%20C31.4526316,30.4754386%2031.9684211,28.2729825%2031.3838596,26.2610526%20C30.6084211,23.5901754%2028.5505263,21.9235088%2026.542807,20.2905263%20C22.9698246,17.3859649%2017.925614,14.8884211%2020.9768421,6.96035088%20C23.4778947,0.463157895%2030.8133333,0.229122807%2030.8133333,0.229122807%20C33.7277193,-0.0985964912%2036.3375439,0.781403509%2038.4642105,2.68140351%20C41.3073684,5.22140351%2041.8610526,8.61649123%2041.3852632,12.2385965%20C40.9505263,15.5449123%2039.7803509,18.4407018%2039.1701754,21.7164912%20C38.4621053,25.5196491%2040.4947368,29.3519298%2044.3603509,29.5010526%20C49.4449123,29.6975439%2050.9694737,25.7894737%2051.5915789,23.3122807%20C52.5024561,19.6877193%2053.6978947,16.322807%2057.0617544,14.2035088%20C61.8894737,11.1617544%2068.5954386,11.8284211%2071.7066667,17.674386%20C74.1677193,22.3%2073.3775439,28.6677193%2069.6024561,32.1449123%20C67.9087719,33.7045614%2065.8722807,34.254386%2063.6694737,34.2698246%20C60.5105263,34.2922807%2057.3529825,34.2147368%2054.4207018,35.6929825%20C52.4245614,36.6989474%2051.5547368,38.3382456%2051.5550877,40.5354386%20C51.5550877,42.6768421%2052.6698246,44.0754386%2054.4761404,44.985614%20C57.8782456,46.7003509%2061.6336842,47.0508772%2065.3087719,47.694386%20C70.6382456,48.6277193%2075.3242105,50.5049123%2078.3326316,55.4505263%20C78.3596491,55.4940351%2078.3859649,55.5378947%2078.4115789,55.5821053%20C81.8666667,61.4375439%2078.2533333,69.8687719%2071.4638596,70.225614'%20fill='%230AC855'%20mask='url(%23mask-2)'%3e%3c/path%3e%3c/g%3e%3c/g%3e%3c/svg%3e";
-})), Bt, Vt = t((() => {
-	Bt = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(10.1,%200)'%3e%3cg%3e%3cmask%20id='mask-2'%20fill='white'%3e%3cpolygon%20points='0.0178438662%200.124907063%2059.6019307%200.124907063%2059.6019307%2079.9821561%200.0178438662%2079.9821561'%3e%3c/polygon%3e%3c/mask%3e%3cpath%20d='M2.53115242,19.0988848%20C2.76163569,23.9952416%2014.8892193,27.8762825%2029.8007435,27.7912268%20C42.8237918,27.7168773%2053.6874349,24.6411896%2056.3485502,20.6004461%20C55.7421561,19.9265428%2054.904684,19.4643866%2053.9613383,19.3391822%20C53.9714498,19.220223%2053.9779926,19.1003717%2053.9773978,18.9787361%20C53.9663941,17.0423792%2052.5460223,15.4477323%2050.695316,15.1503346%20C50.7440892,14.8999257%2050.7696654,14.6408922%2050.7681784,14.3759108%20C50.7559851,12.2194796%2048.9977695,10.481487%2046.8413383,10.4936803%20C46.7925651,10.4939777%2046.7449814,10.4999257%2046.6965056,10.5020074%20C46.8344981,10.0987361%2046.9118216,9.66780669%2046.9094424,9.21784387%20C46.8969517,7.06141264%2045.1390335,5.32342007%2042.9826022,5.33561338%20C42.4877323,5.33858736%2042.0169517,5.43702602%2041.5821561,5.60743494%20C40.9653532,4.44639405%2039.7811152,3.63717472%2038.4002974,3.54379182%20C38.1597026,1.60743494%2036.5055762,0.113605948%2034.506171,0.124843367%20C33.247881,0.13204461%2032.1350186,0.736356877%2031.4263197,1.66453532%20C30.7075093,0.882379182%2029.6773234,0.391672862%2028.5314498,0.398215613%20C26.3750186,0.410408922%2024.637026,2.16862454%2024.6492193,4.32475836%20C24.6515985,4.73665428%2024.718513,5.13249071%2024.8386617,5.50453532%20C23.9586617,5.66780669%2023.1848327,6.12520446%2022.6191822,6.77144981%20C22.1701115,5.09888476%2020.642974,3.86973978%2018.8297398,3.8798513%20C17.1357621,3.88966543%2015.7040892,4.97873606%2015.172342,6.48981413%20C13.7332342,7.07182156%2012.7202974,8.48356877%2012.7298141,10.1302602%20C12.7318959,10.4960595%2012.7878067,10.8481784%2012.8838662,11.1836431%20C12.398513,10.9713011%2011.8634944,10.852342%2011.2996283,10.8556134%20C9.5994052,10.8654275%208.16327138,11.9622305%207.63598513,13.4822305%20C7.13040892,13.2472862%206.56832714,13.1137546%205.973829,13.1173234%20C3.81739777,13.1295167%202.07910781,14.8874349%202.09153162,17.0438662%20C2.09546468,17.7549442%202.29263941,18.4187361%202.62810409,18.9909294%20C2.59390335,19.0254275%202.56386617,19.063197%202.53115242,19.0988848'%20fill='%23F9D320'%20mask='url(%23mask-2)'%3e%3c/path%3e%3cpath%20d='M50.9736803,68.1576208%20C49.8275093,69.89829%2047.6002974,71.7008178%2045.2692937,72.9026022%20L49.2541264,32.4853532%20C51.7894424,31.6707807%2054.2634944,30.5915242%2056.085948,29.0438662%20L50.9736803,68.1576208%20Z%20M41.3037918,74.5885502%20C37.4450558,75.8655762%2035.201487,76.2614126%2031.9895911,76.5766543%20L32.4901115,35.0432714%20C36.0383643,34.9415613%2040.6301859,34.4606691%2044.5427509,33.6255762%20L41.3037918,74.5885502%20Z%20M18.29829,74.5885502%20L15.0596283,33.6255762%20C18.9718959,34.4606691%2023.5637175,34.9415613%2027.1119703,35.0432714%20L27.6124907,76.5766543%20C24.4005948,76.2614126%2022.1573234,75.8655762%2018.29829,74.5885502%20Z%20M8.62869888,68.1576208%20L3.51613383,29.0438662%20C5.33858736,30.5915242%207.81263941,31.6707807%2010.3479554,32.4853532%20L14.3327881,72.9026022%20C12.0017844,71.7008178%209.77457249,69.89829%208.62869888,68.1576208%20Z%20M50.687881,13.6110037%20C50.7384387,13.8578439%2050.7666914,14.1130112%2050.7681784,14.3750186%20C50.7696654,14.64%2050.7440892,14.8990335%2050.6950186,15.1494424%20C52.5460223,15.4465428%2053.9663941,17.0411896%2053.9773978,18.9778439%20C53.9779926,19.0991822%2053.9714498,19.2193309%2053.9613383,19.3379926%20C54.904684,19.463197%2055.7421561,19.9253532%2056.3485502,20.5992565%20C53.6877323,24.6402974%2042.8237918,27.7159851%2029.8010409,27.790632%20C14.8895167,27.8759851%202.76193309,23.9952416%202.53115242,19.0985874%20C2.56386617,19.063197%202.59390335,19.0251301%202.62810409,18.9909294%20C2.39791822,18.5983643%202.23910781,18.1608922%202.15702602,17.6966543%20C0.729219331,19.0518959%20-0.13472119,20.1445353%200.0172490706,21.7356134%20C0.0318215613,21.9482528%206.3339777,67.0709294%206.3339777,67.0709294%20C7.06111524,74.2173978%2017.4388104,79.9292193%2029.8010409,80%20C42.1632714,79.9292193%2052.5412639,74.2173978%2053.2681041,67.0709294%20C53.2681041,67.0709294%2059.5702602,21.9482528%2059.5848327,21.7356134%20C59.8866914,18.5531599%2056.162974,15.6642379%2050.687881,13.6110037%20L50.687881,13.6110037%20Z'%20fill='%23DB382A'%20mask='url(%23mask-2)'%3e%3c/path%3e%3c/g%3e%3cpath%20d='M15.0596283,33.6255762%20L18.29829,74.5885502%20C22.1573234,75.8655762%2024.4005948,76.2614126%2027.6124907,76.5766543%20L27.1119703,35.0432714%20C23.5637175,34.9415613%2018.9718959,34.4606691%2015.0596283,33.6255762'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M31.9895911,76.5766543%20C35.201487,76.2614126%2037.4447584,75.8655762%2041.3037918,74.5885502%20L44.5424535,33.6255762%20C40.6301859,34.4606691%2036.0383643,34.9415613%2032.4901115,35.0432714%20L31.9895911,76.5766543'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M45.2692937,72.9026022%20C47.6002974,71.7008178%2049.8275093,69.89829%2050.9733829,68.1576208%20L56.085948,29.0438662%20C54.2634944,30.5915242%2051.7894424,31.6707807%2049.2541264,32.4853532%20L45.2692937,72.9026022'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M3.51613383,29.0438662%20L8.62840149,68.1576208%20C9.77457249,69.89829%2012.0017844,71.7008178%2014.3327881,72.9026022%20L10.3479554,32.4853532%20C7.81263941,31.6707807%205.33858736,30.5915242%203.51613383,29.0438662'%20fill='%23FFFFFE'%3e%3c/path%3e%3c/g%3e%3c/svg%3e";
-})), Ht, Ut = t((() => {
-	Ht = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(0,%2012.46)'%3e%3cg%3e%3cpath%20d='M45.4780328,39.6152131%20C45.9506885,38.4445902%2047.6259672,37.7314098%2048.8288525,37.8148197%20C50.114623,37.904%2051.4803934,39.2556066%2051.719082,40.584918%20C51.7634098,40.5366557%2051.8098361,40.4910164%2051.8570492,40.4461639%20C52.2699016,40.0516721%2052.7871475,39.7899016%2053.3531803,39.7177705%20C53.266623,39.3342951%2053.2459016,38.9238033%2053.3051803,38.5025574%20C53.5142295,37.0205902%2054.7034754,35.9092459%2056.0650492,35.9202623%20C56.9437377,35.9273443%2057.714623,36.376918%2058.216918,37.067541%20C58.2617705,37.0114098%2058.3113443,36.96%2058.3596066,36.907541%20C58.9340328,33.9152787%2059.2980984,30.5345574%2059.3809836,26.9468852%20C59.6655738,14.6103607%2056.5356066,4.53193443%2052.3902951,4.43645902%20C48.2447213,4.34072131%2044.653377,14.2638689%2044.3687869,26.6003934%20C44.3687869,26.6003934%2044.1492459,31.1000656%2045.4780328,39.6152131'%20id='Fill-1'%20fill='%23185A30'%3e%3c/path%3e%3cpath%20d='M73.5446557,53.1058361%20C73.7896393,52.696918%2073.9265574,52.2066885%2073.9171148,51.6857705%20C73.9965902,50.002623%2072.8411803,48.4768525%2071.2335738,48.6457705%20C71.28,48.4532459%2071.3104262,48.2531148%2071.3222295,48.0466885%20C71.4184918,46.3606557%2070.2557377,44.907541%2068.7249836,44.8013115%20C68.6914098,44.7992131%2068.6583607,44.7981639%2068.6250492,44.7971148%20C68.7842623,44.3787541%2068.8632131,43.9116066%2068.8351475,43.4166557%20C68.7559344,42.0139016%2067.7885902,40.832%2066.5300984,40.5993443%20C66.075541,40.5154098%2065.634623,40.5571148%2065.2309508,40.696918%20C64.8495738,39.757377%2064.0487869,39.060459%2063.074623,38.9133115%20C62.9975082,37.3878033%2061.8956066,36.1321967%2060.4768525,36.0338361%20C59.5847869,35.9719344%2058.7651148,36.3816393%2058.216918,37.067541%20C57.714623,36.376918%2056.9437377,35.9276066%2056.0650492,35.9204395%20C54.7034754,35.9092459%2053.5142295,37.0205902%2053.3051803,38.5028197%20C53.2459016,38.9238033%2053.266623,39.3342951%2053.3531803,39.7180328%20C52.7871475,39.7899016%2052.2699016,40.0519344%2051.8570492,40.4461639%20C51.8098361,40.4910164%2051.7634098,40.5366557%2051.719082,40.584918%20C51.4803934,39.2556066%2050.114623,37.9042623%2048.8288525,37.8148197%20C47.6259672,37.7314098%2045.928918,38.4621639%2045.4780328,39.6152131%20C45.6758033,41.6259672%2046.9327213,47.1071475%2051.4788197,52.0241311%20L51.5192131,52.0270164%20C51.9575082,52.4236066%2052.5298361,52.6420984%2053.1399344,52.5878033%20C53.5181639,52.5539672%2053.8664918,52.418623%2054.1665574,52.2098361%20L54.2397377,52.2148197%20C54.6397377,52.4925902%2055.1205246,52.6379016%2055.6285902,52.5927869%20C55.8226885,52.5754754%2056.0078689,52.5287869%2056.1838689,52.4621639%20C56.6192787,53.3623607%2057.5902951,53.9441311%2058.6740984,53.8486557%20C59.5134426,53.7746885%2060.2268852,53.3104262%2060.6462951,52.6570492%20L60.7821639,52.6664918%20C61.2010492,53.0817049%2061.7579016,53.323541%2062.3585574,53.3054426%20C62.855082,54.0566557%2063.767082,54.5188197%2064.7735082,54.4304262%20C65.1525246,54.3971148%2065.5063607,54.2874754%2065.8219016,54.1214426%20C66.3483279,54.7690492%2067.2123279,55.1540984%2068.1602623,55.0706885%20C69.0974426,54.9885902%2069.8890492,54.4689836%2070.3197377,53.7505574%20C70.7428197,54.0902295%2071.272918,54.2725246%2071.8358033,54.2224262%20C72.3819016,54.1736393%2072.8671475,53.9158033%2073.2317377,53.5257705%20L73.2925902,53.5299672%20C73.3754754,53.4098361%2073.4462951,53.2868197%2073.5121311,53.1627541%20C73.5137049,53.1603934%2073.5150164,53.1577705%2073.5163279,53.1554098%20C73.5252459,53.1388852%2073.5362623,53.122623%2073.5446557,53.1058361'%20fill='%23F9D320'%3e%3c/path%3e%3cpath%20d='M42.2090492,9.21232787%20L6.56209836,12.7268197%20C7.62203279,10.6709508%209.21206557,8.70662295%2010.7472787,7.6957377%20L45.2440656,3.18662295%20C43.8793443,4.79422951%2042.9272131,6.9762623%2042.2090492,9.21232787%20Z%20M45.2440656,49.5517377%20L10.7472787,45.042623%20C9.21206557,44.032%207.62203279,42.0674098%206.56209836,40.0118033%20L42.2090492,43.5262951%20C42.9272131,45.7620984%2043.8793443,47.9443934%2045.2440656,49.5517377%20Z%20M5.07514754,36.5143607%20C3.94885246,33.1108197%203.6,31.1323279%203.32170492,28.2992787%20L39.9527869,28.7409836%20C40.0427541,31.8701639%2040.4668852,35.9202623%2041.2031475,39.3707541%20L5.07514754,36.5143607%20Z%20M5.07514754,16.224%20L41.2031475,13.3676066%20C40.4668852,16.8180984%2040.0427541,20.8681967%2039.9527869,23.9976393%20L3.32170492,24.439082%20C3.6,21.6062951%203.94885246,19.627541%205.07514754,16.224%20Z%20M56.7186885,3.84865574%20C54.4333115,1.18767213%2052.7926557,-0.0616393443%2051.3872787,0.100721311%20C51.1252459,0.134032787%2011.4032787,5.67213115%2011.4032787,5.67213115%20C5.10006557,6.31318033%200.0624262295,15.4659672%200,26.3693115%20C0.0624262295,37.2723934%205.10006557,46.4251803%2011.4032787,47.0664918%20C11.4032787,47.0664918%2051.1997377,52.6247869%2051.3872787,52.6376393%20C51.7196066,52.635541%2052.0477377,52.5909508%2052.3711475,52.5080656%20C52.0563934,52.4144262%2051.7660328,52.2504918%2051.5192131,52.0270164%20L51.4788197,52.0241311%20C46.9327213,47.1074098%2045.6758033,41.6259672%2045.4780328,39.6152131%20C45.4785574,39.6136393%2045.4796066,39.6123279%2045.4801311,39.6107541%20C45.4796066,39.6123279%2045.4785574,39.6136393%2045.4780328,39.6152131%20C44.1492459,31.1000656%2044.3687869,26.6003934%2044.3687869,26.6003934%20C44.653377,14.2638689%2048.2447213,4.34072131%2052.3902951,4.43619672%20C56.5356066,4.53193443%2059.6655738,14.6103607%2059.3809836,26.9468852%20C59.2980984,30.5345574%2058.9340328,33.9152787%2058.3596066,36.907541%20C58.9497705,36.2562623%2059.741377,35.9819016%2060.4768525,36.0338361%20C60.6121967,36.043541%2060.7438689,36.0663607%2060.872918,36.096%20C63.3904262,22.3210492%2060.7512131,8.87029508%2056.7186885,3.84865574%20L56.7186885,3.84865574%20Z'%20fill='%23129B47'%3e%3c/path%3e%3c/g%3e%3cpath%20d='M41.2031475,13.3676066%20L5.07514754,16.224%20C3.94885246,19.627541%203.6,21.6062951%203.32170492,24.439082%20L39.9527869,23.997377%20C40.0427541,20.8681967%2040.4668852,16.8180984%2041.2031475,13.3676066'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M45.2440656,3.18662295%20L10.7472787,7.6957377%20C9.21206557,8.70662295%207.62203279,10.6709508%206.56209836,12.7268197%20L42.2090492,9.21232787%20C42.9272131,6.9762623%2043.8793443,4.79422951%2045.2440656,3.18662295'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M6.56209836,40.011541%20C7.62203279,42.0674098%209.21206557,44.032%2010.7472787,45.042623%20L45.2440656,49.5517377%20C43.8793443,47.9443934%2042.9272131,45.7620984%2042.2090492,43.5262951%20L6.56209836,40.011541'%20fill='%23FFFFFE'%3e%3c/path%3e%3cg%20transform='translate(3.15,%2028)'%3e%3cpath%20d='M36.8052459,0.675409836%20L0.174163934,0.233704918%20C0.452459016,3.0664918%200.801311475,5.0452459%201.92760656,8.44878689%20L38.0556066,11.3051803%20C37.3193443,7.85468852%2036.8952131,3.80459016%2036.8052459,0.675409836'%20fill='%23FFFFFE'%3e%3c/path%3e%3c/g%3e%3c/g%3e%3c/svg%3e";
+`, Ft, It = t((() => {
+	Ft = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20type='positive'%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(1.33,%200)'%3e%3cg%20transform='translate(0,%2016.27)'%3e%3cmask%20id='mask-2'%20fill='white'%3e%3cpolygon%20points='0.000109100102%200.246970954%2077.0827837%200.246970954%2077.0827837%2063.7145228%200.000109100102%2063.7145228'%3e%3c/polygon%3e%3c/mask%3e%3cpath%20d='M77.0137759,27.0426556%20C76.2423237,14.6741909%2069.9521992,5.42041494%2060.4876349,0.246970954%20C60.5414108,0.548381743%2060.273195,0.925145228%2059.9678008,0.791701245%20C53.7772614,-1.91634855%2043.2753527,6.84780083%2035.9365975,2.25825726%20C35.9917012,3.90539419%2035.6700415,11.940249%2024.3515353,12.4063071%20C24.0843154,12.4172614%2023.9372614,12.1443983%2024.1062241,11.9512033%20C25.619917,10.2247303%2027.1482158,5.85360996%2024.9507054,3.5233195%20C20.2446473,7.74041494%2017.5117012,9.32746888%208.48829876,7.23319502%20C2.71103734,13.2740249%20-0.562655602,21.5419087%200.08,31.8413278%20C1.39120332,52.86639%2021.0848133,64.8846473%2040.9165145,63.6471369%20C60.746888,62.4106224%2078.3253112,48.0677178%2077.0137759,27.0426556'%20fill='%23FA320A'%20mask='url(%23mask-2)'%3e%3c/path%3e%3c/g%3e%3cpath%20d='M40.8717012,11.4648963%20C44.946722,10.49361%2056.6678838,11.3702905%2060.4232365,16.3518672%20C60.6486307,16.6506224%2060.3312863,17.2159336%2059.9678008,17.0572614%20C53.7772614,14.3492116%2043.2753527,23.113361%2035.9365975,18.5238174%20C35.9917012,20.1709544%2035.6700415,28.2058091%2024.3515353,28.6718672%20C24.0843154,28.6828216%2023.9372614,28.4099585%2024.1062241,28.2167635%20C25.619917,26.4902905%2027.1478838,22.1191701%2024.9507054,19.7888797%20C19.8243983,24.3827386%2017.0453112,25.8589212%205.91900415,22.8514523%20C5.55485477,22.753195%205.67900415,22.1679668%206.06639004,22.020249%20C8.16929461,21.2165975%2012.933444,17.6965975%2017.4406639,16.1450622%20C18.2987552,15.8499585%2019.1541909,15.6209129%2019.9890456,15.4878008%20C15.02639,15.0443154%2012.7893776,14.3541909%209.63286307,14.8302075%20C9.28697095,14.8823237%209.05195021,14.479668%209.26639004,14.2034855%20C13.5193361,8.7253112%2021.3540249,7.07087137%2026.1878838,9.98107884%20C23.2082988,6.28912863%2020.8743568,3.34473029%2020.8743568,3.34473029%20L26.4046473,0.203485477%20C26.4046473,0.203485477%2028.6894606,5.30821577%2030.3518672,9.02340249%20C34.4657261,2.94506224%2042.119834,2.38406639%2045.3536929,6.69676349%20C45.5455602,6.95302905%2045.3450622,7.31751037%2045.0247303,7.30987552%20C42.3926971,7.24580913%2040.9434025,9.63983402%2040.833527,11.4605809%20L40.8717012,11.4648963'%20fill='%2300912D'%3e%3c/path%3e%3c/g%3e%3c/svg%3e";
+})), Lt, Rt = t((() => {
+	Lt = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20type='negative'%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(0,%201.23)'%3e%3cg%3e%3cmask%20id='mask-2'%20fill='white'%3e%3cpolygon%20points='0%200.161950465%2079.7417075%200.161950465%2079.7417075%2077.522807%200%2077.522807'%3e%3c/polygon%3e%3c/mask%3e%3cpath%20d='M71.4638596,70.225614%20C56.3459649,71.0192982%2053.2568421,53.7203509%2047.325614,53.8435088%20C44.7982456,53.8964912%2042.8063158,56.5389474%2043.6810526,59.6185965%20C44.1621053,61.3115789%2045.4964912,63.794386%2046.337193,65.3350877%20C49.302807,70.7719298%2044.9185965,76.9245614%2039.7880702,77.4449123%20C31.2621053,78.3098246%2027.705614,73.3638596%2027.925614,68.3007018%20C28.1729825,62.6168421%2032.9922807,56.8091228%2028.0494737,54.3378947%20C22.8694737,51.7480702%2018.6585965,61.8754386%2013.7017544,64.1357895%20C9.2154386,66.1817544%202.9877193,64.5954386%200.773684211,59.6136842%20C-0.781403509,56.1129825%20-0.498596491,49.3722807%206.42526316,46.8003509%20C10.7501754,45.1940351%2020.3880702,48.9010526%2020.8824561,44.205614%20C21.4522807,38.7929825%2010.7575439,38.3364912%207.53754386,37.0385965%20C1.84,34.7424561%20-1.52280702,29.8291228%201.11192982,24.5582456%20C3.08877193,20.6045614%208.90526316,18.9957895%2013.3449123,20.7277193%20C18.6635088,22.8024561%2019.517193,28.3189474%2022.2421053,30.6129825%20C24.5894737,32.5901754%2027.8021053,32.8375439%2029.9031579,31.4782456%20C31.4526316,30.4754386%2031.9684211,28.2729825%2031.3838596,26.2610526%20C30.6084211,23.5901754%2028.5505263,21.9235088%2026.542807,20.2905263%20C22.9698246,17.3859649%2017.925614,14.8884211%2020.9768421,6.96035088%20C23.4778947,0.463157895%2030.8133333,0.229122807%2030.8133333,0.229122807%20C33.7277193,-0.0985964912%2036.3375439,0.781403509%2038.4642105,2.68140351%20C41.3073684,5.22140351%2041.8610526,8.61649123%2041.3852632,12.2385965%20C40.9505263,15.5449123%2039.7803509,18.4407018%2039.1701754,21.7164912%20C38.4621053,25.5196491%2040.4947368,29.3519298%2044.3603509,29.5010526%20C49.4449123,29.6975439%2050.9694737,25.7894737%2051.5915789,23.3122807%20C52.5024561,19.6877193%2053.6978947,16.322807%2057.0617544,14.2035088%20C61.8894737,11.1617544%2068.5954386,11.8284211%2071.7066667,17.674386%20C74.1677193,22.3%2073.3775439,28.6677193%2069.6024561,32.1449123%20C67.9087719,33.7045614%2065.8722807,34.254386%2063.6694737,34.2698246%20C60.5105263,34.2922807%2057.3529825,34.2147368%2054.4207018,35.6929825%20C52.4245614,36.6989474%2051.5547368,38.3382456%2051.5550877,40.5354386%20C51.5550877,42.6768421%2052.6698246,44.0754386%2054.4761404,44.985614%20C57.8782456,46.7003509%2061.6336842,47.0508772%2065.3087719,47.694386%20C70.6382456,48.6277193%2075.3242105,50.5049123%2078.3326316,55.4505263%20C78.3596491,55.4940351%2078.3859649,55.5378947%2078.4115789,55.5821053%20C81.8666667,61.4375439%2078.2533333,69.8687719%2071.4638596,70.225614'%20fill='%230AC855'%20mask='url(%23mask-2)'%3e%3c/path%3e%3c/g%3e%3c/g%3e%3c/svg%3e";
+})), zt, Bt = t((() => {
+	zt = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(10.1,%200)'%3e%3cg%3e%3cmask%20id='mask-2'%20fill='white'%3e%3cpolygon%20points='0.0178438662%200.124907063%2059.6019307%200.124907063%2059.6019307%2079.9821561%200.0178438662%2079.9821561'%3e%3c/polygon%3e%3c/mask%3e%3cpath%20d='M2.53115242,19.0988848%20C2.76163569,23.9952416%2014.8892193,27.8762825%2029.8007435,27.7912268%20C42.8237918,27.7168773%2053.6874349,24.6411896%2056.3485502,20.6004461%20C55.7421561,19.9265428%2054.904684,19.4643866%2053.9613383,19.3391822%20C53.9714498,19.220223%2053.9779926,19.1003717%2053.9773978,18.9787361%20C53.9663941,17.0423792%2052.5460223,15.4477323%2050.695316,15.1503346%20C50.7440892,14.8999257%2050.7696654,14.6408922%2050.7681784,14.3759108%20C50.7559851,12.2194796%2048.9977695,10.481487%2046.8413383,10.4936803%20C46.7925651,10.4939777%2046.7449814,10.4999257%2046.6965056,10.5020074%20C46.8344981,10.0987361%2046.9118216,9.66780669%2046.9094424,9.21784387%20C46.8969517,7.06141264%2045.1390335,5.32342007%2042.9826022,5.33561338%20C42.4877323,5.33858736%2042.0169517,5.43702602%2041.5821561,5.60743494%20C40.9653532,4.44639405%2039.7811152,3.63717472%2038.4002974,3.54379182%20C38.1597026,1.60743494%2036.5055762,0.113605948%2034.506171,0.124843367%20C33.247881,0.13204461%2032.1350186,0.736356877%2031.4263197,1.66453532%20C30.7075093,0.882379182%2029.6773234,0.391672862%2028.5314498,0.398215613%20C26.3750186,0.410408922%2024.637026,2.16862454%2024.6492193,4.32475836%20C24.6515985,4.73665428%2024.718513,5.13249071%2024.8386617,5.50453532%20C23.9586617,5.66780669%2023.1848327,6.12520446%2022.6191822,6.77144981%20C22.1701115,5.09888476%2020.642974,3.86973978%2018.8297398,3.8798513%20C17.1357621,3.88966543%2015.7040892,4.97873606%2015.172342,6.48981413%20C13.7332342,7.07182156%2012.7202974,8.48356877%2012.7298141,10.1302602%20C12.7318959,10.4960595%2012.7878067,10.8481784%2012.8838662,11.1836431%20C12.398513,10.9713011%2011.8634944,10.852342%2011.2996283,10.8556134%20C9.5994052,10.8654275%208.16327138,11.9622305%207.63598513,13.4822305%20C7.13040892,13.2472862%206.56832714,13.1137546%205.973829,13.1173234%20C3.81739777,13.1295167%202.07910781,14.8874349%202.09153162,17.0438662%20C2.09546468,17.7549442%202.29263941,18.4187361%202.62810409,18.9909294%20C2.59390335,19.0254275%202.56386617,19.063197%202.53115242,19.0988848'%20fill='%23F9D320'%20mask='url(%23mask-2)'%3e%3c/path%3e%3cpath%20d='M50.9736803,68.1576208%20C49.8275093,69.89829%2047.6002974,71.7008178%2045.2692937,72.9026022%20L49.2541264,32.4853532%20C51.7894424,31.6707807%2054.2634944,30.5915242%2056.085948,29.0438662%20L50.9736803,68.1576208%20Z%20M41.3037918,74.5885502%20C37.4450558,75.8655762%2035.201487,76.2614126%2031.9895911,76.5766543%20L32.4901115,35.0432714%20C36.0383643,34.9415613%2040.6301859,34.4606691%2044.5427509,33.6255762%20L41.3037918,74.5885502%20Z%20M18.29829,74.5885502%20L15.0596283,33.6255762%20C18.9718959,34.4606691%2023.5637175,34.9415613%2027.1119703,35.0432714%20L27.6124907,76.5766543%20C24.4005948,76.2614126%2022.1573234,75.8655762%2018.29829,74.5885502%20Z%20M8.62869888,68.1576208%20L3.51613383,29.0438662%20C5.33858736,30.5915242%207.81263941,31.6707807%2010.3479554,32.4853532%20L14.3327881,72.9026022%20C12.0017844,71.7008178%209.77457249,69.89829%208.62869888,68.1576208%20Z%20M50.687881,13.6110037%20C50.7384387,13.8578439%2050.7666914,14.1130112%2050.7681784,14.3750186%20C50.7696654,14.64%2050.7440892,14.8990335%2050.6950186,15.1494424%20C52.5460223,15.4465428%2053.9663941,17.0411896%2053.9773978,18.9778439%20C53.9779926,19.0991822%2053.9714498,19.2193309%2053.9613383,19.3379926%20C54.904684,19.463197%2055.7421561,19.9253532%2056.3485502,20.5992565%20C53.6877323,24.6402974%2042.8237918,27.7159851%2029.8010409,27.790632%20C14.8895167,27.8759851%202.76193309,23.9952416%202.53115242,19.0985874%20C2.56386617,19.063197%202.59390335,19.0251301%202.62810409,18.9909294%20C2.39791822,18.5983643%202.23910781,18.1608922%202.15702602,17.6966543%20C0.729219331,19.0518959%20-0.13472119,20.1445353%200.0172490706,21.7356134%20C0.0318215613,21.9482528%206.3339777,67.0709294%206.3339777,67.0709294%20C7.06111524,74.2173978%2017.4388104,79.9292193%2029.8010409,80%20C42.1632714,79.9292193%2052.5412639,74.2173978%2053.2681041,67.0709294%20C53.2681041,67.0709294%2059.5702602,21.9482528%2059.5848327,21.7356134%20C59.8866914,18.5531599%2056.162974,15.6642379%2050.687881,13.6110037%20L50.687881,13.6110037%20Z'%20fill='%23DB382A'%20mask='url(%23mask-2)'%3e%3c/path%3e%3c/g%3e%3cpath%20d='M15.0596283,33.6255762%20L18.29829,74.5885502%20C22.1573234,75.8655762%2024.4005948,76.2614126%2027.6124907,76.5766543%20L27.1119703,35.0432714%20C23.5637175,34.9415613%2018.9718959,34.4606691%2015.0596283,33.6255762'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M31.9895911,76.5766543%20C35.201487,76.2614126%2037.4447584,75.8655762%2041.3037918,74.5885502%20L44.5424535,33.6255762%20C40.6301859,34.4606691%2036.0383643,34.9415613%2032.4901115,35.0432714%20L31.9895911,76.5766543'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M45.2692937,72.9026022%20C47.6002974,71.7008178%2049.8275093,69.89829%2050.9733829,68.1576208%20L56.085948,29.0438662%20C54.2634944,30.5915242%2051.7894424,31.6707807%2049.2541264,32.4853532%20L45.2692937,72.9026022'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M3.51613383,29.0438662%20L8.62840149,68.1576208%20C9.77457249,69.89829%2012.0017844,71.7008178%2014.3327881,72.9026022%20L10.3479554,32.4853532%20C7.81263941,31.6707807%205.33858736,30.5915242%203.51613383,29.0438662'%20fill='%23FFFFFE'%3e%3c/path%3e%3c/g%3e%3c/svg%3e";
+})), Vt, Ht = t((() => {
+	Vt = "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20viewBox='0%200%2080%2080'%20preserveAspectRatio='xMidYMid'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cg%20transform='translate(0,%2012.46)'%3e%3cg%3e%3cpath%20d='M45.4780328,39.6152131%20C45.9506885,38.4445902%2047.6259672,37.7314098%2048.8288525,37.8148197%20C50.114623,37.904%2051.4803934,39.2556066%2051.719082,40.584918%20C51.7634098,40.5366557%2051.8098361,40.4910164%2051.8570492,40.4461639%20C52.2699016,40.0516721%2052.7871475,39.7899016%2053.3531803,39.7177705%20C53.266623,39.3342951%2053.2459016,38.9238033%2053.3051803,38.5025574%20C53.5142295,37.0205902%2054.7034754,35.9092459%2056.0650492,35.9202623%20C56.9437377,35.9273443%2057.714623,36.376918%2058.216918,37.067541%20C58.2617705,37.0114098%2058.3113443,36.96%2058.3596066,36.907541%20C58.9340328,33.9152787%2059.2980984,30.5345574%2059.3809836,26.9468852%20C59.6655738,14.6103607%2056.5356066,4.53193443%2052.3902951,4.43645902%20C48.2447213,4.34072131%2044.653377,14.2638689%2044.3687869,26.6003934%20C44.3687869,26.6003934%2044.1492459,31.1000656%2045.4780328,39.6152131'%20id='Fill-1'%20fill='%23185A30'%3e%3c/path%3e%3cpath%20d='M73.5446557,53.1058361%20C73.7896393,52.696918%2073.9265574,52.2066885%2073.9171148,51.6857705%20C73.9965902,50.002623%2072.8411803,48.4768525%2071.2335738,48.6457705%20C71.28,48.4532459%2071.3104262,48.2531148%2071.3222295,48.0466885%20C71.4184918,46.3606557%2070.2557377,44.907541%2068.7249836,44.8013115%20C68.6914098,44.7992131%2068.6583607,44.7981639%2068.6250492,44.7971148%20C68.7842623,44.3787541%2068.8632131,43.9116066%2068.8351475,43.4166557%20C68.7559344,42.0139016%2067.7885902,40.832%2066.5300984,40.5993443%20C66.075541,40.5154098%2065.634623,40.5571148%2065.2309508,40.696918%20C64.8495738,39.757377%2064.0487869,39.060459%2063.074623,38.9133115%20C62.9975082,37.3878033%2061.8956066,36.1321967%2060.4768525,36.0338361%20C59.5847869,35.9719344%2058.7651148,36.3816393%2058.216918,37.067541%20C57.714623,36.376918%2056.9437377,35.9276066%2056.0650492,35.9204395%20C54.7034754,35.9092459%2053.5142295,37.0205902%2053.3051803,38.5028197%20C53.2459016,38.9238033%2053.266623,39.3342951%2053.3531803,39.7180328%20C52.7871475,39.7899016%2052.2699016,40.0519344%2051.8570492,40.4461639%20C51.8098361,40.4910164%2051.7634098,40.5366557%2051.719082,40.584918%20C51.4803934,39.2556066%2050.114623,37.9042623%2048.8288525,37.8148197%20C47.6259672,37.7314098%2045.928918,38.4621639%2045.4780328,39.6152131%20C45.6758033,41.6259672%2046.9327213,47.1071475%2051.4788197,52.0241311%20L51.5192131,52.0270164%20C51.9575082,52.4236066%2052.5298361,52.6420984%2053.1399344,52.5878033%20C53.5181639,52.5539672%2053.8664918,52.418623%2054.1665574,52.2098361%20L54.2397377,52.2148197%20C54.6397377,52.4925902%2055.1205246,52.6379016%2055.6285902,52.5927869%20C55.8226885,52.5754754%2056.0078689,52.5287869%2056.1838689,52.4621639%20C56.6192787,53.3623607%2057.5902951,53.9441311%2058.6740984,53.8486557%20C59.5134426,53.7746885%2060.2268852,53.3104262%2060.6462951,52.6570492%20L60.7821639,52.6664918%20C61.2010492,53.0817049%2061.7579016,53.323541%2062.3585574,53.3054426%20C62.855082,54.0566557%2063.767082,54.5188197%2064.7735082,54.4304262%20C65.1525246,54.3971148%2065.5063607,54.2874754%2065.8219016,54.1214426%20C66.3483279,54.7690492%2067.2123279,55.1540984%2068.1602623,55.0706885%20C69.0974426,54.9885902%2069.8890492,54.4689836%2070.3197377,53.7505574%20C70.7428197,54.0902295%2071.272918,54.2725246%2071.8358033,54.2224262%20C72.3819016,54.1736393%2072.8671475,53.9158033%2073.2317377,53.5257705%20L73.2925902,53.5299672%20C73.3754754,53.4098361%2073.4462951,53.2868197%2073.5121311,53.1627541%20C73.5137049,53.1603934%2073.5150164,53.1577705%2073.5163279,53.1554098%20C73.5252459,53.1388852%2073.5362623,53.122623%2073.5446557,53.1058361'%20fill='%23F9D320'%3e%3c/path%3e%3cpath%20d='M42.2090492,9.21232787%20L6.56209836,12.7268197%20C7.62203279,10.6709508%209.21206557,8.70662295%2010.7472787,7.6957377%20L45.2440656,3.18662295%20C43.8793443,4.79422951%2042.9272131,6.9762623%2042.2090492,9.21232787%20Z%20M45.2440656,49.5517377%20L10.7472787,45.042623%20C9.21206557,44.032%207.62203279,42.0674098%206.56209836,40.0118033%20L42.2090492,43.5262951%20C42.9272131,45.7620984%2043.8793443,47.9443934%2045.2440656,49.5517377%20Z%20M5.07514754,36.5143607%20C3.94885246,33.1108197%203.6,31.1323279%203.32170492,28.2992787%20L39.9527869,28.7409836%20C40.0427541,31.8701639%2040.4668852,35.9202623%2041.2031475,39.3707541%20L5.07514754,36.5143607%20Z%20M5.07514754,16.224%20L41.2031475,13.3676066%20C40.4668852,16.8180984%2040.0427541,20.8681967%2039.9527869,23.9976393%20L3.32170492,24.439082%20C3.6,21.6062951%203.94885246,19.627541%205.07514754,16.224%20Z%20M56.7186885,3.84865574%20C54.4333115,1.18767213%2052.7926557,-0.0616393443%2051.3872787,0.100721311%20C51.1252459,0.134032787%2011.4032787,5.67213115%2011.4032787,5.67213115%20C5.10006557,6.31318033%200.0624262295,15.4659672%200,26.3693115%20C0.0624262295,37.2723934%205.10006557,46.4251803%2011.4032787,47.0664918%20C11.4032787,47.0664918%2051.1997377,52.6247869%2051.3872787,52.6376393%20C51.7196066,52.635541%2052.0477377,52.5909508%2052.3711475,52.5080656%20C52.0563934,52.4144262%2051.7660328,52.2504918%2051.5192131,52.0270164%20L51.4788197,52.0241311%20C46.9327213,47.1074098%2045.6758033,41.6259672%2045.4780328,39.6152131%20C45.4785574,39.6136393%2045.4796066,39.6123279%2045.4801311,39.6107541%20C45.4796066,39.6123279%2045.4785574,39.6136393%2045.4780328,39.6152131%20C44.1492459,31.1000656%2044.3687869,26.6003934%2044.3687869,26.6003934%20C44.653377,14.2638689%2048.2447213,4.34072131%2052.3902951,4.43619672%20C56.5356066,4.53193443%2059.6655738,14.6103607%2059.3809836,26.9468852%20C59.2980984,30.5345574%2058.9340328,33.9152787%2058.3596066,36.907541%20C58.9497705,36.2562623%2059.741377,35.9819016%2060.4768525,36.0338361%20C60.6121967,36.043541%2060.7438689,36.0663607%2060.872918,36.096%20C63.3904262,22.3210492%2060.7512131,8.87029508%2056.7186885,3.84865574%20L56.7186885,3.84865574%20Z'%20fill='%23129B47'%3e%3c/path%3e%3c/g%3e%3cpath%20d='M41.2031475,13.3676066%20L5.07514754,16.224%20C3.94885246,19.627541%203.6,21.6062951%203.32170492,24.439082%20L39.9527869,23.997377%20C40.0427541,20.8681967%2040.4668852,16.8180984%2041.2031475,13.3676066'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M45.2440656,3.18662295%20L10.7472787,7.6957377%20C9.21206557,8.70662295%207.62203279,10.6709508%206.56209836,12.7268197%20L42.2090492,9.21232787%20C42.9272131,6.9762623%2043.8793443,4.79422951%2045.2440656,3.18662295'%20fill='%23FFFFFE'%3e%3c/path%3e%3cpath%20d='M6.56209836,40.011541%20C7.62203279,42.0674098%209.21206557,44.032%2010.7472787,45.042623%20L45.2440656,49.5517377%20C43.8793443,47.9443934%2042.9272131,45.7620984%2042.2090492,43.5262951%20L6.56209836,40.011541'%20fill='%23FFFFFE'%3e%3c/path%3e%3cg%20transform='translate(3.15,%2028)'%3e%3cpath%20d='M36.8052459,0.675409836%20L0.174163934,0.233704918%20C0.452459016,3.0664918%200.801311475,5.0452459%201.92760656,8.44878689%20L38.0556066,11.3051803%20C37.3193443,7.85468852%2036.8952131,3.80459016%2036.8052459,0.675409836'%20fill='%23FFFFFE'%3e%3c/path%3e%3c/g%3e%3c/g%3e%3c/svg%3e";
 }));
 // src/enrichment/ratings.ts
-function Wt(e) {
+function Ut(e) {
 	let t = e.enrichment ?? {}, n = t.reviewed;
 	return [
 		{
@@ -3249,15 +3265,15 @@ function Wt(e) {
 		}
 	].filter(({ value: e, max: t }) => typeof e == "number" && Number.isFinite(e) && e >= 0 && e <= t);
 }
-function Gt(e) {
-	let t = e ? Wt(e) : [];
+function Wt(e) {
+	let t = e ? Ut(e) : [];
 	return t.length ? _`<div
     class="movie-ratings"
     slot="collection"
     aria-label="Viewer and critic ratings"
   >
     ${t.map(({ kind: e, label: t, value: n, max: r }) => {
-		let i = Math.round(n / r * 100), a = e === "critic" ? i >= 60 ? It : Rt : i >= 60 ? Bt : Ht;
+		let i = Math.round(n / r * 100), a = e === "critic" ? i >= 60 ? Ft : Lt : i >= 60 ? zt : Vt;
 		return _`<span
         class=${`score-chip score-${e}`}
         title=${`${t}: ${i}%`}
@@ -3300,33 +3316,33 @@ function Gt(e) {
 	})}
   </div>` : b;
 }
-var Kt = t((() => {
-	Lt(), zt(), Vt(), Ut(), C();
+var Gt = t((() => {
+	It(), Rt(), Bt(), Ht(), C();
 }));
 // src/core/text.ts
-function V(e, t, n = `${t}s`) {
+function H(e, t, n = `${t}s`) {
 	return `${e} ${e === 1 ? t : n}`;
 }
-var qt, Jt = t((() => {
-	qt = "data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%20viewBox='0%200%20273.42%2035.52'%3e%3cdefs%3e%3cstyle%3e.cls-1{fill:url(%23linear-gradient);}%3c/style%3e%3clinearGradient%20id='linear-gradient'%20y1='17.76'%20x2='273.42'%20y2='17.76'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%2390cea1'/%3e%3cstop%20offset='0.56'%20stop-color='%233cbec9'/%3e%3cstop%20offset='1'%20stop-color='%2300b3e5'/%3e%3c/linearGradient%3e%3c/defs%3e%3ctitle%3eAsset%203%3c/title%3e%3cg%20id='Layer_2'%20data-name='Layer%202'%3e%3cg%20id='Layer_1-2'%20data-name='Layer%201'%3e%3cpath%20class='cls-1'%20d='M191.85,35.37h63.9A17.67,17.67,0,0,0,273.42,17.7h0A17.67,17.67,0,0,0,255.75,0h-63.9A17.67,17.67,0,0,0,174.18,17.7h0A17.67,17.67,0,0,0,191.85,35.37ZM10.1,35.42h7.8V6.92H28V0H0v6.9H10.1Zm28.1,0H46V8.25h.1L55.05,35.4h6L70.3,8.25h.1V35.4h7.8V0H66.45l-8.2,23.1h-.1L50,0H38.2ZM89.14.12h11.7a33.56,33.56,0,0,1,8.08,1,18.52,18.52,0,0,1,6.67,3.08,15.09,15.09,0,0,1,4.53,5.52,18.5,18.5,0,0,1,1.67,8.25,16.91,16.91,0,0,1-1.62,7.58,16.3,16.3,0,0,1-4.38,5.5,19.24,19.24,0,0,1-6.35,3.37,24.53,24.53,0,0,1-7.55,1.15H89.14Zm7.8,28.2h4a21.66,21.66,0,0,0,5-.55A10.58,10.58,0,0,0,110,26a8.73,8.73,0,0,0,2.68-3.35,11.9,11.9,0,0,0,1-5.08,9.87,9.87,0,0,0-1-4.52,9.17,9.17,0,0,0-2.63-3.18A11.61,11.61,0,0,0,106.22,8a17.06,17.06,0,0,0-4.68-.63h-4.6ZM133.09.12h13.2a32.87,32.87,0,0,1,4.63.33,12.66,12.66,0,0,1,4.17,1.3,7.94,7.94,0,0,1,3,2.72,8.34,8.34,0,0,1,1.15,4.65,7.48,7.48,0,0,1-1.67,5,9.13,9.13,0,0,1-4.43,2.82V17a10.28,10.28,0,0,1,3.18,1,8.51,8.51,0,0,1,2.45,1.85,7.79,7.79,0,0,1,1.57,2.62,9.16,9.16,0,0,1,.55,3.2,8.52,8.52,0,0,1-1.2,4.68,9.32,9.32,0,0,1-3.1,3A13.38,13.38,0,0,1,152.32,35a22.5,22.5,0,0,1-4.73.5h-14.5Zm7.8,14.15h5.65a7.65,7.65,0,0,0,1.78-.2,4.78,4.78,0,0,0,1.57-.65,3.43,3.43,0,0,0,1.13-1.2,3.63,3.63,0,0,0,.42-1.8A3.3,3.3,0,0,0,151,8.6a3.42,3.42,0,0,0-1.23-1.13A6.07,6.07,0,0,0,148,6.9a9.9,9.9,0,0,0-1.85-.18h-5.3Zm0,14.65h7a8.27,8.27,0,0,0,1.83-.2,4.67,4.67,0,0,0,1.67-.7,3.93,3.93,0,0,0,1.23-1.3,3.8,3.8,0,0,0,.47-1.95,3.16,3.16,0,0,0-.62-2,4,4,0,0,0-1.58-1.18,8.23,8.23,0,0,0-2-.55,15.12,15.12,0,0,0-2.05-.15h-5.9Z'/%3e%3c/g%3e%3c/g%3e%3c/svg%3e";
+var Kt, qt = t((() => {
+	Kt = "data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%20viewBox='0%200%20273.42%2035.52'%3e%3cdefs%3e%3cstyle%3e.cls-1{fill:url(%23linear-gradient);}%3c/style%3e%3clinearGradient%20id='linear-gradient'%20y1='17.76'%20x2='273.42'%20y2='17.76'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%2390cea1'/%3e%3cstop%20offset='0.56'%20stop-color='%233cbec9'/%3e%3cstop%20offset='1'%20stop-color='%2300b3e5'/%3e%3c/linearGradient%3e%3c/defs%3e%3ctitle%3eAsset%203%3c/title%3e%3cg%20id='Layer_2'%20data-name='Layer%202'%3e%3cg%20id='Layer_1-2'%20data-name='Layer%201'%3e%3cpath%20class='cls-1'%20d='M191.85,35.37h63.9A17.67,17.67,0,0,0,273.42,17.7h0A17.67,17.67,0,0,0,255.75,0h-63.9A17.67,17.67,0,0,0,174.18,17.7h0A17.67,17.67,0,0,0,191.85,35.37ZM10.1,35.42h7.8V6.92H28V0H0v6.9H10.1Zm28.1,0H46V8.25h.1L55.05,35.4h6L70.3,8.25h.1V35.4h7.8V0H66.45l-8.2,23.1h-.1L50,0H38.2ZM89.14.12h11.7a33.56,33.56,0,0,1,8.08,1,18.52,18.52,0,0,1,6.67,3.08,15.09,15.09,0,0,1,4.53,5.52,18.5,18.5,0,0,1,1.67,8.25,16.91,16.91,0,0,1-1.62,7.58,16.3,16.3,0,0,1-4.38,5.5,19.24,19.24,0,0,1-6.35,3.37,24.53,24.53,0,0,1-7.55,1.15H89.14Zm7.8,28.2h4a21.66,21.66,0,0,0,5-.55A10.58,10.58,0,0,0,110,26a8.73,8.73,0,0,0,2.68-3.35,11.9,11.9,0,0,0,1-5.08,9.87,9.87,0,0,0-1-4.52,9.17,9.17,0,0,0-2.63-3.18A11.61,11.61,0,0,0,106.22,8a17.06,17.06,0,0,0-4.68-.63h-4.6ZM133.09.12h13.2a32.87,32.87,0,0,1,4.63.33,12.66,12.66,0,0,1,4.17,1.3,7.94,7.94,0,0,1,3,2.72,8.34,8.34,0,0,1,1.15,4.65,7.48,7.48,0,0,1-1.67,5,9.13,9.13,0,0,1-4.43,2.82V17a10.28,10.28,0,0,1,3.18,1,8.51,8.51,0,0,1,2.45,1.85,7.79,7.79,0,0,1,1.57,2.62,9.16,9.16,0,0,1,.55,3.2,8.52,8.52,0,0,1-1.2,4.68,9.32,9.32,0,0,1-3.1,3A13.38,13.38,0,0,1,152.32,35a22.5,22.5,0,0,1-4.73.5h-14.5Zm7.8,14.15h5.65a7.65,7.65,0,0,0,1.78-.2,4.78,4.78,0,0,0,1.57-.65,3.43,3.43,0,0,0,1.13-1.2,3.63,3.63,0,0,0,.42-1.8A3.3,3.3,0,0,0,151,8.6a3.42,3.42,0,0,0-1.23-1.13A6.07,6.07,0,0,0,148,6.9a9.9,9.9,0,0,0-1.85-.18h-5.3Zm0,14.65h7a8.27,8.27,0,0,0,1.83-.2,4.67,4.67,0,0,0,1.67-.7,3.93,3.93,0,0,0,1.23-1.3,3.8,3.8,0,0,0,.47-1.95,3.16,3.16,0,0,0-.62-2,4,4,0,0,0-1.58-1.18,8.23,8.23,0,0,0-2-.55,15.12,15.12,0,0,0-2.05-.15h-5.9Z'/%3e%3c/g%3e%3c/g%3e%3c/svg%3e";
 }));
 // src/enrichment/credits.ts
-function Yt() {
+function Jt() {
 	return _`<a
       href="https://www.themoviedb.org"
       target="_blank"
       rel="noopener noreferrer"
-      ><img src=${qt} alt="TMDB" width="100"
+      ><img src=${Kt} alt="TMDB" width="100"
     /></a>
     <p class="muted">
       This product uses the TMDB API but is not endorsed or certified by TMDB.
     </p>`;
 }
-var Xt = t((() => {
-	C(), Jt();
+var Yt = t((() => {
+	C(), qt();
 }));
 // src/enrichment/details.ts
-function Zt(e, t, n = 8) {
+function Xt(e, t, n = 8) {
 	let r = [
 		["Full cast", e.actors.length > n ? e.actors : []],
 		["Writers", e.writers],
@@ -3346,15 +3362,15 @@ function Zt(e, t, n = 8) {
         </details>` : b}
   ${e.enrichment && Object.keys(e.enrichment).length ? _`<details class="metadata-scores">
           <summary>Ratings and metadata sources</summary>
-          ${Object.entries(e.enrichment).map(([e, t]) => _`<p class="muted">${e === "reviewed" ? "Reviewed metadata" : e === "tmdb" ? "TMDB" : "Kaleidescape store"}${t.critic_score == null ? b : _` · Rotten Tomatoes critics ${t.critic_score}%`}${t.audience_score == null ? b : _` · Rotten Tomatoes audience ${t.audience_score}%`}${t.audience_rating == null ? b : _` · TMDB audience ${t.audience_rating}/10 (${V(t.audience_votes ?? 0, "vote")})`}${t.distributor ? _` · Distributor: ${t.distributor}` : b}</p>`)}
-          ${e.enrichment.tmdb || e.enrichment.reviewed?.providers?.includes("tmdb") ? Yt() : b}
+          ${Object.entries(e.enrichment).map(([e, t]) => _`<p class="muted">${e === "reviewed" ? "Reviewed metadata" : e === "tmdb" ? "TMDB" : "Kaleidescape store"}${t.critic_score == null ? b : _` · Rotten Tomatoes critics ${t.critic_score}%`}${t.audience_score == null ? b : _` · Rotten Tomatoes audience ${t.audience_score}%`}${t.audience_rating == null ? b : _` · TMDB audience ${t.audience_rating}/10 (${H(t.audience_votes ?? 0, "vote")})`}${t.distributor ? _` · Distributor: ${t.distributor}` : b}</p>`)}
+          ${e.enrichment.tmdb || e.enrichment.reviewed?.providers?.includes("tmdb") ? Jt() : b}
         </details>` : b}`;
 }
-var Qt = t((() => {
-	C(), Xt();
+var Zt = t((() => {
+	C(), Yt();
 }));
 // src/enrichment/warnings.ts
-function $t(e = []) {
+function Qt(e = []) {
 	let t = {
 		tmdb_not_found: "No match found on the last check",
 		store_not_found: "No match found on the last check",
@@ -3369,8 +3385,8 @@ function $t(e = []) {
 	}, n = [...new Set(e.map((e) => t[e]).filter(Boolean))];
 	return n.length ? n.join("; ") : "Match needs review";
 }
-var en, tn = t((() => {
-	C(), N(), en = class extends S {
+var $t, en = t((() => {
+	C(), P(), $t = class extends S {
 		constructor(...e) {
 			super(...e), this.plan = "", this.choice = "", this.visible = !1, this.url = "", this.failed = !1;
 		}
@@ -3434,7 +3450,7 @@ var en, tn = t((() => {
 				let r = await this.client.titleScrapeImage(this.scope, this.plan, this.choice, e.signal);
 				!e.signal.aborted && this.isConnected && (this.url = URL.createObjectURL(r));
 			} catch (t) {
-				e.signal.aborted || (this.failed = !0, D(t) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+				e.signal.aborted || (this.failed = !0, O(t) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 					bubbles: !0,
 					composed: !0
 				})));
@@ -3447,10 +3463,10 @@ var en, tn = t((() => {
           >${this.failed ? "Preview unavailable" : "Loading preview…"}</span
         >`;
 		}
-	}, customElements.get("kaleidescape-scrape-image") || customElements.define("kaleidescape-scrape-image", en);
+	}, customElements.get("kaleidescape-scrape-image") || customElements.define("kaleidescape-scrape-image", $t);
 }));
 // src/enrichment/title-scrape.ts
-function nn(e) {
+function tn(e) {
 	if (e) try {
 		let t = new URL(e);
 		return t.protocol === "https:" && !t.username && !t.password && !t.port && !t.search && !t.hash ? t.href : void 0;
@@ -3458,13 +3474,13 @@ function nn(e) {
 		return;
 	}
 }
-var rn, an = t((() => {
-	C(), N(), T(), tn(), rn = class extends S {
+var nn, rn = t((() => {
+	C(), P(), T(), en(), nn = class extends S {
 		constructor(...e) {
 			super(...e), this.versionId = "", this.blocked = !1, this.matchMode = "refresh", this.matchProvider = "", this.query = "", this.year = "", this.sourceExpected = {}, this.artworkExpected = {
 				poster: !0,
 				backdrop: !0
-			}, this.fieldSources = {}, this.initialSources = {}, this.mappingTouched = !1, this.imageChoice = "", this.imagePage = 0, this.providerDrafts = {}, this.imageDraft = {}, this.resetDraft = /* @__PURE__ */ new Set(), this.busy = !1, this.error = "", this.hints = /* @__PURE__ */ new Set(), this.generation = 0, this.view = "sources", this.queue = new P();
+			}, this.fieldSources = {}, this.initialSources = {}, this.mappingTouched = !1, this.imageChoice = "", this.imagePage = 0, this.providerDrafts = {}, this.imageDraft = {}, this.resetDraft = /* @__PURE__ */ new Set(), this.busy = !1, this.error = "", this.hints = /* @__PURE__ */ new Set(), this.generation = 0, this.view = "sources", this.queue = new F();
 		}
 		static {
 			this.properties = {
@@ -3476,7 +3492,7 @@ var rn, an = t((() => {
 		}
 		static {
 			this.styles = [
-				I,
+				L,
 				$e,
 				l`
       :host {
@@ -4067,7 +4083,7 @@ var rn, an = t((() => {
 			this.generation++, this.mainDialog()?.close(), this.choiceDialog()?.close(), this.options = this.review = void 0, this.candidatePage = void 0, this.query = this.year = this.matchProvider = this.imageChoice = "", this.sourceExpected = {}, this.artworkExpected = {
 				poster: !0,
 				backdrop: !0
-			}, this.fieldSources = {}, this.initialSources = {}, this.mappingTouched = !1, this.providerDrafts = {}, this.imageDraft = {}, this.resetDraft.clear(), this.imageKind = void 0, this.imagePage = 0, this.pending = void 0, this.busy = !1, this.error = "", this.hints.clear(), this.view = "sources", this.queue.cache.dispose(), this.queue = new P(), this.lock();
+			}, this.fieldSources = {}, this.initialSources = {}, this.mappingTouched = !1, this.providerDrafts = {}, this.imageDraft = {}, this.resetDraft.clear(), this.imageKind = void 0, this.imagePage = 0, this.pending = void 0, this.busy = !1, this.error = "", this.hints.clear(), this.view = "sources", this.queue.cache.dispose(), this.queue = new F(), this.lock();
 		}
 		close() {
 			if (!(this.pending || this.busy)) {
@@ -4099,7 +4115,7 @@ var rn, an = t((() => {
 			}
 		}
 		report(e) {
-			this.error = O(e), D(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+			this.error = k(e), O(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			}));
@@ -4141,7 +4157,7 @@ var rn, an = t((() => {
 				if (this.matchMode === "refresh") {
 					let n = await this.client.titleScrapeRefreshChoice(this.scope, this.versionId, this.matchProvider, this.candidatePage.search_id, e, !0);
 					if (t !== this.generation) return;
-					if (n.outcome !== "staged") throw new A("refresh_required");
+					if (n.outcome !== "staged") throw new j("refresh_required");
 					this.providerDrafts = {
 						...this.providerDrafts,
 						[this.matchProvider]: n
@@ -4149,7 +4165,7 @@ var rn, an = t((() => {
 				} else {
 					let n = await this.client.titleScrapePreview(this.scope, this.versionId, "tmdb", this.candidatePage.search_id, e);
 					if (t !== this.generation) return;
-					if ("search_id" in n) throw new A("refresh_required");
+					if ("search_id" in n) throw new j("refresh_required");
 					this.review = n, this.candidatePage = void 0, this.imageChoice = "", this.requestUpdate();
 				}
 			} catch (e) {
@@ -4215,7 +4231,7 @@ var rn, an = t((() => {
 					"metadata_disabled",
 					"not_found",
 					"library_artwork"
-				].includes(D(t)) && (this.pending = void 0, this.lock()));
+				].includes(O(t)) && (this.pending = void 0, this.lock()));
 			} finally {
 				e === this.generation && (this.busy = !1, this.requestUpdate());
 			}
@@ -4359,10 +4375,10 @@ var rn, an = t((() => {
 			})}
               <div class="source-name">
                 <strong>${e.label}</strong>
-                ${nn(e.match_url) ? _`<a href=${nn(e.match_url)} target="_blank" rel="noopener noreferrer" aria-label=${`View ${e.label} match`}>View match</a>` : b}
+                ${tn(e.match_url) ? _`<a href=${tn(e.match_url)} target="_blank" rel="noopener noreferrer" aria-label=${`View ${e.label} match`}>View match</a>` : b}
               </div>
               <div class="source-detail">
-                ${e.conflict ? _`<span class="source-conflict" role="status">${$t(e.conflict_reasons)}. Cached data may still be shown.</span>` : b}
+                ${e.conflict ? _`<span class="source-conflict" role="status">${Qt(e.conflict_reasons)}. Cached data may still be shown.</span>` : b}
                 <span>
                   ${this.providerDrafts[e.id] ? this.providerDrafts[e.id].has_data ? "Downloaded - Ready to save" : "No data available - Ready to save" : e.has_data ? e.fetched_at ? `Downloaded - Updated ${new Date(e.fetched_at).toLocaleDateString()}` : "Downloaded - Update date unavailable" : e.checked_at ? `No data available - Last Checked ${new Date(e.checked_at).toLocaleDateString()}` : "Not yet scanned"} </span
                 ><small
@@ -4511,7 +4527,7 @@ var rn, an = t((() => {
 			if (this.candidatePage) return _`<div>
         <div class="card-head">
           <h2 id="choice-title">Choose a movie match</h2>
-          ${R(() => this.closeChoice(), this.busy)}
+          ${z(() => this.closeChoice(), this.busy)}
         </div>
         <p>
           Current Library movie:
@@ -4548,7 +4564,7 @@ var rn, an = t((() => {
         <h2 id="choice-title">
           Choose ${this.imageKind === "poster" ? "cover art" : "backdrop art"}
         </h2>
-        ${R(() => this.closeChoice(), this.busy)}
+        ${z(() => this.closeChoice(), this.busy)}
       </div>
       <p class="muted">
         Images from TMDB for
@@ -4613,7 +4629,7 @@ var rn, an = t((() => {
         data-admin-dialog
         class="inset-dialog"
         aria-labelledby="scrape-title"
-        @click=${z}
+        @click=${B}
         @cancel=${(e) => {
 				e.preventDefault(), this.close();
 			}}
@@ -4623,7 +4639,7 @@ var rn, an = t((() => {
             <h2 id="scrape-title">Movie Metadata Manager</h2>
             <p>Search, scrape and reconcile metadata.</p>
           </div>
-          ${R(() => this.close(), this.busy || this.writePending)}
+          ${z(() => this.close(), this.busy || this.writePending)}
         </div>
         ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
         ${this.busy ? _`<p role="status">Updating movie metadata…</p>` : b}
@@ -4671,7 +4687,7 @@ var rn, an = t((() => {
         data-admin-dialog
         class="choice-dialog"
         aria-labelledby="choice-title"
-        @click=${z}
+        @click=${B}
         @cancel=${(e) => {
 				e.preventDefault(), this.busy || this.closeChoice();
 			}}
@@ -4679,9 +4695,9 @@ var rn, an = t((() => {
         ${this.choiceContent()}
       </dialog>` : b;
 		}
-	}, customElements.get("kaleidescape-title-scrape") || customElements.define("kaleidescape-title-scrape", rn);
-})), H, on, sn, cn = t((() => {
-	H = {
+	}, customElements.get("kaleidescape-title-scrape") || customElements.define("kaleidescape-title-scrape", nn);
+})), an, on, sn, cn = t((() => {
+	an = {
 		ATTRIBUTE: 1,
 		CHILD: 2,
 		PROPERTY: 3,
@@ -4750,7 +4766,7 @@ var rn, an = t((() => {
 })), wn, Tn = t((() => {
 	x(), cn(), Cn(), wn = on(class extends sn {
 		constructor(e) {
-			if (super(e), e.type !== H.PROPERTY && e.type !== H.ATTRIBUTE && e.type !== H.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
+			if (super(e), e.type !== an.PROPERTY && e.type !== an.ATTRIBUTE && e.type !== an.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
 			if (!hn(e)) throw Error("`live` bindings can only contain a single expression");
 		}
 		render(e) {
@@ -4759,11 +4775,11 @@ var rn, an = t((() => {
 		update(e, [t]) {
 			if (t === y || t === b) return t;
 			let n = e.element, r = e.name;
-			if (e.type === H.PROPERTY) {
+			if (e.type === an.PROPERTY) {
 				if (t === n[r]) return y;
-			} else if (e.type === H.BOOLEAN_ATTRIBUTE) {
+			} else if (e.type === an.BOOLEAN_ATTRIBUTE) {
 				if (!!t === n.hasAttribute(r)) return y;
-			} else if (e.type === H.ATTRIBUTE && n.getAttribute(r) === t + "") return y;
+			} else if (e.type === an.ATTRIBUTE && n.getAttribute(r) === t + "") return y;
 			return bn(e), t;
 		}
 	});
@@ -8298,7 +8314,7 @@ var _r, vr, yr, br, xr, Sr = t((() => {
   }
 `;
 })), Cr, wr, Tr, Er = t((() => {
-	C(), N(), L(), nr(), mr(), T(), Sr(), B(), tt(), Cr = {
+	C(), P(), R(), nr(), mr(), T(), Sr(), V(), tt(), Cr = {
 		rejected: "The player rejected the command. Nothing was retried.",
 		not_sent: "Settings or access changed before sending. The command was not sent."
 	}, wr = /* @__PURE__ */ new Set([
@@ -8350,7 +8366,7 @@ var _r, vr, yr, br, xr, Sr = t((() => {
 		}
 		static {
 			this.styles = [
-				I,
+				L,
 				fr,
 				xr,
 				l`
@@ -8538,7 +8554,7 @@ var _r, vr, yr, br, xr, Sr = t((() => {
 				this.requestUpdate(), i && (await this.updateComplete, e === this.inputSession && this.inputDialogOpen && this.searchInput && this.renderRoot.querySelector("#player-search")?.focus({ preventScroll: !0 }));
 			} catch (t) {
 				if (e !== this.inputSession) return;
-				(this.dialog === "search" || D(t) === "unauthorized") && (this.closeSearch(), this.fail(t), this.requestUpdate());
+				(this.dialog === "search" || O(t) === "unauthorized") && (this.closeSearch(), this.fail(t), this.requestUpdate());
 			} finally {
 				this.inputRead = void 0;
 			}
@@ -8608,7 +8624,7 @@ var _r, vr, yr, br, xr, Sr = t((() => {
 			super.disconnectedCallback(), this.generation++, this.stopWaking(), this.stopInputPolling(), this.revalidatingVersion = !1, this.pending = this.info = void 0;
 		}
 		fail(e) {
-			let t = D(e), n = {
+			let t = O(e), n = {
 				control_disabled: "Playback controls are disabled. Ask an administrator to enable them.",
 				control_player: "No player is configured. Ask an administrator to discover and select one.",
 				control_not_ready: "The player is not ready. Power it on and wait for readiness before playing.",
@@ -8620,7 +8636,7 @@ var _r, vr, yr, br, xr, Sr = t((() => {
 				control_uncertain: "Player controls are paused. Ask an administrator to review the player.",
 				control_limit: "Control receipt storage is full. Administrator maintenance is required."
 			};
-			this.error = n[t] ?? O(e), t === "unauthorized" && (this.closeSearch(), this.stopInputPolling(), this.generation++, this.info = this.pending = this.status = void 0, this.selectedPlayer = "", this.dispatchEvent(new CustomEvent("access-denied", {
+			this.error = n[t] ?? k(e), t === "unauthorized" && (this.closeSearch(), this.stopInputPolling(), this.generation++, this.info = this.pending = this.status = void 0, this.selectedPlayer = "", this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			})));
@@ -8942,7 +8958,7 @@ var _r, vr, yr, br, xr, Sr = t((() => {
         ?data-admin-dialog=${!!this.acknowledge}
         class=${this.inputDialogOpen ? `database-dialog ${this.dialog}-dialog` : "database-dialog"}
         aria-labelledby="player-dialog-title"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
       >
         <div class="card-head">
@@ -8950,7 +8966,7 @@ var _r, vr, yr, br, xr, Sr = t((() => {
             ${this.dialog === "remote" && !this.acknowledge ? _`<img class="remote-header-icon" src=${et} alt="" />` : b}
             ${i}
           </h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
         ${this.acknowledge ? _`<p>
                 Confirm you inspected the physical player. This permits new
@@ -8998,10 +9014,10 @@ var Or, kr, Ar = t((() => {
 		"collection-lock"
 	], kr = class {
 		constructor(e, t) {
-			this.host = e, this.change = t, this.profile = pt(), this.schedule = () => {
-				this.frame === void 0 && pt() !== this.profile && (this.frame = requestAnimationFrame(() => {
+			this.host = e, this.change = t, this.profile = ft(), this.schedule = () => {
+				this.frame === void 0 && ft() !== this.profile && (this.frame = requestAnimationFrame(() => {
 					this.frame = void 0;
-					let e = pt();
+					let e = ft();
 					this.host.isConnected && e !== this.profile && this.change() && (this.profile = e);
 				}));
 			};
@@ -9025,7 +9041,7 @@ var Or, kr, Ar = t((() => {
 			return this.inflight > 0 || Object.keys(this.failed).length > 0;
 		}
 		constructor(e, t, n, r, i = "library") {
-			this.client = e, this.scope = t, this.shared = n, this.error = r, this.area = i, this.values = {}, this.revision = 0, this.profile = pt(), this.active = !0, this.inflight = 0, this.sequence = 0, this.versions = /* @__PURE__ */ new Map(), this.failed = {};
+			this.client = e, this.scope = t, this.shared = n, this.error = r, this.area = i, this.values = {}, this.revision = 0, this.profile = ft(), this.active = !0, this.inflight = 0, this.sequence = 0, this.versions = /* @__PURE__ */ new Map(), this.failed = {};
 		}
 		async load() {
 			let e = await this.client.uiPreferences(this.scope, this.shared, this.area, this.profile);
@@ -9059,7 +9075,7 @@ var Or, kr, Ar = t((() => {
 		}
 	};
 })), X, Mr, Nr, Pr, Fr = t((() => {
-	C(), N(), L(), T(), B(), G(), X = (e) => e.toLowerCase().replace(/[\s_-]+/g, ""), Mr = (e) => ({
+	C(), P(), R(), T(), V(), G(), X = (e) => e.toLowerCase().replace(/[\s_-]+/g, ""), Mr = (e) => ({
 		new: "Unwatched",
 		played: "Watched",
 		paused: "In Progress",
@@ -9086,7 +9102,7 @@ var Or, kr, Ar = t((() => {
 		}
 		static {
 			this.styles = [
-				I,
+				L,
 				$e,
 				l`
       .collection-button {
@@ -9204,7 +9220,7 @@ var Or, kr, Ar = t((() => {
 			this.busy || this.pending && !window.confirm("This request may already be queued. Close and inspect the collection status before trying again?") ? e?.preventDefault() : (this.clear(), this.requestUpdate());
 		}
 		fail(e) {
-			this.error = O(e), ["unauthorized", "library_disabled"].includes(D(e)) && (this.clear(), this.dispatchEvent(new CustomEvent(D(e) === "unauthorized" ? "access-denied" : "library-disabled", {
+			this.error = k(e), ["unauthorized", "library_disabled"].includes(O(e)) && (this.clear(), this.dispatchEvent(new CustomEvent(O(e) === "unauthorized" ? "access-denied" : "library-disabled", {
 				bubbles: !0,
 				composed: !0
 			})));
@@ -9286,7 +9302,7 @@ var Or, kr, Ar = t((() => {
 					"conflict",
 					"collection_uncertain",
 					"collection_disabled"
-				].includes(D(t)) && (this.pending = void 0), this.fail(t));
+				].includes(O(t)) && (this.pending = void 0), this.fail(t));
 			} finally {
 				e === this.generation && (this.busy = !1, this.requestUpdate());
 			}
@@ -9317,7 +9333,7 @@ var Or, kr, Ar = t((() => {
       <dialog
         data-admin-dialog
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
         aria-labelledby="collection-add-title"
       >
@@ -9325,7 +9341,7 @@ var Or, kr, Ar = t((() => {
           <h2 id="collection-add-title">Manage collections</h2>
           <div class="actions">
             ${Qe("Refresh collections", "refresh", this.busy || this.refreshing || !!this.pending || this.jobs.some(Nr), () => this.refresh(), "refresh-collections")}
-            ${R((e) => this.close(e), this.busy)}
+            ${z((e) => this.close(e), this.busy)}
           </div>
         </div>
         <div class="collection-kicker">Selected version</div>
@@ -9397,7 +9413,7 @@ var Or, kr, Ar = t((() => {
 		return r;
 	}, Lr = on(class extends sn {
 		constructor(e) {
-			if (super(e), e.type !== H.CHILD) throw Error("repeat() can only be used in text expressions");
+			if (super(e), e.type !== an.CHILD) throw Error("repeat() can only be used in text expressions");
 		}
 		dt(e, t, n) {
 			let r;
@@ -9871,9 +9887,9 @@ function Zr(e) {
 	}));
 }
 var Qr, $r = t((() => {
-	C(), zr(), N(), F(), G(), Gn(), L(), Vr(), dr(), T(), B(), Ii(), qr(), Qr = class extends S {
+	C(), zr(), P(), I(), G(), Gn(), R(), Vr(), dr(), T(), V(), Ii(), qr(), Qr = class extends S {
 		constructor(...e) {
-			super(...e), this.query = "", this.status = "", this.fuzzy = !0, this.daySize = 180, this.fitScreen = !1, this.hoverPreview = !1, this.disabled = !1, this.editable = !1, this.rememberUrl = !0, this.detailsOnly = !1, this.preserveDetailOnClose = !1, this.libraryRequest = 0, this.fittedSize = 180, this.month = Yr(), this.active = !0, this.journalNavigation = !1, this.items = [], this.loading = !1, this.error = "", this.generation = 0, this.signature = "", this.privacy = "", this.queue = new P(), this.selectedArtwork = null, this.movie = null, this.detailRequest = 0, this.detailLoading = !1, this.detailError = "", this.previewError = "", this.previewGate = new lr(), this.previewHovered = !1, this.previewFocused = !1, this.previewPopupHovered = !1, this.previewBlocked = !1, this.previewCache = /* @__PURE__ */ new Map(), this.activeTouches = /* @__PURE__ */ new Set(), this.swipeDragging = !1, this.swipeAnimating = !1, this.swipeMotion = 0, this.suppressSwipeClick = !1, this.previewKeydown = (e) => {
+			super(...e), this.query = "", this.status = "", this.fuzzy = !0, this.daySize = 180, this.fitScreen = !1, this.hoverPreview = !1, this.disabled = !1, this.editable = !1, this.rememberUrl = !0, this.detailsOnly = !1, this.preserveDetailOnClose = !1, this.libraryRequest = 0, this.fittedSize = 180, this.month = Yr(), this.active = !0, this.journalNavigation = !1, this.items = [], this.loading = !1, this.error = "", this.generation = 0, this.signature = "", this.privacy = "", this.queue = new F(), this.selectedArtwork = null, this.movie = null, this.detailRequest = 0, this.detailLoading = !1, this.detailError = "", this.previewError = "", this.previewGate = new lr(), this.previewHovered = !1, this.previewFocused = !1, this.previewPopupHovered = !1, this.previewBlocked = !1, this.previewCache = /* @__PURE__ */ new Map(), this.activeTouches = /* @__PURE__ */ new Set(), this.swipeDragging = !1, this.swipeAnimating = !1, this.swipeMotion = 0, this.suppressSwipeClick = !1, this.previewKeydown = (e) => {
 				e.key === "Tab" && !this.previewBlocked && (this.previewPointerAnchor = void 0), e.key === "Escape" && this.pendingHoverAnchor && (this.cancelPendingHover(), this.previewHovered = !1), e.key === "Escape" && this.previewRow && (e.stopPropagation(), this.closePreview());
 			}, this.scheduleLayout = () => {
 				this.fitScreen && this.isConnected && this.layoutFrame === void 0 && (this.layoutFrame = requestAnimationFrame(() => {
@@ -9908,7 +9924,7 @@ var Qr, $r = t((() => {
 		}
 		static {
 			this.styles = [
-				I,
+				L,
 				Wn,
 				Br
 			];
@@ -9947,13 +9963,13 @@ var Qr, $r = t((() => {
 			super.disconnectedCallback(), window.removeEventListener("keydown", this.previewKeydown), window.removeEventListener("scroll", this.positionPreview, !0), window.removeEventListener("resize", this.positionPreview), window.visualViewport?.removeEventListener("scroll", this.positionPreview), window.visualViewport?.removeEventListener("resize", this.positionPreview), this.unwatchMovieDialog?.(), this.unwatchMovieDialog = void 0, window.removeEventListener("resize", this.scheduleLayout), window.visualViewport?.removeEventListener("resize", this.scheduleLayout), this.resizeObserver?.disconnect(), this.resizeObserver = void 0, this.layoutFrame !== void 0 && cancelAnimationFrame(this.layoutFrame), this.layoutFrame = void 0, this.clear(), this.activeTouches.clear(), this.swipeStart = void 0, clearTimeout(this.swipeClickTimer), this.suppressSwipeClick = !1, this.signature = this.privacy = "", this.boundClient = void 0;
 		}
 		clear() {
-			this.generation++, this.cancelSwipeAnimation(), this.closeDayPicker(), this.activeTouches.clear(), this.swipeStart = void 0, this.closePreview(), this.previewPointerAnchor = void 0, this.previewCache.clear(), this.closeDetails(), this.items = [], this.error = "", this.loading = !1, this.queue.cache.dispose(), this.queue = new P();
+			this.generation++, this.cancelSwipeAnimation(), this.closeDayPicker(), this.activeTouches.clear(), this.swipeStart = void 0, this.closePreview(), this.previewPointerAnchor = void 0, this.previewCache.clear(), this.closeDetails(), this.items = [], this.error = "", this.loading = !1, this.queue.cache.dispose(), this.queue = new F();
 		}
 		fail(e) {
-			D(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
+			O(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
-			}))), this.error = O(e), this.requestUpdate();
+			}))), this.error = k(e), this.requestUpdate();
 		}
 		async load() {
 			if (!this.client || !this.scope) return;
@@ -10137,7 +10153,7 @@ var Qr, $r = t((() => {
 				this.isConnected && t.isConnected && this.hoverPreview && this.pendingHoverAnchor === t && (this.pendingHoverAnchor = void 0, this.previewRow = e, this.previewAnchor = t, this.previewMovie = n, this.previewError = r, r || this.previewCache.set(e.id, n), this.requestUpdate(), this.updateComplete.then(() => this.positionPreview()));
 			};
 			this.previewGate.start(async () => this.previewCache.has(e.id) ? this.previewCache.get(e.id) : (await r.calendarDetails(i, e.id)).movie, (e) => a(e), (e) => {
-				D(e) === "unauthorized" ? this.fail(e) : a(null, "Movie details are unavailable.");
+				O(e) === "unauthorized" ? this.fail(e) : a(null, "Movie details are unavailable.");
 			}, n, this.journalNavigation ? 325 : 500);
 		}
 		renderPreview() {
@@ -10170,18 +10186,18 @@ var Qr, $r = t((() => {
 					}
 				} catch (e) {
 					if (n !== this.generation || r !== this.detailRequest) return;
-					if (D(e) === "unauthorized") {
+					if (O(e) === "unauthorized") {
 						this.fail(e);
 						return;
 					}
-					this.detailError = O(e);
+					this.detailError = k(e);
 				}
 				this.renderRoot.querySelector(".calendar-dialog")?.showModal();
 				try {
 					let i = await this.client.calendarDetails(this.scope, e.id);
 					n === this.generation && r === this.detailRequest && (this.selected = i.viewing, this.movie = i.movie, this.selectedArtwork = i.movie?.artwork_key ?? t);
 				} catch (e) {
-					n === this.generation && r === this.detailRequest && (D(e) === "unauthorized" ? this.fail(e) : this.detailError = O(e));
+					n === this.generation && r === this.detailRequest && (O(e) === "unauthorized" ? this.fail(e) : this.detailError = k(e));
 				} finally {
 					n === this.generation && r === this.detailRequest && (this.detailLoading = !1, this.requestUpdate());
 				}
@@ -10202,7 +10218,7 @@ var Qr, $r = t((() => {
 				} else this.detailError = "No linked Library entry is available.", this.requestUpdate();
 			} catch (e) {
 				if (t !== this.generation || n !== this.libraryRequest) return;
-				D(e) === "unauthorized" ? this.fail(e) : (this.detailError = O(e), this.requestUpdate());
+				O(e) === "unauthorized" ? this.fail(e) : (this.detailError = k(e), this.requestUpdate());
 			}
 		}
 		browse(e, t) {
@@ -10247,7 +10263,7 @@ var Qr, $r = t((() => {
 			return _`<dialog
         class="database-dialog calendar-dialog"
         aria-labelledby="calendar-movie-title"
-        @click=${z}
+        @click=${B}
         @close=${(e) => {
 				if (!e.target.open) {
 					if (this.preserveDetailOnClose) {
@@ -10262,7 +10278,7 @@ var Qr, $r = t((() => {
           <h2 id="calendar-movie-title">
             ${e && t && !this.detailsOnly ? _`<button type="button" class="link detail-link" @click=${() => void this.openLibraryTitle()}>${e.title}</button>` : e?.title ?? "Viewing details"}
           </h2>
-          ${R(() => {
+          ${z(() => {
 				this.closeDetails(), this.requestUpdate();
 			})}
         </div>
@@ -10501,7 +10517,7 @@ function ni(e) {
 	return ti(e).map(({ label: e, date: t }) => `${e}: ${ei(t)}`).join(" · ");
 }
 var ri, ii = t((() => {
-	C(), N(), L(), ri = class extends S {
+	C(), P(), R(), ri = class extends S {
 		constructor(...e) {
 			super(...e), this.titleId = "", this.editable = !1, this.unified = !1, this.bound = "", this.generation = 0, this.items = [], this.cursor = null, this.loading = !1, this.error = "", this.dialogReady = !1, this.detailRequest = 0, this.editChooser = !1;
 		}
@@ -10515,7 +10531,7 @@ var ri, ii = t((() => {
 			};
 		}
 		static {
-			this.styles = [I, l`
+			this.styles = [L, l`
       :host {
         display: flow-root;
         font-size: 10.5px;
@@ -10621,10 +10637,10 @@ var ri, ii = t((() => {
 				} while (i && this.renderRoot.querySelector("details")?.open);
 			} catch (e) {
 				if (!a()) return;
-				D(e) === "unauthorized" || D(e) === "library_disabled" ? (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
+				O(e) === "unauthorized" || O(e) === "library_disabled" ? (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
 					bubbles: !0,
 					composed: !0
-				}))) : D(e) === "refresh_required" ? (this.items = [], this.cursor = null, this.error = "Viewing history changed. Refresh to see the latest entries.") : this.error = O(e);
+				}))) : O(e) === "refresh_required" ? (this.items = [], this.cursor = null, this.error = "Viewing history changed. Refresh to see the latest entries.") : this.error = k(e);
 			} finally {
 				a() && (this.loading = !1, this.requestUpdate());
 			}
@@ -10722,7 +10738,7 @@ function ai(e, t) {
 	};
 }
 var oi, si, ci, li, ui = t((() => {
-	C(), N(), L(), T(), B(), G(), oi = [
+	C(), P(), R(), T(), V(), G(), oi = [
 		["title", "Display title"],
 		["sort_title", "Sort title (blank uses display title)"],
 		["year", "Year"],
@@ -10762,7 +10778,7 @@ var oi, si, ci, li, ui = t((() => {
 		}
 		static {
 			this.styles = [
-				I,
+				L,
 				$e,
 				l`
       :host {
@@ -10884,7 +10900,7 @@ var oi, si, ci, li, ui = t((() => {
 			return this.busy || this.pending ? !1 : !this.opened || !this.review || !this.restoring && !Object.keys(this.patch()).length || window.confirm("Discard your unsaved Library changes?");
 		}
 		report(e) {
-			this.error = O(e), D(e) === "unauthorized" && (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
+			this.error = k(e), O(e) === "unauthorized" && (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			})));
@@ -10957,7 +10973,7 @@ var oi, si, ci, li, ui = t((() => {
 					"not_found",
 					"backup_in_progress",
 					"busy"
-				].includes(D(t)) && (this.pending = void 0), this.report(t);
+				].includes(O(t)) && (this.pending = void 0), this.report(t);
 			} finally {
 				e === this.generation && (this.busy = !1, this.lock(), this.requestUpdate());
 			}
@@ -11024,7 +11040,7 @@ var oi, si, ci, li, ui = t((() => {
         data-admin-dialog
         class="inset-dialog"
         aria-labelledby="library-edit-title"
-        @click=${z}
+        @click=${B}
         @cancel=${(e) => {
 				e.preventDefault(), this.close();
 			}}
@@ -11033,7 +11049,7 @@ var oi, si, ci, li, ui = t((() => {
           <h2 id="library-edit-title">
             ${this.purchaseOnly ? "Edit purchase details" : "Edit Library details"}
           </h2>
-          ${R(() => this.close())}
+          ${z(() => this.close())}
         </div>
         ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
         ${this.busy ? _`<p role="status">${this.pending ? "Saving changes…" : "Loading details…"}</p>` : b}
@@ -11077,7 +11093,7 @@ var oi, si, ci, li, ui = t((() => {
                           The restore summary is unavailable. Reload details
                           before restoring.
                         </p>`}` : this.review ? _`<p class="muted">
-                      ${this.purchaseOnly ? "Saved purchase details appear for the whole movie group." : _`Display details apply to ${V(this.review.version_count, "version")}; format badges apply only to the selected version. Changes survive scans. Source IDs, runtime, purchases and viewing records are protected. Enter one name per line for credits and genres.`}
+                      ${this.purchaseOnly ? "Saved purchase details appear for the whole movie group." : _`Display details apply to ${H(this.review.version_count, "version")}; format badges apply only to the selected version. Changes survive scans. Source IDs, runtime, purchases and viewing records are protected. Enter one name per line for credits and genres.`}
                     </p>
                     <div class="edit-fields">
                       ${this.fields().map(([e, t]) => _`<label
@@ -11248,7 +11264,7 @@ var mi, hi = t((() => {
 		"href"
 	];
 })), gi, _i, vi = t((() => {
-	C(), N(), B(), L(), hi(), gi = {
+	C(), P(), V(), R(), hi(), gi = {
 		title: "Receipt title",
 		purchased_on: "Purchase date",
 		purchase_price: "Purchase price",
@@ -11267,7 +11283,7 @@ var mi, hi = t((() => {
 			};
 		}
 		static {
-			this.styles = [I, l`
+			this.styles = [L, l`
       dialog {
         width: min(640px, calc(100% - 24px));
       }
@@ -11319,7 +11335,7 @@ var mi, hi = t((() => {
 			}));
 		}
 		report(e) {
-			this.error = O(e), D(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+			this.error = k(e), O(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			}));
@@ -11372,11 +11388,11 @@ var mi, hi = t((() => {
 					"unauthorized",
 					"busy",
 					"backup_in_progress"
-				].includes(D(e)) && (this.pending = void 0, this.stale = [
+				].includes(O(e)) && (this.pending = void 0, this.stale = [
 					"conflict",
 					"refresh_required",
 					"not_found"
-				].includes(D(e))), this.report(e);
+				].includes(O(e))), this.report(e);
 			} finally {
 				t === this.generation && (this.busy = !1, this.notifyBusy(), this.requestUpdate());
 			}
@@ -11386,11 +11402,11 @@ var mi, hi = t((() => {
 			return _`<dialog
       aria-labelledby="purchase-edit-title"
       @cancel=${this.close}
-      @click=${z}
+      @click=${B}
     >
       <div class="card-head">
         <h2 id="purchase-edit-title">Edit purchase details</h2>
-        ${R((e) => this.close(e), this.busy || !!this.pending)}
+        ${z((e) => this.close(e), this.busy || !!this.pending)}
       </div>
       ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
       ${this.busy ? _`<p role="status">${this.pending ? "Saving purchase details…" : "Loading purchase details…"}</p>` : b}
@@ -11542,7 +11558,7 @@ function Di(e) {
 	};
 }
 var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
-	Kt(), Qt(), an(), C(), fn(), En(), N(), L(), Gn(), Qn(), ft(), er(), B(), T(), nr(), ir(), dr(), Er(), F(), Ar(), st(), jr(), G(), Fr(), ii(), ui(), vi(), hi(), Ei(), Oi = [
+	Gt(), Zt(), rn(), C(), fn(), En(), P(), R(), Gn(), Qn(), D(), er(), V(), T(), nr(), ir(), dr(), Er(), I(), Ar(), st(), jr(), G(), Fr(), ii(), ui(), vi(), hi(), Ei(), Oi = [
 		[
 			"collection",
 			"Collection",
@@ -11621,7 +11637,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				query: "",
 				sort: "name",
 				descending: !1
-			}, this.applied = { ...this.filters }, this.loading = !1, this.requesting = !1, this.error = "", this.notice = "", this.noticeSeverity = "info", this.dismissedPending = /* @__PURE__ */ new Set(), this.dismissedLibraryErrors = /* @__PURE__ */ new Set(), this.collectionToast = "", this.collectionToastSeverity = "progress", this.observedCollectionJobs = /* @__PURE__ */ new Set(), this.notifiedCollectionJobs = /* @__PURE__ */ new Set(), this.covers = new P(), this.fuzzySearch = !0, this.mode = "list", this.coverSize = 150, this.movieStatusLabels = "modern", this.libraryBadgeStyle = "icons", this.display = {
+			}, this.applied = { ...this.filters }, this.loading = !1, this.requesting = !1, this.error = "", this.notice = "", this.noticeSeverity = "info", this.dismissedPending = /* @__PURE__ */ new Set(), this.dismissedLibraryErrors = /* @__PURE__ */ new Set(), this.collectionToast = "", this.collectionToastSeverity = "progress", this.observedCollectionJobs = /* @__PURE__ */ new Set(), this.notifiedCollectionJobs = /* @__PURE__ */ new Set(), this.covers = new F(), this.fuzzySearch = !0, this.mode = "list", this.coverSize = 150, this.movieStatusLabels = "modern", this.libraryBadgeStyle = "icons", this.display = {
 				show_titles: !0,
 				show_format: !0,
 				show_audio_format: !0,
@@ -11673,7 +11689,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 		}
 		static {
 			this.styles = [
-				I,
+				L,
 				Wn,
 				ur,
 				dt,
@@ -11702,7 +11718,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				this.isConnected && t.isConnected && !this.loading && !this.selected && this.pendingPreviewAnchor === t && (this.pendingPreviewAnchor = void 0, this.previewItem = e, this.previewAnchor = t, this.previewMovie = n, this.previewError = r, r || (this.previewCache.size >= 100 && !this.previewCache.has(e.id) && this.previewCache.delete(this.previewCache.keys().next().value), this.previewCache.set(e.id, n)), this.requestUpdate(), this.updateComplete.then(() => this.positionPreview()));
 			};
 			this.previewGate.start(async () => this.previewCache.has(e.id) ? this.previewCache.get(e.id) : (await r.libraryVersions(i, e.id)).items[0] ?? null, (e) => a(e), (e) => {
-				["unauthorized", "library_disabled"].includes(D(e)) ? this.fail(e) : a(null, "Movie details are unavailable.");
+				["unauthorized", "library_disabled"].includes(O(e)) ? this.fail(e) : a(null, "Movie details are unavailable.");
 			}, n, this.mode === "list" ? 350 : 500);
 		}
 		renderPreview() {
@@ -11745,11 +11761,11 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 						this.preferencesReady = !0;
 						let e = this.generation;
 						this.preferences = new Y(this.client, this.scope, !1, (t) => {
-							e === this.generation && t && D(t) === "unauthorized" && this.fail(t);
+							e === this.generation && t && O(t) === "unauthorized" && this.fail(t);
 						}), this.preferences.load().then((t) => {
 							e === this.generation && (this.movieStatusLabels = t.movie_status_labels === "kaleidescape" ? "kaleidescape" : "modern", this.requestUpdate());
 						}).catch((t) => {
-							e === this.generation && D(t) === "unauthorized" && this.fail(t);
+							e === this.generation && O(t) === "unauthorized" && this.fail(t);
 						}), this.openTitleId && this.openLinkedTitle(this.openTitleId);
 					} else this.initialStatus = this.refreshStatus(), this.initializePreferences();
 				}
@@ -11781,7 +11797,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 			if (!this.client || !this.scope) return;
 			let e = this.generation;
 			this.preferences = new Y(this.client, this.scope, !1, (t) => {
-				e === this.generation && (t && D(t) === "unauthorized" ? this.fail(t) : (this.preferenceError = t ? O(t) : "", this.requestUpdate()));
+				e === this.generation && (t && O(t) === "unauthorized" ? this.fail(t) : (this.preferenceError = t ? k(t) : "", this.requestUpdate()));
 			});
 			try {
 				let t = await this.preferences.load();
@@ -11826,7 +11842,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 			if (this.stopCoverPrefetch(), !this.client || !this.scope?.library_enabled || !this.page || this.mode !== "covers" || document.hidden || !this.isConnected) return;
 			let e = this.client, t = this.scope, n = this.coverQueue ?? this.covers, r = this.page.items.map((e) => e.artwork_key).filter((e) => !!e), i = this.coverPrefetch = new AbortController();
 			this.coverPrefetchTimer = setTimeout(() => {
-				n.prefetch(e, t, r, i.signal, () => this.fail(new A("unauthorized")));
+				n.prefetch(e, t, r, i.signal, () => this.fail(new j("unauthorized")));
 			}, 250);
 		}
 		coverNamespace() {
@@ -11874,7 +11890,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 			let e = this.renderRoot.querySelector(".purchase-details");
 			e && (e.open = !1), clearTimeout(this.searchTimer), this.preferences?.dispose(), this.preferences = void 0, this.preferencesReady = !1, this.preferenceError = "", this.generation++, this.listRequest++, clearTimeout(this.timer), clearTimeout(this.layoutTimer), this.layoutTimer = void 0, this.pendingLimit = void 0, this.gridObserver?.disconnect(), this.gridObserver = void 0, this.grid = void 0, this.gridWidth = 0, this.coverColumns = 1, this.entriesPerPage = this.requestLimit = 100, this.requestedOffset = 0;
 			for (let e of this.renderRoot.querySelectorAll("dialog")) e.close();
-			this.covers.cache.dispose(), this.covers = new P(), this.fuzzySearch = !0, this.movieStatusLabels = "modern", this.libraryBadgeStyle = "icons", this.castLimit = 8, this.display = {
+			this.covers.cache.dispose(), this.covers = new F(), this.fuzzySearch = !0, this.movieStatusLabels = "modern", this.libraryBadgeStyle = "icons", this.castLimit = 8, this.display = {
 				show_titles: !0,
 				show_format: !0,
 				show_audio_format: !0,
@@ -11937,11 +11953,11 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 			].includes(n)) && (this.entriesPerPage = n, this.preferences?.set({ page_size: n }), this.requestUpdate(), this.scheduleLayoutPage());
 		}
 		fail(e) {
-			let t = D(e);
+			let t = O(e);
 			(t === "unauthorized" || t === "library_disabled") && (this.clear(), this.dispatchEvent(new CustomEvent(t === "unauthorized" ? "access-denied" : "library-disabled", {
 				bubbles: !0,
 				composed: !0
-			}))), this.error = O(e), this.dialogOnly && !this.selected && this.dispatchEvent(new CustomEvent("title-dialog-error", {
+			}))), this.error = k(e), this.dialogOnly && !this.selected && this.dispatchEvent(new CustomEvent("title-dialog-error", {
 				detail: this.error,
 				bubbles: !0,
 				composed: !0
@@ -12057,7 +12073,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 					collections_synced_at: n.collections_synced_at
 				}, this.display.show_library_cost && this.loadPurchaseTotals(), this.page && this.applied.sort === "random" && typeof n.random_seed == "string" && this.page.random_seed !== n.random_seed && !this.loading && !this.preferences?.unsettled && !this.detailsLocked ? (this.applied.random_seed = n.random_seed, this.filters.random_seed = n.random_seed, this.load(0, !0)) : this.page && (this.page.revision !== n.revision || this.page.preferences_key !== n.preferences_key || typeof this.page.cache_revision == "number" && typeof n.cache_revision == "number" && this.page.cache_revision !== n.cache_revision || typeof this.page.cache_context == "string" && typeof n.cache_context == "string" && this.page.cache_context !== n.cache_context) && !this.loading && (this.selected ? this.detailsLocked || this.versions?.revision === n.revision && this.versions?.preferences_key === n.preferences_key || this.loadVersions() : this.load(this.page.offset, !0));
 			} catch (r) {
-				n = D(r) === "unauthorized", e === this.generation && t === this.statusRequest && this.fail(r);
+				n = O(r) === "unauthorized", e === this.generation && t === this.statusRequest && this.fail(r);
 			} finally {
 				e === this.generation && t === this.statusRequest && this.isConnected && !n && !document.hidden && (this.timer = setTimeout(() => void this.refreshStatus(), (this.info?.collection_jobs ?? []).some((e) => [
 					"queued",
@@ -12120,7 +12136,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 					title: this.activeVersion.title
 				});
 			} catch (r) {
-				t === this.generation && n === this.versionRequest && (["unauthorized", "library_disabled"].includes(D(r)) ? this.fail(r) : D(r) === "refresh_required" && e ? this.loadVersions() : this.versionsError = O(r));
+				t === this.generation && n === this.versionRequest && (["unauthorized", "library_disabled"].includes(O(r)) ? this.fail(r) : O(r) === "refresh_required" && e ? this.loadVersions() : this.versionsError = k(r));
 			} finally {
 				t === this.generation && n === this.versionRequest && (this.versionsLoading = !1, this.requestUpdate());
 			}
@@ -12167,7 +12183,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 			if (e === "random") {
 				let e;
 				try {
-					e = mt().replaceAll("-", "");
+					e = pt().replaceAll("-", "");
 				} catch (e) {
 					this.fail(e);
 					return;
@@ -12291,7 +12307,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				if (n !== this.generation) return;
 				this.notice = r.status === "confirmed" ? "Collection membership confirmed on the device." : r.status === "abandoned" ? "Request acknowledged. Acknowledging did not send a device change." : "The requested membership is not confirmed. Inspect the device before acknowledging this request.", this.noticeSeverity = r.status === "confirmed" ? "success" : r.status === "abandoned" ? "info" : "warning", this.collectionRecoveryNotice = this.notice, this.load(), this.refreshStatus();
 			} catch (e) {
-				n === this.generation && (this.collectionRecoveryNotice = O(e), this.fail(e));
+				n === this.generation && (this.collectionRecoveryNotice = k(e), this.fail(e));
 			} finally {
 				n === this.generation && (this.checkingCollection = !1, this.requestUpdate());
 			}
@@ -12318,7 +12334,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				t === this.generation && (this.purchaseTotals = e);
 			} catch (e) {
 				if (t !== this.generation) return;
-				this.purchaseTotals = void 0, this.purchaseError = O(e), ["unauthorized", "library_disabled"].includes(D(e)) && this.fail(e);
+				this.purchaseTotals = void 0, this.purchaseError = k(e), ["unauthorized", "library_disabled"].includes(O(e)) && this.fail(e);
 			} finally {
 				t === this.generation && (this.purchaseLoading = !1, this.purchaseReload && (this.purchaseReload = !1, this.loadPurchaseTotals(!0)), this.requestUpdate());
 			}
@@ -12347,11 +12363,11 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
       id="library-options"
       class="database-dialog library-options"
       aria-labelledby="library-options-title"
-      @click=${z}
+      @click=${B}
     >
       <div class="card-head">
         <h2 id="library-options-title">Library display options</h2>
-        ${R(() => this.closeDialog("library-options"))}
+        ${z(() => this.closeDialog("library-options"))}
       </div>
       <div class="options-body">
         <p class="muted">
@@ -12570,13 +12586,13 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				"system"
 			]), _`<dialog
       id="filter-dialog"
-      @click=${z}
+      @click=${B}
       class="database-dialog library-dialog"
       aria-labelledby="filters-title"
     >
       <div class="card-head">
         <h2 id="filters-title">Library filters</h2>
-        ${R(() => this.closeDialog("filter-dialog"))}
+        ${z(() => this.closeDialog("filter-dialog"))}
       </div>
       <p class="filter-intro">
         Select any options within a category. Movies must match every category
@@ -12757,7 +12773,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				...e.missing_providers.map((e) => `Missing metadata: ${t(e)}`),
 				...e.missing_artwork.map((e) => `Missing ${e === "poster" ? "cover" : "backdrop"} artwork`),
 				...e.conflict_providers.map((n) => {
-					let r = $t(e.conflict_reasons?.[n]);
+					let r = Qt(e.conflict_reasons?.[n]);
 					return `${t(n)}: ${r}`;
 				})
 			];
@@ -12867,7 +12883,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
         @cancel=${(e) => {
 				e.preventDefault(), this.closeDialog("title-dialog");
 			}}
-        @click=${z}
+        @click=${B}
         class=${`database-dialog library-dialog movie-dialog inset-dialog${o ? " has-backdrop" : ""}`}
         aria-labelledby="library-title"
         @close=${() => {
@@ -12879,7 +12895,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
       >
         ${e ? _`
                 <div class="movie-close">
-                  ${R(() => this.closeDialog("title-dialog"))}
+                  ${z(() => this.closeDialog("title-dialog"))}
                 </div>
                 <div class="movie-intro">
                   ${o && t ? _`<div class="movie-hero" aria-hidden="true">${this.cover(t, o)}</div>` : b}
@@ -12935,7 +12951,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				this.editLocked = !1, this.versions = void 0, await this.load(this.page?.offset ?? 0, !0), await this.loadVersions(), this.refreshStatus();
 			}}
                                   ></kaleidescape-title-edit>
-                                  ${this.renderScrapeAction(t)}` : b}${Gt(t)}</kaleidescape-device-controls
+                                  ${this.renderScrapeAction(t)}` : b}${Wt(t)}</kaleidescape-device-controls
                         >` : b}
                   ${this.versionsLoading ? _`<p role="status">Loading individual versions…</p>` : b}
                   ${this.versionsError ? _`<p class="error" role="alert">
@@ -13030,7 +13046,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
                                     </dd>
                                   </div>` : b)}
                           </dl>
-                          ${Zt(t, (e, t) => this.detailLink("query", e, t), this.castLimit)}
+                          ${Xt(t, (e, t) => this.detailLink("query", e, t), this.castLimit)}
                           ${b}
                         </div>
                       </div>` : b}
@@ -13047,7 +13063,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				this.purchaseRepairBusy = e.detail;
 			}}
               @purchase-complete=${() => void this.refreshPurchaseDetails()}
-              @access-denied=${() => this.fail(new A("unauthorized"))}
+              @access-denied=${() => this.fail(new j("unauthorized"))}
             ></kaleidescape-group-purchase-edit>` : b}`;
 		}
 		async focusNavigation() {
@@ -13141,11 +13157,11 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
       id="library-status"
       class="database-dialog library-status"
       aria-labelledby="library-status-title"
-      @click=${z}
+      @click=${B}
     >
       <div class="card-head">
         <h2 id="library-status-title">Library status</h2>
-        ${R(() => this.closeDialog("library-status"))}
+        ${z(() => this.closeDialog("library-status"))}
       </div>
       ${this.renderCounts(e)} ${this.renderDiagnostics()}
     </dialog>`;
@@ -13282,7 +13298,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 		}
 		renderDiagnostics() {
 			let e = this.showManagement;
-			return _`${e && this.info ? _`<span class="footer-admin">${V(this.info.collection_count, "collection")}${this.info.artwork_enabled ? ` · Artwork ${((this.info.artwork_bytes ?? 0) / 1048576).toFixed(1)} MiB` : ""}${this.display.show_library_cost ? ` · Library cost ${this.purchaseAmount("library_cost")}` : ""} · Synced ${this.date(this.info.last_synced_at)}</span>` : b}
+			return _`${e && this.info ? _`<span class="footer-admin">${H(this.info.collection_count, "collection")}${this.info.artwork_enabled ? ` · Artwork ${((this.info.artwork_bytes ?? 0) / 1048576).toFixed(1)} MiB` : ""}${this.display.show_library_cost ? ` · Library cost ${this.purchaseAmount("library_cost")}` : ""} · Synced ${this.date(this.info.last_synced_at)}</span>` : b}
     ${e && this.info?.metadata ? _`<span class="scraper-status footer-admin">${this.scraperSummary()}</span>` : b}
     ${e && (this.info?.collection_jobs ?? []).some((e) => [
 				"queued",
@@ -13414,7 +13430,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 				audio: this.display.show_audio_format
 			}) : b}
                         ${this.display.show_format && !kn(e).length ? _`<small>${this.format(e)}</small>` : b}
-                        ${(e.version_count ?? 1) > 1 ? _`<small>${V(e.version_count, "version")}</small>` : b}
+                        ${(e.version_count ?? 1) > 1 ? _`<small>${H(e.version_count, "version")}</small>` : b}
                       </div>
                     </td>
                     <td title=${this.years(e)}>${this.years(e)}</td>
@@ -13461,7 +13477,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
                 class="warning library-notification notification-error"
                 role="status"
               >
-                ${O(new A(this.info.error))}<button
+                ${k(new j(this.info.error))}<button
                   class="notification-close"
                   aria-label="Dismiss Library warning"
                   @click=${() => {
@@ -13662,7 +13678,7 @@ var Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii = t((() => {
 			return _`<section
       class=${this.dashboard ? "library-page" : "library-page fullscreen-library"}
       @access-denied=${(e) => {
-				e.stopPropagation(), this.fail(new A("unauthorized"));
+				e.stopPropagation(), this.fail(new j("unauthorized"));
 			}}
     >
       ${this.dashboard ? b : this.renderToolbar(t)}
@@ -14325,7 +14341,7 @@ var Vi = {
 	unavailable: "Unavailable"
 };
 // src/playback/marquee-artwork.ts
-N();
+P();
 var Hi = class {
 	constructor() {
 		this.url = "", this.key = "";
@@ -14347,7 +14363,7 @@ var Hi = class {
 					}
 				} catch (e) {
 					if (this.controller !== t) return;
-					if (D(e) === "unauthorized") {
+					if (O(e) === "unauthorized") {
 						r();
 						return;
 					}
@@ -14361,7 +14377,7 @@ var Hi = class {
 		this.url && URL.revokeObjectURL(this.url), this.url = "";
 	}
 };
-G(), C(), ft(), N(), L(), Er(), T(), jr(), B(), Sr();
+G(), C(), D(), P(), R(), Er(), T(), jr(), V(), Sr();
 var Ui = {
 	content: "Main content",
 	credits: "Credits",
@@ -14395,7 +14411,7 @@ var Ui = {
 	}
 	static {
 		this.styles = [
-			I,
+			L,
 			dt,
 			Rn,
 			br,
@@ -14453,7 +14469,7 @@ var Ui = {
 			this.observed = !0, this.error = "", this.player = this.playbackSample(i[0] ?? null, a), (this.state !== "ready" || a?.control_player_id !== this.player?.control_player_id) && this.controls?.closeSearch(), this.confirmTarget && (!Bi(this.state) || this.confirmTarget.player !== this.player?.control_player_id || this.confirmTarget.movie !== this.movieIdentity(this.player)) && this.renderRoot.querySelector("#confirm-standby")?.close(), this.observeCommand(e), this.movieIdentity(a) !== this.movieIdentity(this.player) && (this.movieTab = "overview"), clearInterval(this.clockTimer), this.clockTimer = this.state === "playing" && this.player?.position_updated_at ? setInterval(() => this.requestUpdate(), 1e3) : void 0, this.updateArtwork(), a && this.player?.control_player_id && (a.power_state !== this.player.power_state || a.available !== this.player.available) && !this.controls?.startingPlayerId && this.controls?.refresh();
 		} catch (e) {
 			if (r !== this.generation) return;
-			this.observed = !0, this.player = null, this.controls?.closeSearch(), this.renderRoot.querySelector("#confirm-standby")?.close(), this.command = void 0, this.commandMessage = "", clearInterval(this.clockTimer), this.clockTimer = void 0, this.poster.clear(), this.backdrop.clear(), this.denied = D(e) === "unauthorized", this.error = this.denied ? "Now Playing access is unavailable. Check your account and source permissions." : "Now Playing could not refresh. Check the connection or refresh again.";
+			this.observed = !0, this.player = null, this.controls?.closeSearch(), this.renderRoot.querySelector("#confirm-standby")?.close(), this.command = void 0, this.commandMessage = "", clearInterval(this.clockTimer), this.clockTimer = void 0, this.poster.clear(), this.backdrop.clear(), this.denied = O(e) === "unauthorized", this.error = this.denied ? "Now Playing access is unavailable. Check your account and source permissions." : "Now Playing could not refresh. Check the connection or refresh again.";
 		} finally {
 			r === this.generation && (this.loading = !1, this.requestUpdate(), !this.denied && this.isConnected && !document.hidden && (this.timer = setTimeout(() => void this.refresh(), this.refreshAfterSeek ? 0 : 5e3)), this.refreshAfterSeek = !1);
 		}
@@ -14552,7 +14568,7 @@ var Ui = {
       id="confirm-standby"
       class="database-dialog"
       aria-labelledby="standby-title"
-      @click=${z}
+      @click=${B}
       @close=${() => {
 			this.confirmTarget = void 0;
 		}}
@@ -14750,7 +14766,7 @@ var Ui = {
     </div>`;
 	}
 	recordingStatus(e, t) {
-		return e.recording_error ? "Journaling needs attention. Check HA diagnostics." : e.recording_paused ? "Journaling paused for backup." : e.available ? t && e.recording_exclusion === "below_minimum_runtime" ? `Not journaling: runtime is below the minimum of ${V(e.minimum_runtime_minutes, "minute")}.` : t && e.recording_exclusion === "runtime_unknown" ? "Waiting for a known runtime before journaling." : "Journaling enabled." : "Journaling waiting for source entities.";
+		return e.recording_error ? "Journaling needs attention. Check HA diagnostics." : e.recording_paused ? "Journaling paused for backup." : e.available ? t && e.recording_exclusion === "below_minimum_runtime" ? `Not journaling: runtime is below the minimum of ${H(e.minimum_runtime_minutes, "minute")}.` : t && e.recording_exclusion === "runtime_unknown" ? "Waiting for a known runtime before journaling." : "Journaling enabled." : "Journaling waiting for source entities.";
 	}
 	time(e) {
 		let t = Math.floor(Math.max(0, e)), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = t % 60;
@@ -14840,7 +14856,7 @@ var Ui = {
                         <dt>Journal</dt>
                         <dd>
                           ${this.recordingStatus(e, e.available && !["stopped", "none"].includes(e.play_status))}
-                          ${e.buffered_observations ? V(e.buffered_observations, "update") + " buffered." : ""}
+                          ${e.buffered_observations ? H(e.buffered_observations, "update") + " buffered." : ""}
                         </dd>
                       </div>` : b}${this.advanced && this.scope?.permissions.edit && e.session ? _`<div>
                         <dt>This session</dt>
@@ -14896,11 +14912,11 @@ var Ui = {
               id="now-playing-options"
               class="database-dialog"
               aria-labelledby="now-playing-options-title"
-              @click=${z}
+              @click=${B}
             >
               <div class="card-head">
                 <h2 id="now-playing-options-title">Now Playing options</h2>
-                ${R(() => this.renderRoot.querySelector("#now-playing-options")?.close())}
+                ${z(() => this.renderRoot.querySelector("#now-playing-options")?.close())}
               </div>
               <p class="muted">
                 Changes save automatically for your HA user’s
@@ -15086,7 +15102,7 @@ function qi(e) {
 		computeHelper: (e) => e.name === "entry_id" ? "Leave blank for the loaded Companion integration." : e.name === "channel" ? "Search and Library cards with the same channel work together on this dashboard." : void 0
 	};
 }
-C(), N(), L(), B(), Ii(), Er();
+C(), P(), R(), V(), Ii(), Er();
 var Ji = "kaleidescape-companion-card-search", Yi = class extends S {
 	constructor(...e) {
 		super(...e), this.identity = "", this.generation = 0, this.error = "", this.query = "", this.locked = !1, this.visibility = () => {
@@ -15108,8 +15124,8 @@ var Ji = "kaleidescape-companion-card-search", Yi = class extends S {
 	}
 	static {
 		this.styles = [
-			I,
-			Ft,
+			L,
+			Pt,
 			l`
       :host {
         display: block;
@@ -15207,7 +15223,7 @@ var Ji = "kaleidescape-companion-card-search", Yi = class extends S {
 	willUpdate(e) {
 		if (!e.has("hass") || !this.config) return;
 		let t = `${this.hass?.user?.id}:${this.hass?.user?.is_admin}:${this.hass?.connection.connected}`;
-		(t !== this.identity || this.hass?.connection !== this.boundConnection) && (this.reset(), this.identity = t, this.boundConnection = this.hass?.connection, this.hass?.connection.connected && this.hass.user && (this.api = new yt({
+		(t !== this.identity || this.hass?.connection !== this.boundConnection) && (this.reset(), this.identity = t, this.boundConnection = this.hass?.connection, this.hass?.connection.connected && this.hass.user && (this.api = new vt({
 			callWS: (e) => this.hass.callWS(e),
 			fetchWithAuth: (e, t) => this.hass.fetchWithAuth(e, t)
 		}), this.refresh()));
@@ -15220,7 +15236,7 @@ var Ji = "kaleidescape-companion-card-search", Yi = class extends S {
 			let t = await this.api.info();
 			if (e !== this.generation) return;
 			let n = this.config.entry_id ? t.entries.find((e) => e.entry_id === this.config.entry_id) : t.entries[0];
-			if (!n?.permissions.read || n.api_version !== 1) throw new A("not_ready");
+			if (!n?.permissions.read || n.api_version !== 1) throw new j("not_ready");
 			this.scope = {
 				...n,
 				permissions: {
@@ -15231,7 +15247,7 @@ var Ji = "kaleidescape-companion-card-search", Yi = class extends S {
 			}, this.error = "";
 		} catch (t) {
 			if (e !== this.generation) return;
-			this.scope = void 0, this.error = O(t);
+			this.scope = void 0, this.error = k(t);
 		} finally {
 			e === this.generation && (this.requestUpdate(), this.timer = setTimeout(() => void this.refresh(), 3e4));
 		}
@@ -15317,8 +15333,8 @@ var Ji = "kaleidescape-companion-card-search", Yi = class extends S {
                         ></kaleidescape-journal-calendar>
                         <footer class="calendar-footer">
                           <span
-                            >${Nt(this.scope, this.calendarStatus, !0)}</span
-                          >${Pt(this.calendarStatus, () => void this.renderRoot.querySelector("kaleidescape-journal-calendar")?.refresh())}
+                            >${Mt(this.scope, this.calendarStatus, !0)}</span
+                          >${Nt(this.calendarStatus, () => void this.renderRoot.querySelector("kaleidescape-journal-calendar")?.refresh())}
                         </footer>` : this.scope.library_enabled ? _`<kaleidescape-library
         .client=${this.api}
         .scope=${this.scope}
@@ -15330,10 +15346,10 @@ var Ji = "kaleidescape-companion-card-search", Yi = class extends S {
                         </p>` : _`<p class="message" role="status">
                 ${this.hass?.user ? "Loading Companion…" : "Sign in to Home Assistant to use this card."}
               </p>`}
-      ${this.popupCriterion && this.scope?.library_enabled ? _`<dialog @click=${z} @cancel=${this.closePopup}>
+      ${this.popupCriterion && this.scope?.library_enabled ? _`<dialog @click=${B} @cancel=${this.closePopup}>
               <div class="card-head">
                 <h2>Library</h2>
-                ${R((e) => this.closePopup(e), this.locked)}
+                ${z((e) => this.closePopup(e), this.locked)}
               </div>
               <kaleidescape-library
                 .client=${this.api}
@@ -15438,7 +15454,7 @@ var ea = Symbol.for(""), ta = (e) => {
 	}
 	return e(t, ...n);
 })(_);
-C(), N(), F(), $r(), dr();
+C(), P(), I(), $r(), dr();
 var aa = new Intl.DateTimeFormat(void 0, {
 	month: "short",
 	day: "numeric",
@@ -15453,7 +15469,7 @@ var aa = new Intl.DateTimeFormat(void 0, {
 	year: "numeric"
 }), ca = class {
 	constructor(e) {
-		this.host = e, this.gate = new lr(), this.movies = /* @__PURE__ */ new Map(), this.covers = new P(), this.index = 0, this.movie = null, this.error = "", this.scrolled = (e) => {
+		this.host = e, this.gate = new lr(), this.movies = /* @__PURE__ */ new Map(), this.covers = new F(), this.index = 0, this.movie = null, this.error = "", this.scrolled = (e) => {
 			this.anchor && !e.composedPath().includes(this.popup) && this.close();
 		}, this.escape = (e) => {
 			e.key === "Escape" && this.anchor && (this.popup?.contains(this.host.shadowRoot?.activeElement ?? null) && this.anchor.focus({ preventScroll: !0 }), this.close());
@@ -15484,7 +15500,7 @@ var aa = new Intl.DateTimeFormat(void 0, {
 		e && this.anchor?.isConnected && (e.showPopover && !e.matches(":popover-open") && e.showPopover(), cr(e, this.anchor));
 	}
 	reset() {
-		this.close(), this.monthRead = void 0, this.movies.clear(), this.covers.cache.dispose(), this.covers = new P();
+		this.close(), this.monthRead = void 0, this.movies.clear(), this.covers.cache.dispose(), this.covers = new F();
 	}
 	get activeDay() {
 		return this.rows ? this.day : void 0;
@@ -15543,10 +15559,10 @@ var aa = new Intl.DateTimeFormat(void 0, {
 		}, (e) => this.fail(e), r, 325);
 	}
 	fail(e) {
-		D(e) === "unauthorized" ? (this.reset(), this.host.dispatchEvent(new CustomEvent("access-denied", {
+		O(e) === "unauthorized" ? (this.reset(), this.host.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
-		}))) : (this.error = O(e), this.host.requestUpdate());
+		}))) : (this.error = k(e), this.host.requestUpdate());
 	}
 	select(e) {
 		this.index = e, this.movie = null, this.host.requestUpdate();
@@ -15558,7 +15574,7 @@ var aa = new Intl.DateTimeFormat(void 0, {
 		n.then((t) => {
 			this.rows === r && this.index === e && (this.movie = t, this.host.requestUpdate());
 		}, (i) => {
-			this.movies.get(t.id) === n && this.movies.delete(t.id), this.rows === r && this.index === e && D(i) === "unauthorized" && this.fail(i);
+			this.movies.get(t.id) === n && this.movies.delete(t.id), this.rows === r && this.index === e && O(i) === "unauthorized" && this.fail(i);
 		});
 	}
 	dayCard(e) {
@@ -15585,7 +15601,7 @@ var aa = new Intl.DateTimeFormat(void 0, {
               </div>` : b}
         <div>
           <dt>Total watched</dt>
-          <dd>${Mt(e.watched_seconds)}</dd>
+          <dd>${jt(e.watched_seconds)}</dd>
         </div>
       </dl>`;
 	}
@@ -15668,7 +15684,7 @@ var aa = new Intl.DateTimeFormat(void 0, {
     font: inherit;
   }
 `;
-C(), N(), T(), B(), $r(), dr(), L();
+C(), P(), T(), V(), $r(), dr(), R();
 var ua = Array.from({ length: 7 }, (e, t) => new Date(2023, 0, t + 1).toLocaleString(void 0, { weekday: "narrow" })), da = new Intl.DateTimeFormat(void 0, { month: "long" }), fa = new Intl.DateTimeFormat(void 0, { month: "short" });
 function pa(e) {
 	return e.completed + e.partial;
@@ -15689,7 +15705,7 @@ function ha(e, t = !1) {
 	return _`<dl class="metrics">
       ${[
 		["Viewings", r],
-		["Watch time", Mt(n.watched_seconds)],
+		["Watch time", jt(n.watched_seconds)],
 		["Completed", n.completed],
 		["Partial", n.partial],
 		...t ? [["Completion rate", r ? `${Math.round(n.completed * 100 / r)}%` : "—"], [e.unidentified_viewings ? "Identified movies" : "Unique movies", e.unique_movies]] : []
@@ -15698,7 +15714,7 @@ function ha(e, t = !1) {
             <dd>${t}</dd>
           </div>`)}
     </dl>
-    ${t && e.unidentified_viewings ? _`<p class="muted">${V(e.unidentified_viewings, "viewing")} without a linked movie. Only linked movies contribute to the unique count.</p>` : b}`;
+    ${t && e.unidentified_viewings ? _`<p class="muted">${H(e.unidentified_viewings, "viewing")} without a linked movie. Only linked movies contribute to the unique count.</p>` : b}`;
 }
 function ga(e, t) {
 	let n = e.months.map((e) => t ? e.watched_seconds / 3600 : pa(e)), r = Math.max(1, Math.ceil(Math.max(...n)));
@@ -15712,7 +15728,7 @@ function ga(e, t) {
       </div>
       <ol>
         ${n.map((n, i) => {
-		let a = `${ma(e.year, i)} · ${t ? Mt(e.months[i].watched_seconds) : V(n, "viewing")}`;
+		let a = `${ma(e.year, i)} · ${t ? jt(e.months[i].watched_seconds) : H(n, "viewing")}`;
 		return _`<li title=${a} aria-label=${a} tabindex="0">
             <span class="bar-track" aria-hidden="true"
               ><i style=${`height:${100 * n / r}%`}></i></span
@@ -15743,7 +15759,7 @@ var _a = class extends S {
 	}
 	static {
 		this.styles = [
-			I,
+			L,
 			ur,
 			la,
 			l`
@@ -15988,7 +16004,7 @@ var _a = class extends S {
 			this.cache.size >= 4 && this.cache.delete(this.cache.keys().next().value), this.cache.set(e, n);
 		} catch (e) {
 			if (t !== this.request) return;
-			this.error = O(e), D(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+			this.error = k(e), O(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			}));
@@ -16035,7 +16051,7 @@ var _a = class extends S {
       @focus=${(e) => this.preview.focus(e, r)}
       @blur=${this.preview.leave}
       @keydown=${(e) => this.preview.keys(e, r)}
-      aria-label=${`Open ${a} ${n} calendar, ${V(o, "viewing")}`}
+      aria-label=${`Open ${a} ${n} calendar, ${H(o, "viewing")}`}
       @click=${() => {
 			this.preview.close(), this.dispatchEvent(new CustomEvent("journal-month", { detail: r }));
 		}}
@@ -16077,14 +16093,14 @@ var _a = class extends S {
       <dialog
         class="database-dialog insights"
         aria-labelledby="insights-title"
-        @click=${z}
+        @click=${B}
         @close=${() => {
 			this.insightsYear = void 0, this.requestUpdate();
 		}}
       >
         <div class="card-head">
           <h2 id="insights-title">Viewing insights</h2>
-          ${R(() => this.renderRoot.querySelector("dialog")?.close())}
+          ${z(() => this.renderRoot.querySelector("dialog")?.close())}
         </div>
         <div class="insights-body" ?hidden=${this.insightsYear === void 0}>
           ${this.yearBar(!0)}${this.query || this.status || this.movieTitle ? _`<p class="muted">Filtered by ${[
@@ -16097,7 +16113,7 @@ var _a = class extends S {
       </dialog>`;
 	}
 };
-customElements.get("kaleidescape-journal-activity") || customElements.define("kaleidescape-journal-activity", _a), Ar(), C(), N(), jr(), L(), B(), qr();
+customElements.get("kaleidescape-journal-activity") || customElements.define("kaleidescape-journal-activity", _a), Ar(), C(), P(), jr(), R(), V(), qr();
 var va = class extends S {
 	constructor() {
 		super(), this.disabled = !1, this.view = "list", this.pageSize = 25, this.calendarSize = 180, this.calendarFit = !1, this.hoverPreview = !1, this.calendarTotals = {
@@ -16114,7 +16130,7 @@ var va = class extends S {
 		};
 	}
 	static {
-		this.styles = [I, l`
+		this.styles = [L, l`
       dialog.journal-options {
         width: min(400px, calc(100% - 24px));
         padding: 0;
@@ -16190,7 +16206,7 @@ var va = class extends S {
 		}));
 	}
 	fail(e) {
-		this.error = O(e), D(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
+		this.error = k(e), O(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
 		}))), this.requestUpdate();
@@ -16232,11 +16248,11 @@ var va = class extends S {
       <dialog
         class="database-dialog journal-options"
         aria-labelledby="journal-options-title"
-        @click=${z}
+        @click=${B}
       >
         <div class="card-head">
           <h2 id="journal-options-title">Journal options</h2>
-          ${R(() => this.renderRoot.querySelector("dialog")?.close())}
+          ${z(() => this.renderRoot.querySelector("dialog")?.close())}
         </div>
         <div class="settings-body">
           ${e}
@@ -16354,10 +16370,10 @@ var va = class extends S {
       </dialog>`;
 	}
 };
-customElements.get("kaleidescape-journal-options") || customElements.define("kaleidescape-journal-options", va), C(), N(), F(), L(), Ii();
+customElements.get("kaleidescape-journal-options") || customElements.define("kaleidescape-journal-options", va), C(), P(), I(), R(), Ii();
 var ya = class extends S {
 	constructor(...e) {
-		super(...e), this.viewingId = "", this.disabled = !1, this.advanced = !1, this.queue = new P(), this.error = "", this.generation = 0, this.bound = "";
+		super(...e), this.viewingId = "", this.disabled = !1, this.advanced = !1, this.queue = new F(), this.error = "", this.generation = 0, this.bound = "";
 	}
 	static {
 		this.properties = {
@@ -16369,7 +16385,7 @@ var ya = class extends S {
 		};
 	}
 	static {
-		this.styles = [I, l`
+		this.styles = [L, l`
       :host {
         display: block;
       }
@@ -16410,7 +16426,7 @@ var ya = class extends S {
 		super.disconnectedCallback(), this.clear(), this.bound = "", this.boundClient = void 0;
 	}
 	clear() {
-		this.generation++, this.queue.cache.dispose(), this.queue = new P(), this.openTitleId = void 0, this.link = void 0, this.error = "";
+		this.generation++, this.queue.cache.dispose(), this.queue = new F(), this.openTitleId = void 0, this.link = void 0, this.error = "";
 	}
 	async load() {
 		if (!this.client || !this.scope?.library_enabled || !this.viewingId) return;
@@ -16420,7 +16436,7 @@ var ya = class extends S {
 			e === this.generation && (this.link = t.library, this.reportLink());
 		} catch (t) {
 			if (e !== this.generation) return;
-			this.error = O(t), D(t) === "unauthorized" && (this.clear(), this.requestUpdate(), this.dispatchEvent(new CustomEvent("access-denied", {
+			this.error = k(t), O(t) === "unauthorized" && (this.clear(), this.requestUpdate(), this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			})));
@@ -16474,7 +16490,7 @@ var ya = class extends S {
           ></kaleidescape-library>` : b}`;
 	}
 };
-customElements.get("kaleidescape-viewing-library") || customElements.define("kaleidescape-viewing-library", ya), C(), zr(), N(), ft(), Yn(), T(), B(), $r();
+customElements.get("kaleidescape-viewing-library") || customElements.define("kaleidescape-viewing-library", ya), C(), zr(), P(), D(), Yn(), T(), V(), $r();
 var ba = class {
 	constructor() {
 		this.query = "", this.status = "", this.sort = "completed_at", this.descending = !0, this.month = Yr(), this.history = [];
@@ -16551,7 +16567,7 @@ var wa = class extends S {
 		}));
 	}
 	fail(e) {
-		this.error = O(e), D(e) === "unauthorized" && this.signal("access-denied"), this.requestUpdate();
+		this.error = k(e), O(e) === "unauthorized" && this.signal("access-denied"), this.requestUpdate();
 	}
 	resetDetail() {
 		this.detailVersion++, this.loadingDetails = !1, this.selected = void 0, this.adminRecord = void 0, this.sessions = [], this.moreSessions = !1, this.linkedId = void 0, this.sessionError = "";
@@ -16619,7 +16635,7 @@ var wa = class extends S {
 					this.setSessions(t);
 				} catch (e) {
 					if (r !== this.detailVersion) return;
-					D(e) === "unauthorized" ? this.fail(e) : this.sessionError = "Session details could not be loaded.";
+					O(e) === "unauthorized" ? this.fail(e) : this.sessionError = "Session details could not be loaded.";
 				}
 			} else n.timeline && this.setSessions(n.timeline);
 		} catch (e) {
@@ -16948,7 +16964,7 @@ var wa = class extends S {
                 ${xa(t.updated_at)}<br />Completion:
                 ${t.completion_reason ?? "Not completed"}
               </p>
-              ${this.sessions.map((e, t) => _`<p>Session ${t + 1} · ${e.credits_confirmed ? "Credits confirmed" : "Credits unconfirmed"} · ${(e.watched_seconds / 60).toFixed(2)} min watched · ${V(e.gap_count ?? 0, "timing gap")} · ${e.end_reason ?? "Open session"}</p>`)}
+              ${this.sessions.map((e, t) => _`<p>Session ${t + 1} · ${e.credits_confirmed ? "Credits confirmed" : "Credits unconfirmed"} · ${(e.watched_seconds / 60).toFixed(2)} min watched · ${H(e.gap_count ?? 0, "timing gap")} · ${e.end_reason ?? "Open session"}</p>`)}
             </details>` : b}` : this.loadingDetails ? _`<p role="status">Loading entry…</p>` : b;
 	}
 	list() {
@@ -16971,7 +16987,7 @@ var wa = class extends S {
                   >
                 </div>`}
       </section>
-      ${ia`<${t} class="entries-detail journal-detail-dialog" aria-label="Viewing details" tabindex="0" @click=${e ? z : b} @close=${() => {
+      ${ia`<${t} class="entries-detail journal-detail-dialog" aria-label="Viewing details" tabindex="0" @click=${e ? B : b} @close=${() => {
 			this.restoreFocusId && this.querySelector(`.journal-row [data-id="${CSS.escape(this.restoreFocusId)}"]`)?.focus({ preventScroll: !0 });
 		}}>
        ${e ? _`<button class="back-viewings" @click=${() => this.querySelector("dialog.journal-detail-dialog")?.close()}>${w("previous")} Back to viewings</button>` : b}
@@ -16983,9 +16999,9 @@ var wa = class extends S {
 			t === "First" ? e.firstPage() : t === "Previous" ? e.cursor = e.history.pop() : (e.history.push(e.cursor), e.cursor = this.next), this.requestUpdate();
 		}, n = this.options, r = (e.query || e.status || this.movie) && n && (n.calendar_show_month || n.calendar_show_year || n.calendar_show_total);
 		return _`<footer class="entries-footer">
-      ${this.mode === "calendar" ? _`${r ? _`<small>Totals for all Journal viewings</small>` : b}${Nt(this.scope, this.calendarStatus, !0, n)}${Pt(this.calendarStatus, () => void this.calendar()?.refresh())}` : _`<span
+      ${this.mode === "calendar" ? _`${r ? _`<small>Totals for all Journal viewings</small>` : b}${Mt(this.scope, this.calendarStatus, !0, n)}${Nt(this.calendarStatus, () => void this.calendar()?.refresh())}` : _`<span
                 >${this.rows.length} on page ·
-                ${Nt(this.scope)}</span
+                ${Mt(this.scope)}</span
               >
               <div class="pagination">
                 <small
@@ -17011,14 +17027,14 @@ var wa = class extends S {
       id="journal-status"
       class="database-dialog"
       aria-labelledby="journal-status-title"
-      @click=${z}
+      @click=${B}
     >
       <div class="card-head">
         <h2 id="journal-status-title">Journal status</h2>
-        ${R(() => this.querySelector("#journal-status")?.close())}
+        ${z(() => this.querySelector("#journal-status")?.close())}
       </div>
       <div class="journal-system-details">
-        ${Nt(e)}${this.editable && e.tracking_enabled != null ? _`<p>Journaling: ${e.tracking_enabled ? "Enabled" : "Manual only"}</p>` : b}
+        ${Mt(e)}${this.editable && e.tracking_enabled != null ? _`<p>Journaling: ${e.tracking_enabled ? "Enabled" : "Manual only"}</p>` : b}
         ${this.editable && e.database_bytes != null && e.database_limit_bytes != null ? _`<p>Database: ${t(e.database_bytes)} / ${t(e.database_limit_bytes)}</p>` : b}
         ${this.editable && e.backup_in_progress != null ? _`<p>${e.backup_in_progress ? "Backing up" : "Storage ready"}</p>` : b}
         ${this.editable ? _`<p>${e.schema_version == null ? "" : `Schema ${e.schema_version} · `}Revision ${e.revision}</p>` : b}
@@ -17089,11 +17105,11 @@ var wa = class extends S {
     </section>`;
 	}
 };
-customElements.get("kaleidescape-journal") || customElements.define("kaleidescape-journal", wa), C(), ft(), Yn();
+customElements.get("kaleidescape-journal") || customElements.define("kaleidescape-journal", wa), C(), D(), Yn();
 var Ta = l`
   ${dt}
   ${Jn}
-  ${Ft}
+  ${Pt}
   kaleidescape-journal {
     display: block;
     height: 100%;
@@ -17481,7 +17497,7 @@ function Aa(e, t, n) {
     </details>
   `;
 }
-C(), N(), L(), Gn(), G();
+C(), P(), R(), Gn(), G();
 var ja = class extends S {
 	constructor(...e) {
 		super(...e), this.value = "", this.initialTitle = "", this.requireRuntime = !0, this.disabled = !1, this.fuzzySearch = !0, this.query = "", this.items = [], this.open = !1, this.active = 0, this.error = "", this.request = 0, this.bound = "";
@@ -17498,7 +17514,7 @@ var ja = class extends S {
 		};
 	}
 	static {
-		this.styles = [I, Wn];
+		this.styles = [L, Wn];
 	}
 	willUpdate(e) {
 		let t = !1;
@@ -17533,7 +17549,7 @@ var ja = class extends S {
 				let n = await this.client.librarySearch(this.scope, e, this.fuzzySearch);
 				t === this.request && this.isConnected && (this.items = n.items, this.requestUpdate());
 			} catch (e) {
-				t === this.request && (this.error = O(e), this.requestUpdate(), D(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+				t === this.request && (this.error = k(e), this.requestUpdate(), O(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 					bubbles: !0,
 					composed: !0
 				})));
@@ -17576,7 +17592,7 @@ var ja = class extends S {
     </fieldset>`;
 	}
 };
-customElements.get("kaleidescape-library-title-picker") || customElements.define("kaleidescape-library-title-picker", ja), C(), L(), Gn();
+customElements.get("kaleidescape-library-title-picker") || customElements.define("kaleidescape-library-title-picker", ja), C(), R(), Gn();
 function Ma() {
 	let e = Ea((/* @__PURE__ */ new Date()).toISOString());
 	return {
@@ -17621,7 +17637,7 @@ var Pa = class extends S {
 		};
 	}
 	static {
-		this.styles = [I, Wn];
+		this.styles = [L, Wn];
 	}
 	change(e) {
 		this.dispatchEvent(new CustomEvent("draft-change", {
@@ -17836,11 +17852,13 @@ var Ia = class {
 		this.host = e, this.key = t, this.cancel = () => this.stop();
 	}
 	container() {
-		let e = this.host;
-		for (; e;) {
-			let t = e.parentElement ?? e.getRootNode().host ?? null;
-			if (t instanceof HTMLElement && /(auto|scroll)/.test(getComputedStyle(t).overflowY) && t.scrollHeight > t.clientHeight) return t;
-			e = t;
+		let e = this.host.shadowRoot?.querySelector("kaleidescape-settings")?.shadowRoot?.querySelector(".admin-body");
+		if (e) return e;
+		let t = this.host;
+		for (; t;) {
+			let e = t.parentElement ?? t.getRootNode().host ?? null;
+			if (e instanceof HTMLElement && /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight) return e;
+			t = e;
 		}
 		return document.scrollingElement ?? document.documentElement;
 	}
@@ -17887,10 +17905,10 @@ var Ia = class {
 		]) window.removeEventListener(e, this.cancel);
 	}
 };
-ft(), F(), C(), N(), L(), st(), Ei(), Ii();
+D(), I(), C(), P(), R(), st(), Ei(), Ii();
 var La = class extends S {
 	constructor() {
-		super(), this.narrow = !1, this.api = null, this.coverSession = new kt(), this.navigationScroll = new Ia(this, () => `${this.hass?.user?.id ?? "preview"}:${this.scope?.entry_id ?? ""}:${this.scope?.dataset_id ?? ""}`), this.userKey = "", this.generation = 0, this.scope = null, this.journal = new ba(), this.loading = !1, this.error = "", this.playbackPlayer = "", this.activePage = "journal", this.navigationReady = !1, this.controlLocked = !1, this.locationChanged = (e) => {
+		super(), this.narrow = !1, this.api = null, this.coverSession = new Ot(), this.navigationScroll = new Ia(this, () => `${this.hass?.user?.id ?? "preview"}:${this.scope?.entry_id ?? ""}:${this.scope?.dataset_id ?? ""}`), this.userKey = "", this.generation = 0, this.scope = null, this.journal = new ba(), this.loading = !1, this.error = "", this.playbackPlayer = "", this.activePage = "journal", this.navigationReady = !1, this.controlLocked = !1, this.locationChanged = (e) => {
 			if (e.type === "popstate" && this.navigationReady && this.scope) {
 				let e = nt(this.scope.ui_defaults?.default_landing_page, !1, !!this.scope.library_enabled);
 				e !== this.activePage && (this.selectPage(e, void 0, !0), this.activePage !== e && E(this.activePage));
@@ -17909,7 +17927,7 @@ var La = class extends S {
 	}
 	static {
 		this.styles = [
-			I,
+			L,
 			Fa,
 			Ta
 		];
@@ -17928,7 +17946,7 @@ var La = class extends S {
 		if (e.has("hass") || e.has("client")) {
 			if (this.hass) {
 				let e = `${this.hass.user?.id}:${this.hass.user?.is_admin}`;
-				!this.hass.user || !this.hass.connection.connected ? this.bind(null) : this.connection === this.hass.connection && this.userKey === e && this.api || (this.connection = this.hass.connection, this.userKey = e, this.bind(new yt({
+				!this.hass.user || !this.hass.connection.connected ? this.bind(null) : this.connection === this.hass.connection && this.userKey === e && this.api || (this.connection = this.hass.connection, this.userKey = e, this.bind(new vt({
 					callWS: (e) => this.hass.callWS(e),
 					fetchWithAuth: (e, t) => this.hass.fetchWithAuth(e, t)
 				})));
@@ -17948,7 +17966,7 @@ var La = class extends S {
 		e !== this.api && (this.clear(), this.api = e, this.requestUpdate(), e && this.refresh());
 	}
 	fail(e) {
-		D(e) === "unauthorized" && this.clear(), this.error = O(e), this.requestUpdate();
+		O(e) === "unauthorized" && this.clear(), this.error = k(e), this.requestUpdate();
 	}
 	async refresh() {
 		if (!this.api) return;
@@ -17957,7 +17975,7 @@ var La = class extends S {
 		try {
 			let { entries: t } = await this.api.info();
 			if (e !== this.generation) return;
-			if (!t[0]?.permissions.read || t[0].api_version !== 1) throw new A("not_ready");
+			if (!t[0]?.permissions.read || t[0].api_version !== 1) throw new j("not_ready");
 			if (this.coverSession.bind(t[0]), this.scope = {
 				...t[0],
 				permissions: {
@@ -17980,7 +17998,7 @@ var La = class extends S {
 		this.confirmNavigation() && (e !== "library" || this.scope?.library_enabled) && (this.navigationScroll.save(this.activePage), this.libraryTitleId = t?.libraryTitleId, this.libraryCriterion = t?.libraryCriterion, this.activePage = e, e === "journal" && (this.journalMovie = t?.movie, t?.movie && (this.journal = new ba())), n || E(e, !0), this.announcePage(), this.requestUpdate(), this.updateComplete.then(() => this.navigationScroll.restore(e)));
 	}
 	navigateAndFocus(e) {
-		this.selectPage(e), this.activePage === e && ct(this, e, `reader-${e}`);
+		this.selectPage(e), this.activePage === e && ct(this, e);
 	}
 	render() {
 		if (!this.scope) return _`<main>
@@ -18014,7 +18032,7 @@ var La = class extends S {
                 @player-changed=${(e) => {
 			this.playbackPlayer = e.detail;
 		}}
-                @access-denied=${() => this.fail(new A("unauthorized"))}
+                @access-denied=${() => this.fail(new j("unauthorized"))}
                 ><slot name="view-mode" slot="view-mode"></slot
               ></kaleidescape-now-playing>` : this.activePage === "library" && this.scope ? _`<kaleidescape-library
                   .client=${this.api ?? void 0}
@@ -18027,7 +18045,7 @@ var La = class extends S {
                   .cacheUser=${this.hass?.user?.id}
                   .openTitleId=${this.libraryTitleId}
                   .openCriterion=${this.libraryCriterion}
-                  @access-denied=${() => this.fail(new A("unauthorized"))}
+                  @access-denied=${() => this.fail(new j("unauthorized"))}
                   @library-disabled=${() => {
 			this.activePage = "journal", this.refresh();
 		}}
@@ -18043,7 +18061,7 @@ var La = class extends S {
                   .modeControl=${this.querySelector("[slot=\"view-mode\"]") ? _`<slot name="view-mode"></slot>` : void 0}
                   @marquee-navigate=${this.navigateFromMenu}
                   @journal-refresh=${() => this.refresh()}
-                  @access-denied=${() => this.fail(new A("unauthorized"))}
+                  @access-denied=${() => this.fail(new j("unauthorized"))}
                   @journal-clear-movie=${() => this.selectPage("journal")}
                   @browse-library=${(e) => this.selectPage("library", { libraryCriterion: e.detail })}
                 ></kaleidescape-journal>`}
@@ -18714,7 +18732,7 @@ function eo(e, t) {
             </div>
           ` : b}`;
 }
-C(), N(), L(), B();
+C(), P(), R(), V();
 var to = class extends S {
 	constructor(...e) {
 		super(...e), this.disabled = !1, this.working = !1, this.error = "", this.reviewToken = "", this.generation = 0, this.bound = "";
@@ -18727,7 +18745,7 @@ var to = class extends S {
 		};
 	}
 	static {
-		this.styles = I;
+		this.styles = L;
 	}
 	willUpdate(e) {
 		if (!e.has("client") && !e.has("scope")) return;
@@ -18750,10 +18768,10 @@ var to = class extends S {
 		return !this.working && !this.pending;
 	}
 	fail(e) {
-		D(e) === "unauthorized" ? (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
+		O(e) === "unauthorized" ? (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
-		}))) : this.error = O(e), this.requestUpdate();
+		}))) : this.error = k(e), this.requestUpdate();
 	}
 	async refresh() {
 		if (!this.client || !this.scope) return;
@@ -18790,7 +18808,7 @@ var to = class extends S {
 				"conflict",
 				"busy",
 				"not_ready"
-			].includes(D(t)) && (this.pending = void 0), this.fail(t);
+			].includes(O(t)) && (this.pending = void 0), this.fail(t);
 		} finally {
 			e === this.generation && (this.working = !1, this.requestUpdate());
 		}
@@ -18838,7 +18856,7 @@ var to = class extends S {
       <p role="status">
         ${e.active ? "Syncing…" : "Last successful sync: " + (e.last_success ? new Date(e.last_success).toLocaleString() : "Not yet")}
         · Pending delete: ${e.quarantined} ·
-        ${V(e.uncertain, "unconfirmed write")}
+        ${H(e.uncertain, "unconfirmed write")}
       </p>
       ${e.quarantined ? _`<p class="muted">Replaced and unmatched events remain visible until two unchanged scans at least ten minutes apart confirm cleanup. Changes restart this grace period. A forced sync keeps these safeguards.</p>` : b}
       ${Object.keys(e.counts).length ? _`<p class="muted">
@@ -18869,7 +18887,7 @@ var to = class extends S {
       <dialog
         id="maintenance-review"
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
         aria-labelledby="maintenance-review-title"
       >
@@ -18877,7 +18895,7 @@ var to = class extends S {
           <h2 id="maintenance-review-title">
             Review unconfirmed calendar writes
           </h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
         <p>
           Inspect the assigned calendar first. A write may already have
@@ -18910,7 +18928,7 @@ var to = class extends S {
       <dialog
         id="maintenance-run"
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
         aria-labelledby="maintenance-run-title"
       >
@@ -18918,11 +18936,11 @@ var to = class extends S {
           <h2 id="maintenance-run-title">
             Run Full Sync with pending operations?
           </h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
         <p>
           Pending delete: ${e.quarantined} ·
-          ${V(e.uncertain, "unconfirmed write")}
+          ${H(e.uncertain, "unconfirmed write")}
         </p>
         <p class="warning">
           A forced sync rechecks pending operations. It does not bypass the
@@ -18965,7 +18983,7 @@ var to = class extends S {
       </div>
       ${e ? _`<p role="status">
               ${e.finished ? "Export finished" : "Export in progress"} ·
-              ${V(e.total, "viewing")} ·
+              ${H(e.total, "viewing")} ·
               ${Object.entries(e.counts).map(([e, t]) => `${t} ${e}`).join(" · ")}
             </p>` : b}
       ${this.error ? _`<p role="alert" class="error">${this.error}</p>` : b}
@@ -18973,16 +18991,16 @@ var to = class extends S {
         class="database-dialog"
         aria-labelledby="calendar-export-title"
         aria-describedby="calendar-export-summary"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
       >
         <div class="card-head">
           <h2 id="calendar-export-title">Export Journal to calendar</h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
         <p id="calendar-export-summary">
           Create events for up to
-          ${V(this.status?.completed_viewings ?? 0, "completed viewing")}
+          ${H(this.status?.completed_viewings ?? 0, "completed viewing")}
           using the saved calendar and templates?
         </p>
         <p>
@@ -19022,7 +19040,7 @@ var to = class extends S {
     </section>`;
 	}
 };
-customElements.get("kaleidescape-calendar-export") || customElements.define("kaleidescape-calendar-export", to), C(), N(), B(), L(), mr();
+customElements.get("kaleidescape-calendar-export") || customElements.define("kaleidescape-calendar-export", to), C(), P(), V(), R(), mr();
 var no = [
 	[
 		"purchase_email",
@@ -19079,7 +19097,7 @@ var ao = class extends S {
 	}
 	static {
 		this.styles = [
-			I,
+			L,
 			pr,
 			l`
       .blueprint-table-wrap {
@@ -19205,10 +19223,10 @@ var ao = class extends S {
 		this.busy ? e?.preventDefault() : (this.reviewRequest++, this.review = void 0, this.renderRoot.querySelector("dialog")?.close(), this.opener?.focus(), this.opener = void 0, this.requestUpdate());
 	}
 	fail(e) {
-		D(e) === "unauthorized" ? (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
+		O(e) === "unauthorized" ? (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
-		}))) : this.error = O(e);
+		}))) : this.error = k(e);
 	}
 	async refresh() {
 		if (!this.client || !this.scope?.permissions.edit || this.checking) return;
@@ -19252,10 +19270,10 @@ var ao = class extends S {
 			};
 		} catch (e) {
 			if (!l()) return;
-			D(e) === "unauthorized" ? this.fail(e) : this.review = {
+			O(e) === "unauthorized" ? this.fail(e) : this.review = {
 				...this.review,
 				loading: !1,
-				error: O(e)
+				error: k(e)
 			};
 		}
 		this.requestUpdate();
@@ -19270,7 +19288,7 @@ var ao = class extends S {
 			this.message = `${e.label} blueprint ${e.mode === "update" ? "updated" : "installed"}. Open Home Assistant Blueprints to create or review its automations.`;
 		} catch (t) {
 			if (!i()) return;
-			D(t) === "already_exists" ? this.message = `${e.label} was installed while you were reviewing. Existing contents were preserved; check its refreshed status.` : this.fail(t);
+			O(t) === "already_exists" ? this.message = `${e.label} was installed while you were reviewing. Existing contents were preserved; check its refreshed status.` : this.fail(t);
 		} finally {
 			i() && (this.setBusy(!1), this.closeReview(), await this.refresh(), this.requestUpdate());
 		}
@@ -19280,7 +19298,7 @@ var ao = class extends S {
 		return _`<dialog
       class="blueprint-review"
       aria-labelledby="blueprint-review-title"
-      @click=${z}
+      @click=${B}
       @cancel=${(e) => {
 			this.busy && e.preventDefault();
 		}}
@@ -19291,7 +19309,7 @@ var ao = class extends S {
           ${e?.label} ·
           ${e?.mode === "history" ? "change log" : e?.mode === "install" ? "Install blueprint" : "Review update"}
         </h2>
-        ${R((e) => this.closeReview(e), this.busy)}
+        ${z((e) => this.closeReview(e), this.busy)}
       </div>
       <p>${no.find(([t]) => t === e?.kind)?.[3]}</p>
       <div class="review-versions">
@@ -19455,7 +19473,7 @@ var ao = class extends S {
     </section>` : b;
 	}
 };
-customElements.get("kaleidescape-automation-blueprints") || customElements.define("kaleidescape-automation-blueprints", ao), C(), N(), L(), B();
+customElements.get("kaleidescape-automation-blueprints") || customElements.define("kaleidescape-automation-blueprints", ao), C(), P(), R(), V();
 var oo = [
 	["rules", "Runtime rules and feature enablement"],
 	["browsing", "Personal browsing preferences · may include searches/names"],
@@ -19474,7 +19492,7 @@ var oo = [
 		};
 	}
 	static {
-		this.styles = I;
+		this.styles = L;
 	}
 	willUpdate(e) {
 		(e.has("client") || e.has("scope")) && this.reset();
@@ -19489,7 +19507,7 @@ var oo = [
 		e?.preventDefault(), this.reset(), this.requestUpdate();
 	}
 	fail(e) {
-		this.error = O(e), D(e) === "unauthorized" && (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
+		this.error = k(e), O(e) === "unauthorized" && (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
 		})));
@@ -19513,7 +19531,7 @@ var oo = [
 		let t = this.generation;
 		this.busy = !0, this.error = "", this.requestUpdate();
 		try {
-			e === "apply" && (this.request ||= mt(), this.pending = !0);
+			e === "apply" && (this.request ||= pt(), this.pending = !0);
 			let n = await this.client.settingsTransfer(this.scope, e, [...this.selected], this.artifact, this.request);
 			if (t !== this.generation) return;
 			if (e === "export") {
@@ -19543,12 +19561,12 @@ var oo = [
       ${this.notice ? _`<p class="notice" role="status">${this.notice}</p>` : b}
       <dialog
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         @cancel=${(e) => this.close(e)}
       >
         <div class="card-head">
           <h2>Export / import settings</h2>
-          ${R(() => this.close())}
+          ${z(() => this.close())}
         </div>
         <p>
           Choose the categories to transfer. Credentials are always excluded.
@@ -19622,7 +19640,7 @@ ${JSON.stringify(t, null, 2)}</pre>
 	}
 };
 // src/core/test-dashboard.ts
-customElements.get("kaleidescape-settings-transfer") || customElements.define("kaleidescape-settings-transfer", so), N();
+customElements.get("kaleidescape-settings-transfer") || customElements.define("kaleidescape-settings-transfer", so), P();
 function co(e) {
 	return Array.isArray(e) ? `[${e.map(co).join(",")}]` : e && typeof e == "object" ? `{${Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, t]) => `${JSON.stringify(e)}:${co(t)}`).join(",")}}` : JSON.stringify(e);
 }
@@ -19646,7 +19664,7 @@ var Q = class extends Error {}, lo = class {
 		try {
 			i = await this.client.haTestDashboardConfig(this.plan.url_path), t();
 		} catch (e) {
-			if (t(), D(e) !== "config_not_found") throw e;
+			if (t(), O(e) !== "config_not_found") throw e;
 		}
 		if (i) {
 			if (co(i) === co(this.plan.config)) return;
@@ -19658,7 +19676,7 @@ var Q = class extends Error {}, lo = class {
 		if (t(), co(a) !== co(this.plan.config)) throw new Q("The saved dashboard could not be verified. Inspect it before continuing.");
 	}
 };
-C(), N(), L(), B();
+C(), P(), R(), V();
 var uo = class extends S {
 	constructor(...e) {
 		super(...e), this.disabled = !1, this.name = "Kaleidescape test guide", this.request = "", this.generation = 0, this.busy = !1, this.pending = !1, this.complete = !1, this.error = "", this.bound = "";
@@ -19671,7 +19689,7 @@ var uo = class extends S {
 		};
 	}
 	static {
-		this.styles = I;
+		this.styles = L;
 	}
 	willUpdate(e) {
 		if (!e.has("client") && !e.has("scope")) return;
@@ -19702,7 +19720,7 @@ var uo = class extends S {
 		let t = this.generation, n = () => t === this.generation && this.isConnected;
 		this.busy = !0, this.error = "", this.signal(), this.requestUpdate();
 		try {
-			if (this.request ||= mt(), !this.plan) {
+			if (this.request ||= pt(), !this.plan) {
 				let e = await this.client.testDashboard(this.scope, this.request, this.name.trim());
 				if (!n()) return;
 				this.installer = new lo(this.client, e), this.plan = e;
@@ -19711,8 +19729,8 @@ var uo = class extends S {
 			this.complete = !0, this.pending = !1;
 		} catch (e) {
 			if (!n()) return;
-			let t = D(e), r = e?.message;
-			this.error = typeof r == "string" && (t.startsWith("dashboard_") || e instanceof Q) ? r : O(e), t === "unauthorized" && (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
+			let t = O(e), r = e?.message;
+			this.error = typeof r == "string" && (t.startsWith("dashboard_") || e instanceof Q) ? r : k(e), t === "unauthorized" && (this.reset(), this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			})));
@@ -19745,12 +19763,12 @@ var uo = class extends S {
       <dialog
         data-admin-dialog
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
       >
         <div class="card-head">
           <h2>Generate test dashboard</h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
         <p>
           Creates a separate HA-managed dashboard visible to household users,
@@ -19805,7 +19823,7 @@ var uo = class extends S {
       </dialog>` : b;
 	}
 };
-customElements.get("kaleidescape-test-dashboard") || customElements.define("kaleidescape-test-dashboard", uo), C(), N(), B(), L();
+customElements.get("kaleidescape-test-dashboard") || customElements.define("kaleidescape-test-dashboard", uo), C(), P(), V(), R();
 var fo = class extends S {
 	constructor(...e) {
 		super(...e), this.disabled = !1, this.working = !1, this.error = "", this.generation = 0, this.bound = "";
@@ -19818,7 +19836,7 @@ var fo = class extends S {
 		};
 	}
 	static {
-		this.styles = I;
+		this.styles = L;
 	}
 	willUpdate(e) {
 		if (!e.has("scope") && !e.has("client")) return;
@@ -19838,10 +19856,10 @@ var fo = class extends S {
 		e?.preventDefault(), this.clear(), this.requestUpdate();
 	}
 	fail(e) {
-		D(e) === "unauthorized" ? (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
+		O(e) === "unauthorized" ? (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
-		}))) : this.error = O(e), this.requestUpdate();
+		}))) : this.error = k(e), this.requestUpdate();
 	}
 	async open() {
 		if (!this.client || !this.scope || this.disabled || this.working) return;
@@ -19880,7 +19898,7 @@ var fo = class extends S {
 				"backup_in_progress",
 				"library_disabled",
 				"repair_limit"
-			].includes(D(t)) && (this.pending = void 0, this.review = void 0), this.fail(t);
+			].includes(O(t)) && (this.pending = void 0, this.review = void 0), this.fail(t);
 		} finally {
 			e === this.generation && (this.working = !1, this.requestUpdate());
 		}
@@ -19901,19 +19919,19 @@ var fo = class extends S {
       >
         ${this.working ? "Checking…" : "Repair Journal Library metadata"}
       </button>
-      ${this.result ? _`<p role="status">Updated ${V(this.result.updated_count, "entry", "entries")} · ${this.result.unmatched_count} unmatched · ${this.result.active_count} active and skipped.</p>` : b}
+      ${this.result ? _`<p role="status">Updated ${H(this.result.updated_count, "entry", "entries")} · ${this.result.unmatched_count} unmatched · ${this.result.active_count} active and skipped.</p>` : b}
       ${this.error ? _`<p role="alert" class="error">${this.error}</p>` : b}
       <dialog
         class="database-dialog"
         aria-labelledby="metadata-repair-title"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
       >
         <div class="card-head">
           <h2 id="metadata-repair-title">Repair Journal Library metadata</h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
-        ${e ? _`<p>${V(e.updated_count, "entry", "entries")} with missing details can be updated. ${e.unchanged_count} already up to date · ${e.unmatched_count} unmatched · ${e.active_count} active and skipped.</p>` : b}
+        ${e ? _`<p>${H(e.updated_count, "entry", "entries")} with missing details can be updated. ${e.unchanged_count} already up to date · ${e.unmatched_count} unmatched · ${e.active_count} active and skipped.</p>` : b}
         <p>
           Matches use version identifiers in the configured Library, including
           recognized playback handles. Movie names are never guessed. Existing
@@ -19951,7 +19969,7 @@ var fo = class extends S {
     </section>`;
 	}
 };
-customElements.get("kaleidescape-metadata-repair") || customElements.define("kaleidescape-metadata-repair", fo), C(), N(), L(), B(), nr();
+customElements.get("kaleidescape-metadata-repair") || customElements.define("kaleidescape-metadata-repair", fo), C(), P(), R(), V(), nr();
 var po = [
 	[
 		"calendar",
@@ -19984,7 +20002,10 @@ var po = [
 		};
 	}
 	static {
-		this.styles = [I, l`
+		this.styles = [L, l`
+      :host([external-controls]) .launch {
+        display: none;
+      }
       :host {
         display: inline-block;
       }
@@ -20013,7 +20034,7 @@ var po = [
 		this.review = void 0, this.error = "", this.notice = "", this.requestUpdate(), await this.updateComplete, this.renderRoot.querySelector("dialog")?.showModal();
 	}
 	report(e) {
-		this.error = D(e) === "conflict" ? "The database changed. Review cleanup again." : O(e), D(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+		this.error = O(e) === "conflict" ? "The database changed. Review cleanup again." : k(e), O(e) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
 		}));
@@ -20072,7 +20093,7 @@ var po = [
       >
         <div class="card-head">
           <h2 id="cleanup-heading">Database cleanup</h2>
-          ${R(() => this.renderRoot.querySelector("dialog")?.close(), this.busy)}
+          ${z(() => this.renderRoot.querySelector("dialog")?.close(), this.busy)}
         </div>
         ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
         ${this.review ? _` <p>Review the proposed cleanup:</p>
@@ -20179,7 +20200,7 @@ var po = [
       </dialog>`;
 	}
 };
-customElements.get("kaleidescape-database-cleanup") || customElements.define("kaleidescape-database-cleanup", mo), C(), N(), L(), mr(), nr(), Xt();
+customElements.get("kaleidescape-database-cleanup") || customElements.define("kaleidescape-database-cleanup", mo), C(), P(), R(), mr(), nr(), Yt();
 var ho = class extends S {
 	constructor(...e) {
 		super(...e), this.draft = {}, this.disabled = !1, this.actionsDisabled = !1, this.credentialConfigured = !1, this.generation = 0, this.bound = "", this.error = "", this.loading = !1;
@@ -20195,7 +20216,7 @@ var ho = class extends S {
 		};
 	}
 	static {
-		this.styles = [I, pr];
+		this.styles = [L, pr];
 	}
 	willUpdate(e) {
 		if (e.has("client") || e.has("scope")) {
@@ -20223,7 +20244,7 @@ var ho = class extends S {
 			if (n !== this.generation) return;
 			this.status = r, this.error = "", r.running && (this.timer = setTimeout(() => void this.refresh(), 2e3));
 		} catch (e) {
-			n === this.generation && (this.error = O(e));
+			n === this.generation && (this.error = k(e));
 		} finally {
 			n === this.generation && (this.loading = !1, this.requestUpdate());
 		}
@@ -20432,7 +20453,7 @@ var ho = class extends S {
             Check metadata status
           </button>
         </div>
-        ${this.status ? _`<p role="status">${this.status.running ? "Syncing" : "Idle"} · ${this.status.processed} of ${V(this.status.total, "movie")} · ${V(this.status.updated, "provider update")} · ${V(this.status.skipped, "skipped attempt")}${this.status.error ? ` · ${this.status.error}` : ""}</p>` : b}
+        ${this.status ? _`<p role="status">${this.status.running ? "Syncing" : "Idle"} · ${this.status.processed} of ${H(this.status.total, "movie")} · ${H(this.status.updated, "provider update")} · ${H(this.status.skipped, "skipped attempt")}${this.status.error ? ` · ${this.status.error}` : ""}</p>` : b}
         ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
         <details class="setting-help">
           <summary>When is metadata refreshed?</summary>
@@ -20445,7 +20466,7 @@ var ho = class extends S {
         </details>
         <details class="setting-help">
           <summary>Metadata credits</summary>
-          ${Yt()}
+          ${Jt()}
           <p>
             Kaleidescape Store metadata and Rotten Tomatoes scores remain
             attributed to their source. TMDB votes are a separate audience
@@ -20456,8 +20477,86 @@ var ho = class extends S {
     </section>` : b;
 	}
 };
-customElements.get("kaleidescape-enrichment-settings") || customElements.define("kaleidescape-enrichment-settings", ho), C(), N(), L(), mr(), nr(), G(), st(), jr(), Er();
-var go = {
+customElements.get("kaleidescape-enrichment-settings") || customElements.define("kaleidescape-enrichment-settings", ho), C(), D(), Yn(), T();
+var go = [
+	dt,
+	Jn,
+	l`
+    :host {
+      display: block;
+      height: 100%;
+      min-height: 0;
+    }
+    .fullscreen-admin {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      container-type: inline-size;
+      background: #0d151d;
+      --primary-background-color: #0d151d;
+    }
+    .library-topbar {
+      position: relative;
+      z-index: 20;
+      flex: none;
+    }
+    .admin-body {
+      /* Anchor absolute field descriptions inside the scrolling Settings body. */
+      position: relative;
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .menu-popover button {
+      width: 100%;
+    }
+    .toolbar-disclosure .menu-popover {
+      min-width: min(220px, 90cqi);
+    }
+    ::slotted(.mode-control) {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0;
+      padding: 6px;
+      border-top: 1px solid var(--line);
+    }
+  `
+];
+function _o(e, t, n, r, i, a, o, s) {
+	let c = n === "database" ? "Database" : "Settings", l = n + "-more";
+	return _`<div class="library-topbar" role="toolbar" aria-label=${c}>
+    ${lt(e, t, n, {
+		admin: !!r?.permissions.edit,
+		library: !!r?.library_enabled,
+		locked: a,
+		sidebar: i
+	})}
+    <h1>${c}</h1>
+    <div class="library-context-actions">
+      ${o ?? b}
+      <div class="toolbar-disclosure">
+        <button
+          type="button"
+          class="toolbar-button"
+          aria-label=${"More " + c + " options"}
+          title="More options"
+          aria-controls=${l}
+          aria-expanded=${t.open === l}
+          @click=${() => t.toggle(l)}
+        >
+          ${w("more")}
+        </button>
+        <div id=${l} class="menu-popover" ?hidden=${t.open !== l}>
+          ${s ?? b}<slot name="view-mode"></slot>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+C(), P(), R(), mr(), nr(), G(), st(), jr(), Er(), D();
+var vo = {
 	invalid_calendar_full_sync: "Use an age window of 1–12 whole months.",
 	calendar_dedicated_required: "Acknowledge that Full Sync uses a separate calendar and deletes unmatched events.",
 	calendar_full_sync_unsupported: "Full Sync requires a calendar with event creation and deletion support.",
@@ -20472,38 +20571,41 @@ var go = {
 	invalid_control_options: "Use a private LAN control hostname/IP and a valid player serial number.",
 	invalid_library_host: "Enter a hostname or private LAN HTTP(S) origin without a path, credentials, or query.",
 	invalid_library_options: "Choose a purchase window of 0–520 weeks and an artwork cache limit of 32–4096 MiB."
-}, _o = class extends S {
+}, yo = class extends S {
 	constructor(...e) {
 		super(...e), this.tab = "general", this.search = "", this.automationBusy = !1, this.generation = 0, this.draft = {}, this.initial = {}, this.collectionChoices = [], this.hiddenCollections = [], this.savedHiddenCollections = [], this.savingCollections = !1, this.aboutError = "", this.aboutLoading = !1, this.purchaseLoading = !1, this.purchaseError = "", this.sharedReady = !1, this.sharedError = "", this.customCollection = "", this.loading = !1, this.saving = !1, this.uncertain = !1, this.dashboardBusy = !1, this.error = "", this.bound = "", this.locationChanged = () => {
 			let e = new URL(location.href);
 			if (e.searchParams.get("companion_page") !== "settings") return;
 			let t = e.searchParams.get("companion_settings") ?? "general";
 			Ga.some(([e]) => e === t) && this.selectTab(t, !0);
-		};
+		}, this.sidebarAvailable = !1, this.navigationLocked = !1, this.menus = new ut(this);
 	}
 	static {
 		this.properties = {
 			client: { attribute: !1 },
 			scope: { attribute: !1 },
-			navigationUser: { attribute: !1 }
+			navigationUser: { attribute: !1 },
+			sidebarAvailable: { type: Boolean },
+			navigationLocked: { type: Boolean }
 		};
 	}
 	static {
 		this.styles = [
-			I,
+			L,
 			pr,
+			...go,
 			l`
       [hidden] {
         display: none !important;
       }
       .settings-page {
         max-width: 1240px;
-        padding: 0;
-        margin: 22px auto 0;
+        padding: 0 clamp(12px, 3vw, 36px) 24px;
+        margin: 0 auto;
       }
       .settings-top {
         position: sticky;
-        top: var(--companion-sticky-top, 0px);
+        top: 0;
         z-index: 15;
         background: var(--primary-background-color, #f5f7f6);
         border-bottom: 1px solid var(--line);
@@ -20511,13 +20613,16 @@ var go = {
         justify-content: space-between;
         gap: 20px;
         align-items: center;
-        padding: 16px 0;
-        margin-bottom: 26px;
+        padding: 8px 0;
+        margin-bottom: 16px;
       }
       .settings-top h2 {
         font-size: 30px;
         margin: 4px 0 5px;
         letter-spacing: -0.04em;
+      }
+      .settings-top[data-dirty="true"] {
+        border-bottom-color: var(--accent);
       }
       .save-status {
         color: var(--muted);
@@ -20532,7 +20637,7 @@ var go = {
       }
       .settings-sidebar {
         position: sticky;
-        top: calc(var(--companion-sticky-top, 0px) + 132px);
+        top: 70px;
         min-width: 0;
       }
       .settings-search {
@@ -20760,7 +20865,7 @@ var go = {
 		clearTimeout(this.aboutTimer), this.aboutSensors = void 0, this.aboutError = "", this.aboutLoading = !1, this.search = "", this.sharedPreferences?.dispose(), this.sharedPreferences = void 0, this.hiddenCollections = [], this.savedHiddenCollections = [], this.savingCollections = !1, this.libraryInfo = void 0, this.purchaseTotals = void 0, this.purchaseLoading = !1, this.purchaseError = "", this.sharedReady = !1, this.sharedError = "", this.generation++, this.flow?.flow_id && this.boundClient && this.boundScope && this.boundClient.settings(this.boundScope, "cancel", { flow_id: this.flow.flow_id }).catch(() => {});
 	}
 	fail(e) {
-		this.error = O(e), D(e) === "unauthorized" && (this.sharedPreferences?.dispose(), this.sharedPreferences = void 0, this.sharedReady = !1, this.hiddenCollections = [], this.savedHiddenCollections = [], this.libraryInfo = void 0, this.purchaseTotals = void 0, this.flow = void 0, this.draft = {}, this.initial = {}, this.dispatchEvent(new CustomEvent("access-denied", {
+		this.error = k(e), O(e) === "unauthorized" && (this.sharedPreferences?.dispose(), this.sharedPreferences = void 0, this.sharedReady = !1, this.hiddenCollections = [], this.savedHiddenCollections = [], this.libraryInfo = void 0, this.purchaseTotals = void 0, this.flow = void 0, this.draft = {}, this.initial = {}, this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
 		}))), this.requestUpdate();
@@ -20775,7 +20880,7 @@ var go = {
 				return;
 			}
 			this.flow = r, this.draft = Object.fromEntries((r.fields ?? []).map((e) => [e.name, Ya.has(e.name) ? !!e.default : String(e.default ?? "")])), this.initial = { ...this.draft }, this.sharedPreferences = new Y(e, t, !0, (e) => {
-				n === this.generation && (e && D(e) === "unauthorized" ? this.fail(e) : (this.sharedError = e ? O(e) : "", this.requestUpdate()));
+				n === this.generation && (e && O(e) === "unauthorized" ? this.fail(e) : (this.sharedError = e ? k(e) : "", this.requestUpdate()));
 			});
 			let i = await this.sharedPreferences.load();
 			if (n !== this.generation) return;
@@ -20829,14 +20934,14 @@ var go = {
 					"duplicate_entities",
 					"invalid_rules"
 				].includes(t) ? "journal" : void 0;
-				n && this.selectTab(n), this.error = Object.values(e.errors ?? {}).map((e) => go[e] ?? "Check the settings and try again.").join(" ");
+				n && this.selectTab(n), this.error = Object.values(e.errors ?? {}).map((e) => vo[e] ?? "Check the settings and try again.").join(" ");
 			} else this.error = "The settings flow ended. Reload settings to continue.";
 		} catch (e) {
 			t === this.generation && (this.fail(e), this.uncertain = ![
 				"unauthorized",
 				"invalid_request",
 				"conflict"
-			].includes(D(e)));
+			].includes(O(e)));
 		} finally {
 			t === this.generation && (this.saving = !1, this.busy(), this.requestUpdate());
 		}
@@ -21301,7 +21406,7 @@ var go = {
           @dashboard-busy=${(e) => {
 			this.dashboardBusy !== e.detail && (this.dashboardBusy = e.detail, this.busy(), this.requestUpdate());
 		}}
-          @access-denied=${() => this.fail(new A("unauthorized"))}
+          @access-denied=${() => this.fail(new j("unauthorized"))}
         ></kaleidescape-test-dashboard>
       </div>
       <div class="settings-card">
@@ -21322,7 +21427,7 @@ var go = {
 			let t = await this.client.libraryPurchaseTotals(this.scope);
 			e === this.generation && (this.purchaseTotals = t);
 		} catch (t) {
-			e === this.generation && (this.purchaseError = O(t), D(t) === "unauthorized" && this.fail(t));
+			e === this.generation && (this.purchaseError = k(t), O(t) === "unauthorized" && this.fail(t));
 		} finally {
 			e === this.generation && (this.purchaseLoading = !1, this.requestUpdate());
 		}
@@ -21365,19 +21470,19 @@ var go = {
                         <dd>${e.missing_information_titles}</dd>`}
               </dl>
               <p class="muted">
-                ${V(e.purchase_count, "purchase entry", "purchase entries")}
+                ${H(e.purchase_count, "purchase entry", "purchase entries")}
                 included in these totals. Entries are linked purchase records or
                 manually priced Library versions. Titles without a purchase
                 entry are excluded. The Library missing-information filter also
                 checks purchase dates. Savings use entries with both prices in
                 the same currency.
               </p>
-              ${e.missing_purchase_prices || e.missing_retail_prices ? _`<p class="muted">${V(e.missing_purchase_prices, "missing paid price")} · ${V(e.missing_retail_prices, "missing retail price")}.</p>` : b}
-              ${e.missing_price_entries ? _`<p class="muted">${V(e.missing_price_entries, "purchase entry", "purchase entries")} excluded from savings because a paid or retail price is missing.</p>` : b}
-              ${e.currency_mismatch_entries ? _`<p class="muted">${V(e.currency_mismatch_entries, "purchase entry", "purchase entries")} excluded from savings because the paid and retail prices use different currencies. The Currency mismatch filter shows available Library titles.</p>` : b}
-              ${e.unpaired_prices && e.missing_price_entries === void 0 ? _`<p class="muted">${V(e.unpaired_prices, "purchase entry", "purchase entries")} excluded from savings because prices are missing or use different currencies.</p>` : b}
-              ${e.missing_order_ids ? _`<p class="muted">${V(e.missing_order_ids, "purchase entry", "purchase entries")} without an order ID; not included in the transaction count.</p>` : b}
-              ${e.duplicate_purchases ? _`<p class="muted">${V(e.duplicate_purchases, "duplicate purchase record")} counted only once.</p>` : b}` : b}
+              ${e.missing_purchase_prices || e.missing_retail_prices ? _`<p class="muted">${H(e.missing_purchase_prices, "missing paid price")} · ${H(e.missing_retail_prices, "missing retail price")}.</p>` : b}
+              ${e.missing_price_entries ? _`<p class="muted">${H(e.missing_price_entries, "purchase entry", "purchase entries")} excluded from savings because a paid or retail price is missing.</p>` : b}
+              ${e.currency_mismatch_entries ? _`<p class="muted">${H(e.currency_mismatch_entries, "purchase entry", "purchase entries")} excluded from savings because the paid and retail prices use different currencies. The Currency mismatch filter shows available Library titles.</p>` : b}
+              ${e.unpaired_prices && e.missing_price_entries === void 0 ? _`<p class="muted">${H(e.unpaired_prices, "purchase entry", "purchase entries")} excluded from savings because prices are missing or use different currencies.</p>` : b}
+              ${e.missing_order_ids ? _`<p class="muted">${H(e.missing_order_ids, "purchase entry", "purchase entries")} without an order ID; not included in the transaction count.</p>` : b}
+              ${e.duplicate_purchases ? _`<p class="muted">${H(e.duplicate_purchases, "duplicate purchase record")} counted only once.</p>` : b}` : b}
     </details>`;
 	}
 	async loadAboutSensors() {
@@ -21390,7 +21495,7 @@ var go = {
 			this.aboutSensors = r, this.aboutError = "";
 		} catch (e) {
 			if (n !== this.generation || this.tab !== "about") return;
-			D(e) === "unauthorized" ? this.fail(e) : this.aboutError = "Sensor states are unavailable. Try refreshing.";
+			O(e) === "unauthorized" ? this.fail(e) : this.aboutError = "Sensor states are unavailable. Try refreshing.";
 		} finally {
 			n === this.generation && (this.aboutLoading = !1, this.tab === "about" && (this.aboutTimer = setTimeout(() => void this.loadAboutSensors(), 3e4)), this.requestUpdate());
 		}
@@ -21413,10 +21518,10 @@ var go = {
       ${this.scope?.library_enabled ? _`<div class="settings-card">
                 ${this.heading("Library details", "Information from the last Library scan.", "Read only")}
                 ${this.libraryInfo ? _`<p>
-                          ${V(this.libraryInfo.group_count, "movie")} ·
-                          ${V(this.libraryInfo.title_count, "individual version")}
+                          ${H(this.libraryInfo.group_count, "movie")} ·
+                          ${H(this.libraryInfo.title_count, "individual version")}
                           ·
-                          ${V(this.libraryInfo.collection_count, "collection")}.
+                          ${H(this.libraryInfo.collection_count, "collection")}.
                         </p>
                         <p>
                           Catalog synced:
@@ -21545,155 +21650,171 @@ var go = {
 			case "about": return this.renderAbout();
 		}
 	}
+	focusNavigation() {
+		this.renderRoot.querySelector("#app-menu-button")?.focus({ preventScroll: !0 });
+	}
 	render() {
 		let e = this.dirtyKeys, t = this.flow?.type === "form" && !!this.scope?.permissions.edit, n = Qa(this.search);
-		return _`<section class="settings-page" aria-labelledby="settings-title">
-      <div class="settings-top">
-        <div>
-          <span class="eyebrow">Your household, your way</span>
-          <h2 id="settings-title">Settings</h2>
-          <p class="save-status" role="status">
-            ${this.loading ? "Loading settings…" : this.saving ? "Saving configuration…" : this.uncertain ? "Save result unconfirmed" : e.length ? `${e.length} unsaved ${e.length === 1 ? "setting" : "settings"} · save to apply` : "No unsaved configuration changes"}
-          </p>
-        </div>
-        <div class="actions">
-          <button
-            type="button"
-            ?disabled=${this.saving || this.savingCollections || this.loading || this.automationBusy || this.dashboardBusy || !e.length && !this.collectionsDirty && !this.uncertain}
-            @click=${this.reload}
+		return _`<div class="fullscreen-admin">
+      ${_o(this, this.menus, "settings", this.scope, this.sidebarAvailable, this.navigationLocked)}
+      <div class="admin-body">
+        <section class="settings-page" aria-label="Settings configuration">
+          <div
+            class="settings-top"
+            data-dirty=${!!e.length || this.collectionsDirty}
           >
-            Cancel changes</button
-          ><button
-            type="button"
-            class="primary"
-            @click=${this.submitForm}
-            ?disabled=${!t || this.blocked || this.loading || this.dashboardBusy || this.automationBusy || this.savingCollections || this.collectionsDirty || !e.length}
-          >
-            ${this.saving ? "Saving…" : "Save settings"}
-          </button>
-        </div>
-      </div>
-      ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
-      ${this.collectionsDirty ? _`<p class="settings-note" role="status">Save or discard Collection visibility changes before saving other settings.</p>` : b}
-      ${this.uncertain ? _`<p class="warning">The save result is unconfirmed. Reload settings to inspect the saved values before making another change.</p>` : b}
-      ${t ? _`<div class="settings-layout">
-              <aside class="settings-sidebar">
-                <label class="setting-field settings-search"
-                  >Find a setting<input
-                    type="search"
-                    placeholder="Search settings…"
-                    maxlength="120"
-                    .value=${this.search}
-                    @input=${(e) => {
+            <div>
+              <p class="save-status" role="status">
+                ${this.loading ? "Loading settings…" : this.saving ? "Saving configuration…" : this.uncertain ? "Save result unconfirmed" : e.length ? `${e.length} unsaved ${e.length === 1 ? "setting" : "settings"} · save to apply` : "No unsaved configuration changes"}
+              </p>
+            </div>
+            <div class="actions">
+              <button
+                type="button"
+                ?disabled=${this.saving || this.savingCollections || this.loading || this.automationBusy || this.dashboardBusy || !e.length && !this.collectionsDirty && !this.uncertain}
+                @click=${this.reload}
+              >
+                Cancel changes</button
+              ><button
+                type="button"
+                class="primary"
+                @click=${this.submitForm}
+                ?disabled=${!t || this.blocked || this.loading || this.dashboardBusy || this.automationBusy || this.savingCollections || this.collectionsDirty || !e.length}
+              >
+                ${this.saving ? "Saving…" : "Save settings"}
+              </button>
+            </div>
+          </div>
+          ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
+          ${this.collectionsDirty ? _`<p class="settings-note" role="status">Save or discard Collection visibility changes before saving other settings.</p>` : b}
+          ${this.uncertain ? _`<p class="warning">The save result is unconfirmed. Reload settings to inspect the saved values before making another change.</p>` : b}
+          ${t ? _`<div class="settings-layout">
+                  <aside class="settings-sidebar">
+                    <label class="setting-field settings-search"
+                      >Find a setting<input
+                        type="search"
+                        placeholder="Search settings…"
+                        maxlength="120"
+                        .value=${this.search}
+                        @input=${(e) => {
 			this.search = e.target.value, this.requestUpdate();
 		}}
-                    @keydown=${(e) => {
+                        @keydown=${(e) => {
 			e.key === "Escape" && (this.search = "", this.requestUpdate());
 		}}
-                /></label>
-                <nav
-                  class="settings-tabs"
-                  role="tablist"
-                  aria-orientation="vertical"
-                  aria-label="Settings categories"
-                >
-                  ${Ga.map(([t, n]) => _`<button
-                        type="button"
-                        role="tab"
-                        id=${`settings-tab-${t}`}
-                        aria-controls=${`settings-${t}`}
-                        aria-selected=${this.tab === t}
-                        tabindex=${this.tab === t ? 0 : -1}
-                        class=${e.some((e) => Xa.find((t) => t.key === e)?.section === t) ? "has-changes" : ""}
-                        @click=${() => {
+                    /></label>
+                    <nav
+                      class="settings-tabs"
+                      role="tablist"
+                      aria-orientation="vertical"
+                      aria-label="Settings categories"
+                    >
+                      ${Ga.map(([t, n]) => _`<button
+                            type="button"
+                            role="tab"
+                            id=${`settings-tab-${t}`}
+                            aria-controls=${`settings-${t}`}
+                            aria-selected=${this.tab === t}
+                            tabindex=${this.tab === t ? 0 : -1}
+                            class=${e.some((e) => Xa.find((t) => t.key === e)?.section === t) ? "has-changes" : ""}
+                            @click=${() => {
 			this.search = "", this.selectTab(t);
 		}}
-                        @keydown=${(e) => this.tabKey(e, t)}
-                      >
-                        ${n}
-                      </button>`)}
-                </nav>
-                <label class="setting-field mobile-category"
-                  >Settings category<select
-                    .value=${this.tab}
-                    @change=${(e) => {
+                            @keydown=${(e) => this.tabKey(e, t)}
+                          >
+                            ${n}
+                          </button>`)}
+                    </nav>
+                    <label class="setting-field mobile-category"
+                      >Settings category<select
+                        .value=${this.tab}
+                        @change=${(e) => {
 			this.search = "", this.selectTab(e.target.value);
 		}}
-                  >
-                    ${Ga.map(([e, t]) => _`<option value=${e} ?selected=${this.tab === e}>${t}</option>`)}
-                  </select></label
-                >
-                <p class="settings-legend">
-                  Configuration changes apply together when you save. Sections
-                  marked “saves immediately” do not need Save settings.
-                </p>
-              </aside>
-              <div class="settings-content">
-                ${this.search.trim() ? _`<section
-                        class="settings-card search-results"
-                        aria-label="Settings search results"
                       >
-                        <h3>Search results</h3>
-                        <p role="status">
-                          ${n.length}
-                          ${n.length === 1 ? "setting" : "settings"} found
-                        </p>
-                        ${n.length ? _`<ul>
-                                ${n.map((e) => _`<li>
-                                      <button
-                                        type="button"
-                                        @click=${() => this.findSetting(e)}
-                                      >
-                                        <span
-                                          ><strong>${e.label}</strong
-                                          ><small>${e.hint}</small></span
-                                        ><span class="scope-tag"
-                                          >${Ga.find(([t]) => t === e.section)?.[1]}</span
-                                        >
-                                      </button>
-                                    </li>`)}
-                              </ul>` : _`<p>
-                                Try a feature such as journaling, artwork,
-                                receipts or calendar.
-                              </p>`}<button
-                          type="button"
-                          class="link"
-                          @click=${() => {
+                        ${Ga.map(([e, t]) => _`<option value=${e} ?selected=${this.tab === e}>${t}</option>`)}
+                      </select></label
+                    >
+                    <p class="settings-legend">
+                      Configuration changes apply together when you save.
+                      Sections marked “saves immediately” do not need Save
+                      settings.
+                    </p>
+                  </aside>
+                  <div class="settings-content">
+                    ${this.search.trim() ? _`<section
+                            class="settings-card search-results"
+                            aria-label="Settings search results"
+                          >
+                            <h3>Search results</h3>
+                            <p role="status">
+                              ${n.length}
+                              ${n.length === 1 ? "setting" : "settings"}
+                              found
+                            </p>
+                            ${n.length ? _`<ul>
+                                    ${n.map((e) => _`<li>
+                                          <button
+                                            type="button"
+                                            @click=${() => this.findSetting(e)}
+                                          >
+                                            <span
+                                              ><strong>${e.label}</strong
+                                              ><small
+                                                >${e.hint}</small
+                                              ></span
+                                            ><span class="scope-tag"
+                                              >${Ga.find(([t]) => t === e.section)?.[1]}</span
+                                            >
+                                          </button>
+                                        </li>`)}
+                                  </ul>` : _`<p>
+                                    Try a feature such as journaling, artwork,
+                                    receipts or calendar.
+                                  </p>`}<button
+                              type="button"
+                              class="link"
+                              @click=${() => {
 			this.search = "", this.requestUpdate();
 		}}
-                        >
-                          Clear search
-                        </button>
-                      </section>` : b}
-                <form
-                  id="companion-settings-form"
-                  novalidate
-                  @submit=${this.save}
-                  @input=${() => this.requestUpdate()}
-                  @change=${() => this.requestUpdate()}
-                  ?hidden=${!!this.search.trim()}
-                >
-                  <fieldset class="settings-fieldset" ?disabled=${this.blocked}>
-                    ${Ga.map(([e, , t, n]) => _`<section
-                          role="tabpanel"
-                          id=${`settings-${e}`}
-                          aria-labelledby=${`settings-tab-${e}`}
-                          data-settings-tab=${e}
-                          ?hidden=${this.tab !== e}
-                        >
-                          <div class="category-heading">
-                            <h2 tabindex="-1">${t}</h2>
-                            <p>${n}</p>
-                          </div>
-                          ${this.sectionContent(e)}
-                        </section>`)}
-                  </fieldset>
-                </form>
-              </div>
-            </div>` : this.loading ? _`<p class="settings-note" role="status">
-                Loading your configuration and preferences…
-              </p>` : b}
-    </section>`;
+                            >
+                              Clear search
+                            </button>
+                          </section>` : b}
+                    <form
+                      id="companion-settings-form"
+                      novalidate
+                      @submit=${this.save}
+                      @input=${() => this.requestUpdate()}
+                      @change=${() => this.requestUpdate()}
+                      ?hidden=${!!this.search.trim()}
+                    >
+                      <fieldset
+                        class="settings-fieldset"
+                        ?disabled=${this.blocked}
+                      >
+                        ${Ga.map(([e, , t, n]) => _`<section
+                              role="tabpanel"
+                              id=${`settings-${e}`}
+                              aria-labelledby=${`settings-tab-${e}`}
+                              data-settings-tab=${e}
+                              ?hidden=${this.tab !== e}
+                            >
+                              <div class="category-heading">
+                                <h2 tabindex="-1">${t}</h2>
+                                <p>${n}</p>
+                              </div>
+                              ${this.sectionContent(e)}
+                            </section>`)}
+                      </fieldset>
+                    </form>
+                  </div>
+                </div>` : this.loading ? _`<p class="settings-note" role="status">
+                    Loading your configuration and preferences…
+                  </p>` : b}
+        </section>
+      </div>
+    </div>`;
 	}
 	renderCollections() {
 		if (!this.sharedReady) return _`<p>
@@ -21775,8 +21896,69 @@ var go = {
 	}
 };
 // src/ui/database.styles.ts
-customElements.get("kaleidescape-settings") || customElements.define("kaleidescape-settings", _o), C();
-var vo = l`
+customElements.get("kaleidescape-settings") || customElements.define("kaleidescape-settings", yo), C();
+var bo = l`
+  .fullscreen-admin .database {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    background: transparent;
+  }
+  .database .entries-header,
+  .database .entries-footer {
+    position: relative;
+    border-radius: 0;
+    flex: none;
+    z-index: 2;
+  }
+  .database .entries-header {
+    z-index: 3;
+  }
+  .database .entries-layout {
+    height: auto;
+    min-height: 0;
+    flex: 1;
+  }
+  .database .database-filters[hidden] {
+    display: none;
+  }
+  .workspaces {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-block-end: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .workspaces button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--secondary-background-color);
+  }
+  .admin-tools {
+    display: grid;
+  }
+  .records-back {
+    display: none;
+  }
+  @container (max-width:700px) {
+    .database .entries-layout {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .database .entries-layout[data-selected="true"] .entries-list,
+    .database .entries-layout[data-selected="false"] .entries-detail {
+      display: none;
+    }
+    .records-back {
+      display: block;
+    }
+  }
   .database {
     overflow: visible;
     margin-top: 24px;
@@ -21881,9 +22063,6 @@ var vo = l`
   .database-references small {
     color: var(--muted);
   }
-  .database-options-button {
-    margin-left: 0;
-  }
   .database-filters select {
     width: auto;
     max-width: 250px;
@@ -21973,16 +22152,8 @@ var vo = l`
     .system-table-picker select {
       min-height: 44px;
     }
-    .database-options-button {
-      position: sticky;
-      right: 0;
-      margin-left: auto;
-      background: var(--surface);
-      z-index: 1;
-      box-shadow: -8px 0 8px var(--surface);
-    }
   }
-`, yo = {
+`, xo = {
 	viewings: "Journal viewing records, including watched time, status, and notes.",
 	sessions: "Individual playback sessions linked to Journal viewings, used to track pauses and resumes.",
 	library: "Cached movie versions and metadata synchronized from the Kaleidescape server.",
@@ -22009,8 +22180,8 @@ var vo = l`
 	purchase_repair_events: "Before-and-after evidence for reviewed purchase corrections and reversals.",
 	purchase_identity_barriers: "Reserved purchase identities that guard against replay and duplicate imports."
 };
-C(), N();
-var bo = class extends S {
+C(), P();
+var So = class extends S {
 	constructor(...e) {
 		super(...e), this.table = "viewings", this.value = "", this.fields = [], this.operators = [], this.disabled = !1, this.open = !1, this.active = 0, this.cursor = 0, this.message = "", this.invalid = !1, this.generation = 0;
 	}
@@ -22189,7 +22360,7 @@ var bo = class extends S {
 				await this.client?.validateDatabaseQuery(this.scope, this.table, this.value), e === this.generation && (this.message = "", this.invalid = !1);
 			} catch (t) {
 				if (e !== this.generation) return;
-				this.invalid = !0, this.message = D(t) === "query_syntax" && typeof t.message == "string" ? t.message : O(t), D(t) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+				this.invalid = !0, this.message = O(t) === "query_syntax" && typeof t.message == "string" ? t.message : k(t), O(t) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 					bubbles: !0,
 					composed: !0
 				}));
@@ -22274,8 +22445,8 @@ var bo = class extends S {
       </details>`;
 	}
 };
-customElements.get("kaleidescape-database-search") || customElements.define("kaleidescape-database-search", bo), C(), N(), L();
-var xo = class extends S {
+customElements.get("kaleidescape-database-search") || customElements.define("kaleidescape-database-search", So), C(), P(), R();
+var Co = class extends S {
 	constructor(...e) {
 		super(...e), this.disabled = !1, this.bound = "", this.request = 0, this.query = "", this.items = [], this.active = -1, this.loading = !1, this.more = !1, this.error = "";
 	}
@@ -22290,7 +22461,7 @@ var xo = class extends S {
 		};
 	}
 	static {
-		this.styles = [I, l`
+		this.styles = [L, l`
       :host {
         display: block;
         border: 1px solid var(--line);
@@ -22370,7 +22541,7 @@ var xo = class extends S {
 			this.items = t.items, this.more = t.has_more;
 		} catch (t) {
 			if (e !== this.request || !this.isConnected) return;
-			this.error = O(t), D(t) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
+			this.error = k(t), O(t) === "unauthorized" && this.dispatchEvent(new CustomEvent("access-denied", {
 				bubbles: !0,
 				composed: !0
 			}));
@@ -22442,7 +22613,7 @@ var xo = class extends S {
                 <span
                   >${e.title} · ${e.year ?? "Year unknown"}<small
                     >${e.directors.join(", ") || "Director unknown"} ·
-                    ${V(e.version_count, "version")} · Source
+                    ${H(e.version_count, "version")} · Source
                     ${e.source_hint}</small
                   ></span
                 >
@@ -22460,10 +22631,10 @@ var xo = class extends S {
       </div>`;
 	}
 };
-customElements.get("kaleidescape-import-matcher") || customElements.define("kaleidescape-import-matcher", xo), C(), N(), L(), B(), F();
-var So = class extends S {
+customElements.get("kaleidescape-import-matcher") || customElements.define("kaleidescape-import-matcher", Co), C(), P(), R(), V(), I();
+var wo = class extends S {
 	constructor(...e) {
-		super(...e), this.disabled = !1, this.bound = "", this.generation = 0, this.selected = /* @__PURE__ */ new Set(), this.query = "", this.changesOnly = !1, this.page = 0, this.pageSize = 100, this.working = !1, this.error = "", this.notice = "", this.dialog = null, this.purchaseReview = !1, this.covers = new P();
+		super(...e), this.disabled = !1, this.bound = "", this.generation = 0, this.selected = /* @__PURE__ */ new Set(), this.query = "", this.changesOnly = !1, this.page = 0, this.pageSize = 100, this.working = !1, this.error = "", this.notice = "", this.dialog = null, this.purchaseReview = !1, this.covers = new F();
 	}
 	static {
 		this.properties = {
@@ -22473,7 +22644,10 @@ var So = class extends S {
 		};
 	}
 	static {
-		this.styles = [I, l`
+		this.styles = [L, l`
+      :host([external-controls]) .actions[aria-label="Import and export"] {
+        display: none;
+      }
       .database-dialog {
         width: min(1100px, calc(100% - 32px));
       }
@@ -22563,7 +22737,7 @@ var So = class extends S {
 		super.disconnectedCallback(), this.clear(), this.boundClient = void 0;
 	}
 	clear() {
-		this.generation++, this.covers.cache.dispose(), this.covers = new P(), this.controller?.abort(), this.controller = void 0, this.file = void 0, this.review = void 0, this.matching = void 0, this.selected.clear();
+		this.generation++, this.covers.cache.dispose(), this.covers = new F(), this.controller?.abort(), this.controller = void 0, this.file = void 0, this.review = void 0, this.matching = void 0, this.selected.clear();
 		let e = this.renderRoot.querySelector("input[type=\"file\"]");
 		e && (e.value = ""), this.pending = void 0, this.working = !1, this.hideDialog(), this.error = this.notice = "", this.busy();
 	}
@@ -22601,7 +22775,7 @@ var So = class extends S {
 			}));
 			let n = await this.client.reconcilePurchases(this.scope);
 			if (e !== this.generation) return;
-			this.review = "empty" in n ? void 0 : n, this.notice = `Automatically matched ${V(t.matched_count, "purchase")}. Ambiguous or conflicting purchases remain for review.`, this.page = 0;
+			this.review = "empty" in n ? void 0 : n, this.notice = `Automatically matched ${H(t.matched_count, "purchase")}. Ambiguous or conflicting purchases remain for review.`, this.page = 0;
 		} catch (t) {
 			e === this.generation && this.fail(t);
 		} finally {
@@ -22626,10 +22800,10 @@ var So = class extends S {
 		}));
 	}
 	fail(e) {
-		D(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
+		O(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
-		}))), this.error = O(e), this.requestUpdate();
+		}))), this.error = k(e), this.requestUpdate();
 	}
 	async exportData(e) {
 		if (!this.client || !this.scope || this.working || this.pending || this.disabled) return;
@@ -22673,7 +22847,7 @@ var So = class extends S {
 		try {
 			let t = await this.client.applyImport(this.pending);
 			if (e !== this.generation) return;
-			this.pending = void 0, this.review = void 0, this.matching = void 0, this.file = void 0, this.selected.clear(), this.notice = `Imported ${V(t.imported_count, "new entry", "new entries")}; filled missing data in ${t.updated_count}; left ${t.skipped_count} unchanged or unselected.`, this.hideDialog(), this.dispatchEvent(new CustomEvent("database-changed", {
+			this.pending = void 0, this.review = void 0, this.matching = void 0, this.file = void 0, this.selected.clear(), this.notice = `Imported ${H(t.imported_count, "new entry", "new entries")}; filled missing data in ${t.updated_count}; left ${t.skipped_count} unchanged or unselected.`, this.hideDialog(), this.dispatchEvent(new CustomEvent("database-changed", {
 				bubbles: !0,
 				composed: !0
 			}));
@@ -22685,7 +22859,7 @@ var So = class extends S {
 				"conflict",
 				"not_found",
 				"tracking_enabled"
-			].includes(D(t)) && (this.pending = void 0, this.review = void 0, this.matching = void 0, this.selected.clear()), this.fail(t);
+			].includes(O(t)) && (this.pending = void 0, this.review = void 0, this.matching = void 0, this.selected.clear()), this.fail(t);
 		} finally {
 			e === this.generation && (this.working = !1, this.busy(), this.requestUpdate());
 		}
@@ -22733,7 +22907,7 @@ var So = class extends S {
         ${t.counts.new} new · ${t.counts.merge} mergeable ·
         ${t.counts.unchanged} unchanged · ${t.counts.skip} skipped.
         ${this.selected.size} selected.
-        ${t.rows.some((e) => e.needs_match) ? _`${V(t.rows.filter((e) => e.needs_match).length, "purchase requiring review")} shown first.` : b}
+        ${t.rows.some((e) => e.needs_match) ? _`${H(t.rows.filter((e) => e.needs_match).length, "purchase requiring review")} shown first.` : b}
       </p>
       ${t.rows.some((e) => e.key.startsWith("purchases:")) ? _`<p class="muted">
               Purchase records can be saved without a Library match and linked
@@ -22999,7 +23173,7 @@ var So = class extends S {
       ${!this.dialog && this.notice ? _`<p class="notice" role="status">${this.notice}</p>` : b}
       <dialog
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         aria-labelledby="transfer-title"
         @cancel=${this.closeDialog}
       >
@@ -23007,7 +23181,7 @@ var So = class extends S {
           <h2 id="transfer-title">
             ${this.dialog === "export" ? "Export database" : this.purchaseReview ? "Reconcile purchases" : "Merge Import"}
           </h2>
-          ${R((e) => this.closeDialog(e))}
+          ${z((e) => this.closeDialog(e))}
         </div>
         ${this.error && this.dialog ? _`<p class="error" role="alert">${this.error}</p>` : b}
         ${this.dialog === "export" ? _`<p>
@@ -23018,28 +23192,553 @@ var So = class extends S {
                 downloads securely.
               </p> ` : this.dialog === "import" ? this.renderImport(e) : b}
         ${this.dialog === "export" || this.dialog === "import" && this.review ? _`<div class="actions dialog-footer">
-                ${this.dialog === "export" ? _`<button ?disabled=${e} @click=${() => this.exportData("json")}>Export JSON</button><button class="primary" ?disabled=${e} @click=${() => this.exportData("sqlite")}>Export SQLite</button>` : _`<button class="primary" ?disabled=${e || !!this.matching || !this.selected.size} @click=${this.importData}>Apply ${V(this.selected.size, "selected change")}</button>`}
+                ${this.dialog === "export" ? _`<button ?disabled=${e} @click=${() => this.exportData("json")}>Export JSON</button><button class="primary" ?disabled=${e} @click=${() => this.exportData("sqlite")}>Export SQLite</button>` : _`<button class="primary" ?disabled=${e || !!this.matching || !this.selected.size} @click=${this.importData}>Apply ${H(this.selected.size, "selected change")}</button>`}
               </div>` : b}
       </dialog>`;
 	}
 };
-customElements.get("kaleidescape-transfers") || customElements.define("kaleidescape-transfers", So), C(), N(), L(), B();
-var Co = [
+customElements.get("kaleidescape-transfers") || customElements.define("kaleidescape-transfers", wo), C(), P(), I(), hi(), R();
+var To = [
+	["review", "Needs review"],
+	["unmatched", "Awaiting Library"],
+	["linked", "Linked"]
+], Eo = {
+	confirm: "Confirmed",
+	associate: "Linked",
+	unlink: "Unlinked",
+	reject: "Rejected",
+	defer: "Deferred",
+	automatic: "Automatically linked",
+	correct: "Corrected",
+	reverse: "Reversed",
+	void: "Voided"
+}, Do = class extends S {
+	constructor(...e) {
+		super(...e), this.pageSize = 40, this.searchOpen = !1, this.covers = new F(), this.status = "review", this.query = "", this.draft = "", this.origin = "", this.targetQuery = "", this.request = 0, this.searchRequest = 0, this.bound = "", this.loading = !1, this.searching = !1, this.busy = !1, this.error = "";
+	}
+	static {
+		this.properties = {
+			client: { attribute: !1 },
+			scope: { attribute: !1 },
+			purchaseId: { attribute: !1 },
+			libraryId: { attribute: !1 },
+			pageSize: { attribute: !1 },
+			searchOpen: { type: Boolean }
+		};
+	}
+	static {
+		this.styles = [L, l`
+      :host {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+      }
+      .filters,
+      .pager,
+      .action-row,
+      .finder {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .filters,
+      .pager {
+        padding: 8px clamp(10px, 2vw, 24px);
+        border-block-end: 1px solid var(--line);
+      }
+      .filters button[aria-pressed="true"],
+      .invoice[aria-pressed="true"] {
+        background: var(--secondary-background-color);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .filters button {
+        min-height: 40px;
+      }
+      .filters form {
+        flex: 1;
+        display: flex;
+        min-width: min(220px, 100%);
+        gap: 6px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(220px, 38%) minmax(0, 1fr);
+        min-height: 0;
+        flex: 1;
+      }
+      .invoices,
+      .inspector {
+        overflow: auto;
+        min-height: 0;
+        padding: clamp(10px, 2vw, 22px);
+        overscroll-behavior: contain;
+      }
+      .inspector {
+        border-inline-start: 1px solid var(--line);
+      }
+      .invoice {
+        display: grid;
+        text-align: start;
+        width: 100%;
+        gap: 4px;
+        margin-block-end: 6px;
+        padding: 10px 12px;
+      }
+      .invoice span,
+      .invoice small,
+      .muted,
+      dt {
+        color: var(--muted);
+      }
+      .inspector section {
+        padding-block: 12px;
+        border-block-start: 1px solid var(--line);
+      }
+      h2,
+      h3,
+      p {
+        margin: 0 0 8px;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 5px 12px;
+        margin: 8px 0;
+      }
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .movie {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 6px 0;
+        overflow-wrap: anywhere;
+      }
+      .movie p {
+        margin: 4px 0;
+      }
+      .movie kaleidescape-library-cover {
+        width: 50px;
+        height: 75px;
+        flex: none;
+      }
+      .finder input {
+        width: auto;
+        flex: 1;
+        min-width: 100px;
+      }
+      .result {
+        border-block-start: 1px solid var(--line);
+        padding-block: 6px;
+      }
+      .pager {
+        border-block: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+        flex: none;
+      }
+      .pager span:first-child {
+        margin-inline-end: auto;
+      }
+      .back {
+        display: none;
+      }
+      @container (max-width:700px) {
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .split[data-selected="false"] .inspector,
+        .split[data-selected="true"] .invoices {
+          display: none;
+        }
+        .back {
+          display: inline-block;
+          margin-bottom: 10px;
+        }
+        .inspector {
+          border: 0;
+        }
+        .filters {
+          gap: 4px;
+        }
+        .filters button {
+          padding-inline: 8px;
+        }
+        .filters form {
+          flex-basis: 100%;
+        }
+      }
+    `];
+	}
+	willUpdate(e) {
+		let t = JSON.stringify([
+			this.scope?.entry_id,
+			this.scope?.dataset_id,
+			this.scope?.permissions.edit,
+			this.purchaseId,
+			this.libraryId
+		]);
+		e.has("client") || this.bound !== t ? (this.bound = t, this.page = void 0, this.review = void 0, this.error = "", this.searchRequest++, this.request++, this.searching = !1, this.busy = !1, this.covers.cache.dispose(), this.covers = new F(), this.status = this.libraryId ? "linked" : "review", this.selected = this.purchaseId, this.query = this.draft = this.targetQuery = "", this.targets = void 0, this.scope?.permissions.edit && this.client && this.load()) : e.has("pageSize") && this.load(), e.has("searchOpen") && this.searchOpen && this.updateComplete.then(() => this.renderRoot.querySelector("#invoice-query")?.focus());
+	}
+	disconnectedCallback() {
+		this.request++, this.searchRequest++, this.covers.cache.dispose(), super.disconnectedCallback();
+	}
+	confirmNavigation() {
+		return !this.busy && (this.renderRoot.querySelector("kaleidescape-purchase-repair")?.confirmNavigation() ?? !0);
+	}
+	fail(e) {
+		this.error = k(e), O(e) === "unauthorized" && (this.page = void 0, this.targets = void 0, this.review = void 0, this.dispatchEvent(new CustomEvent("access-denied", {
+			bubbles: !0,
+			composed: !0
+		})));
+	}
+	async load(e = 0, t, n = !1) {
+		if (!this.client || !this.scope?.permissions.edit || this.review || this.busy) return;
+		let r = ++this.request;
+		this.loading = !0, this.error = "", this.requestUpdate();
+		try {
+			let i = await this.client.purchaseQueue(this.scope, {
+				status: this.status,
+				...this.status === "linked" && this.origin ? { origin: this.origin } : {},
+				query: this.query,
+				offset: e,
+				limit: this.pageSize === "all" ? 100 : this.pageSize,
+				...t === void 0 ? {} : { revision: t },
+				...this.selected ? { purchase_id: this.selected } : {},
+				...this.libraryId ? { library_id: this.libraryId } : {}
+			});
+			if (r !== this.request) return;
+			n && this.page && this.pageSize === "all" && (i.items = e ? [...this.page.items, ...i.items] : this.page.items, i.offset = 0), this.page = i, this.selected && !i.detail && (this.selected = void 0, this.error = "This invoice is no longer available.");
+		} catch (e) {
+			r === this.request && this.fail(e);
+		} finally {
+			r === this.request && (this.loading = !1, this.requestUpdate());
+		}
+	}
+	loadMore() {
+		let e = this.page;
+		this.pageSize === "all" && e && !this.loading && !this.error && e.items.length < e.counts[this.status] && this.load(e.items.length, e.revision, !0);
+	}
+	refresh() {
+		return this.searchRequest++, this.targets = void 0, this.searching = !1, this.load();
+	}
+	select(e) {
+		this.selected = e, this.targetQuery = "", this.targets = void 0, this.searchRequest++, this.searching = !1, this.load(this.page?.offset, this.page?.revision, !0).then(() => this.renderRoot.querySelector(e ? "#receipt-heading" : "button.invoice")?.focus({ preventScroll: !0 }));
+	}
+	async searchTargets() {
+		if (!this.client || !this.scope || !this.page || !this.targetQuery.trim()) return;
+		let e = ++this.searchRequest;
+		this.searching = !0, this.error = "", this.requestUpdate();
+		try {
+			let t = await this.client.purchaseTargets(this.scope, this.targetQuery.trim(), this.page.revision);
+			e === this.searchRequest && (this.targets = t);
+		} catch (t) {
+			e === this.searchRequest && this.fail(t);
+		} finally {
+			e === this.searchRequest && (this.searching = !1, this.requestUpdate());
+		}
+	}
+	async preview(e, t) {
+		let n = this.page?.detail;
+		if (!this.client || !this.scope || !n || this.busy || this.loading) return;
+		let r = this.request;
+		this.busy = !0, this.error = "", this.notify(!0), this.requestUpdate();
+		try {
+			let i = await this.client.previewPurchaseRepair(this.scope, e, n.record.id, n.token, t ? { library_id: t } : {}, this.page.revision);
+			r === this.request && (this.review = i);
+		} catch (e) {
+			r === this.request && this.fail(e);
+		} finally {
+			r === this.request && (this.busy = !1, this.notify(!1), this.requestUpdate());
+		}
+	}
+	notify(e) {
+		this.dispatchEvent(new CustomEvent("maintenance-busy", {
+			detail: e,
+			bubbles: !0,
+			composed: !0
+		}));
+	}
+	movie(e) {
+		return _`<div class="movie">
+      ${e.artwork_key ? _`<kaleidescape-library-cover .client=${this.client} .scope=${this.scope} .queue=${this.covers} .artworkKey=${e.artwork_key} .title=${e.title}></kaleidescape-library-cover>` : b}
+      <div>
+        <strong>${e.title}</strong>
+        <p>
+          ${[
+			e.year,
+			e.edition,
+			...e.directors,
+			e.runtime_minutes ? e.runtime_minutes + " min" : null
+		].filter(Boolean).join(" · ")}
+        </p>
+        <small class="muted"
+          >${e.source_group} · ${e.source_handle}</small
+        >
+      </div>
+    </div>`;
+	}
+	candidate(e, t = !1) {
+		let n = this.page?.detail?.current, r = e.id === n?.id, i = n?.source_id === e.source_id && n?.source_group === e.source_group;
+		return _`<div class="result">
+      ${this.movie(e)}${r ? _`<span>Current association</span>` : _`<div class="action-row"><button @click=${() => this.preview("associate", e.id)}>Review link</button>${t && !i && this.page?.detail?.kind !== "rejected" ? _`<button @click=${() => this.preview("reject", e.id)}>Reject suggestion</button>` : b}</div>`}
+    </div>`;
+	}
+	inspector(e) {
+		let t = e.record, n = pi(t.href);
+		return _`<button class="back" @click=${() => this.select()}>
+        Back to purchases
+      </button>
+      <h2 tabindex="-1" id="receipt-heading">${t.title}</h2>
+      <dl>
+        ${[
+			["Purchase date", t.purchased_on],
+			["Paid", t.purchase_price],
+			["Retail", t.retail_price],
+			["Order", t.order_id],
+			["Release year", e.release_year]
+		].map(([e, t]) => _`<dt>${e}</dt>
+              <dd>${t ?? "Unknown"}</dd>`)}
+        ${t.href ? _`<dt>Store reference</dt>
+                <dd>
+                  ${n ? _`<a href=${n} target="_blank" rel="noopener noreferrer">Movie Store</a>` : t.href}
+                </dd>` : b}
+      </dl>
+      <section>
+        <h3>Current Library association</h3>
+        ${e.current ? this.movie(e.current) : b}
+        <p>${e.origin}</p>
+        <p class="muted">${e.reason}</p>
+        <div class="action-row">
+          ${e.current ? _`<button ?disabled=${!e.current.available} @click=${() => this.preview("confirm")}>Confirm current link</button><button @click=${() => this.preview("unlink")}>Unlink purchase</button>` : b}
+          <button @click=${() => this.preview("defer")}>Defer review</button>
+        </div>
+      </section>
+      <section>
+        <h3>
+          ${e.alternatives?.length ? "Matching Library movies" : "Suggested association"}
+        </h3>
+        ${e.alternatives?.length ? e.alternatives.map((e) => this.candidate(e, !0)) : e.suggested ? this.candidate(e.suggested, !0) : _`<p class="muted">No suitable scanned version.</p>`}
+      </section>
+      <section>
+        <form
+          class="finder"
+          @submit=${(e) => {
+			e.preventDefault(), this.searchTargets();
+		}}
+        >
+          <input
+            type="search"
+            aria-label="Search Library versions"
+            placeholder="Search Library versions"
+            maxlength="200"
+            .value=${this.targetQuery}
+            @input=${(e) => {
+			this.targetQuery = e.target.value, this.targets = void 0, this.searchRequest++, this.searching = !1, this.requestUpdate();
+		}}
+          /><button ?disabled=${this.searching || !this.targetQuery.trim()}>
+            Search
+          </button>
+        </form>
+        ${this.targets ? _`${this.targets.items.length ? this.targets.items.map((e) => this.candidate(e)) : _`<p>No available versions match this search.</p>`}${this.targets.more ? _`<p>Showing 20 versions. Refine the title to see others.</p>` : b}` : b}
+      </section>
+      <details>
+        <summary>Repair history · invoice identity</summary>
+        <p>${t.id}</p>
+        ${e.current ? _`<p>Library source ${e.current.source_id}<br />Version ${e.current.id}</p>` : b}
+        ${e.history.length ? _`<ol>
+                ${e.history.map((e) => _`<li>
+                      <button
+                        class="link"
+                        @click=${() => this.dispatchEvent(new CustomEvent("inspect-repair", {
+			detail: e.request_id,
+			bubbles: !0,
+			composed: !0
+		}))}
+                      >
+                        ${Eo[e.decision ?? e.operation] ?? e.operation} ·
+                        ${new Date(e.occurred_at).toLocaleString()}
+                      </button>
+                      <small
+                        >${e.actor_id} ·
+                        ${e.reviewed_title ?? [e.previous, e.destination].filter(Boolean).join(" → ")}
+                        ${e.evidence === "store" ? "· Bound Store reference" : e.evidence === "title_year" ? "· Title and release year" : e.evidence === "title_only" ? "· Provisional title match" : ""}</small
+                      >
+                    </li>`)}
+              </ol>` : _`<p>No recorded repair history.</p>`}${e.more_history ? _`<p>Showing the latest 20 events.</p>` : b}
+      </details>`;
+	}
+	render() {
+		let e = this.page, t = e?.detail, n = this.busy || this.loading || !!this.review;
+		return _`<div class="filters" role="group" aria-label="Purchase status">
+        ${To.map(([t, r]) => _`<button
+              aria-pressed=${this.status === t}
+              ?disabled=${n}
+              @click=${() => {
+			this.status = t, this.selected = void 0, this.load();
+		}}
+            >
+              ${r} · ${e?.counts[t] ?? "–"}
+            </button>`)}
+        ${this.status === "linked" ? _`<select
+                aria-label="Association origin"
+                .value=${this.origin}
+                ?disabled=${n}
+                @change=${(e) => {
+			this.origin = e.target.value, this.selected = void 0, this.load();
+		}}
+              >
+                <option value="">All link origins</option>
+                ${[
+			"Provisional title match",
+			"Automatic match",
+			"Administrator confirmed",
+			"Origin unknown"
+		].map((e) => _`<option value=${e}>${e}</option>`)}
+              </select>` : b}
+        ${this.libraryId ? _`<button @click=${() => this.dispatchEvent(new CustomEvent("clear-library-filter"))}>Clear Library filter</button>` : b}
+        ${this.searchOpen ? _`<form
+                role="search"
+                @submit=${(e) => {
+			e.preventDefault(), this.query = this.draft.trim(), this.selected = void 0, this.load();
+		}}
+              >
+                <input
+                  id="invoice-query"
+                  type="search"
+                  placeholder="Title, order or date"
+                  aria-label="Search purchases"
+                  maxlength="200"
+                  .value=${this.draft}
+                  @input=${(e) => {
+			this.draft = e.target.value;
+		}}
+                /><button ?disabled=${n}>Search</button>
+              </form>` : b}
+      </div>
+      ${this.error ? _`<p role="alert" class="error">${this.error} <button @click=${() => this.refresh()}>Refresh</button></p>` : b}
+      <div class="split" data-selected=${!!t} aria-busy=${this.loading}>
+        <div
+          class="invoices"
+          aria-label="Purchases"
+          @scroll=${(e) => {
+			let t = e.currentTarget;
+			t.scrollTop + t.clientHeight >= t.scrollHeight - 80 && this.loadMore();
+		}}
+        >
+          ${e?.items.map((e) => _`<button class="invoice" ?disabled=${n} aria-pressed=${e.id === this.selected} @click=${() => this.select(e.id)}><strong>${e.title}</strong><span>${[e.purchased_on, e.purchase_price].filter(Boolean).join(" · ")}</span><small>${e.library_title ? [e.library_title, e.library_year].filter(Boolean).join(" · ") : "Unlinked"}${e.needs_review ? ` · ${e.reason}` : ""}</small></button>`)}
+          ${e?.items.length ? b : _`<p class="muted">${this.loading ? "Loading purchases…" : "No purchases in this selection."}</p>`}
+        </div>
+        <div class="inspector" aria-label="Purchase details" ?inert=${n}>
+          ${t ? this.inspector(t) : _`<p class="muted">Select a purchase to inspect its Library association.</p>`}
+        </div>
+      </div>
+      ${e ? _`<footer class="pager">
+              <span
+                >${e.items.length ? `${e.offset + 1}–${e.offset + e.items.length} of ${e.counts[this.status]}` : "0 purchases"}
+                · ${+!!t} selected · Revision ${e.revision}</span
+              >
+              ${this.pageSize === "all" ? e.items.length < e.counts[this.status] ? _`<button
+                        ?disabled=${n || !!this.error}
+                        @click=${this.loadMore}
+                      >
+                        Load more purchases
+                      </button>` : b : _`<button
+                        ?disabled=${n || !e.offset}
+                        @click=${() => {
+			this.selected = void 0, this.load(Math.max(0, e.offset - e.limit), e.revision);
+		}}
+                      >
+                        Previous</button
+                      ><button
+                        ?disabled=${n || e.offset + e.items.length >= e.counts[this.status]}
+                        @click=${() => {
+			this.selected = void 0, this.load(e.offset + e.limit, e.revision);
+		}}
+                      >
+                        Next
+                      </button>`}
+            </footer>` : b}
+      ${this.review && t ? _`<kaleidescape-purchase-repair
+              .client=${this.client}
+              .scope=${this.scope}
+              .row=${t.record}
+              .token=${t.token}
+              .initialReview=${this.review}
+              @repair-busy=${(e) => {
+			this.busy = e.detail, this.notify(e.detail);
+		}}
+              @repair-cancel=${() => {
+			this.review = void 0, this.requestUpdate();
+		}}
+              @repair-complete=${() => {
+			this.review = void 0, this.busy = !1, this.notify(!1), this.dispatchEvent(new CustomEvent("database-changed", {
+				bubbles: !0,
+				composed: !0
+			})), this.refresh();
+		}}
+            ></kaleidescape-purchase-repair>` : b}`;
+	}
+};
+customElements.get("kaleidescape-purchase-workspace") || customElements.define("kaleidescape-purchase-workspace", Do), C(), P(), R(), V();
+var Oo = [
 	["title", "Receipt title"],
 	["purchased_on", "Purchase date"],
 	["purchase_price", "Purchase price"],
 	["retail_price", "Retail price"],
 	["order_id", "Transaction ID"],
 	["href", "Store link"]
-];
-function wo(e, t = "") {
-	return typeof e == "object" && e ? Object.fromEntries(Object.entries(e).flatMap(([e, n]) => Object.entries(wo(n, t ? `${t}.${e}` : e)))) : t ? { [t]: e } : {};
+], ko = {
+	associate: "Review Library association",
+	unlink: "Unlink purchase",
+	confirm: "Confirm current association",
+	reject: "Reject suggested movie",
+	defer: "Defer purchase review"
+};
+function Ao(e) {
+	return e?.title ? [
+		e.title,
+		e.year,
+		e.edition
+	].filter(Boolean).join(" · ") : "Unmatched";
 }
-function To(e) {
+function jo(e) {
+	let t = e.after_library?.association_review;
+	switch (e.action) {
+		case "confirm": return _`<p>
+        Keep and confirm
+        <strong>${Ao(e.after_library)}</strong>.
+      </p>`;
+		case "reject": return _`<p>
+        Exclude <strong>${Ao(t ?? null)}</strong> from
+        automatic matching for this invoice.
+      </p>`;
+		case "defer": return _`<p>
+        Keep the current association and hold this invoice for administrator
+        review.
+      </p>`;
+		default: return _`<p>
+        <strong>${Ao(e.before_library)}</strong> →
+        <strong>${Ao(e.after_library)}</strong>
+      </p>`;
+	}
+}
+function Mo(e, t = "") {
+	return typeof e == "object" && e ? Object.fromEntries(Object.entries(e).flatMap(([e, n]) => Object.entries(Mo(n, t ? `${t}.${e}` : e)))) : t ? { [t]: e } : {};
+}
+function No(e) {
 	return e === void 0 ? "—" : e === null ? "null" : typeof e == "string" ? e : JSON.stringify(e);
 }
-function Eo(e, t, n) {
-	let r = wo(t), i = wo(n), a = [.../* @__PURE__ */ new Set([...Object.keys(r), ...Object.keys(i)])];
+function Po(e, t, n) {
+	let r = Mo(t), i = Mo(n), a = [.../* @__PURE__ */ new Set([...Object.keys(r), ...Object.keys(i)])];
 	return _`<h4>${e}</h4>
     <div class="diff" role="table" aria-label=${e}>
       <div class="diff-row" role="row">
@@ -23048,7 +23747,7 @@ function Eo(e, t, n) {
         <strong role="columnheader">After</strong>
       </div>
       ${a.length ? a.map((e) => {
-		let t = JSON.stringify(r[e]) !== JSON.stringify(i[e]), n = Co.find(([t]) => t === e)?.[1] ?? e;
+		let t = JSON.stringify(r[e]) !== JSON.stringify(i[e]), n = Oo.find(([t]) => t === e)?.[1] ?? e;
 		return _`<div
                 class=${t ? "diff-row changed" : "diff-row"}
                 role="row"
@@ -23057,16 +23756,16 @@ function Eo(e, t, n) {
                   >${n}${t ? " (changed)" : ""}</span
                 >
                 <span class="before" role="cell"
-                  >${To(r[e])}</span
+                  >${No(r[e])}</span
                 >
                 <span class="after" role="cell"
-                  >${To(i[e])}</span
+                  >${No(i[e])}</span
                 >
               </div>`;
 	}) : _`<p>No values to compare.</p>`}
     </div>`;
 }
-var Do = class extends S {
+var Fo = class extends S {
 	constructor(...e) {
 		super(...e), this.row = {}, this.token = "", this.reverse = !1, this.editOnly = !1, this.action = "correct", this.draft = {}, this.query = "", this.results = [], this.owner = null, this.ownerLabel = "", this.confirmed = !1, this.busy = !1, this.error = "", this.fieldErrors = {}, this.generation = 0, this.searchGeneration = 0, this.searching = !1, this.searched = !1;
 	}
@@ -23077,11 +23776,12 @@ var Do = class extends S {
 			row: { attribute: !1 },
 			token: { type: String },
 			reverse: { type: Boolean },
-			editOnly: { type: Boolean }
+			editOnly: { type: Boolean },
+			initialReview: { attribute: !1 }
 		};
 	}
 	static {
-		this.styles = [I, l`
+		this.styles = [L, l`
       :host {
         display: block;
       }
@@ -23130,7 +23830,7 @@ var Do = class extends S {
     `];
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.draft = Object.fromEntries(Co.map(([e]) => [e, String(this.row[e] ?? "")])), this.owner = typeof this.row.library_id == "string" ? this.row.library_id : null, this.ownerLabel = this.owner ? "Current Library entry" : "Unlinked";
+		super.connectedCallback(), this.review = this.initialReview, this.draft = Object.fromEntries(Oo.map(([e]) => [e, String(this.row[e] ?? "")])), this.owner = typeof this.row.library_id == "string" ? this.row.library_id : null, this.ownerLabel = this.owner ? "Current Library entry" : "Unlinked";
 	}
 	firstUpdated() {
 		this.renderRoot.querySelector("dialog")?.showModal();
@@ -23155,7 +23855,7 @@ var Do = class extends S {
 		}));
 	}
 	report(e) {
-		this.error = O(e), D(e) === "unauthorized" && (this.pending = void 0, this.review = void 0, this.dispatchEvent(new CustomEvent("access-denied", {
+		this.error = k(e), O(e) === "unauthorized" && (this.pending = void 0, this.review = void 0, this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
 		})));
@@ -23176,7 +23876,7 @@ var Do = class extends S {
 	}
 	changes() {
 		let e = {};
-		for (let [t] of Co) {
+		for (let [t] of Oo) {
 			let n = this.draft[t] || null;
 			n !== (this.row[t] ?? null) && (e[t] = n);
 		}
@@ -23239,162 +23939,185 @@ var Do = class extends S {
 				"invalid_request",
 				"not_found",
 				"unauthorized"
-			].includes(D(t)) && (this.pending = void 0, this.review = void 0), this.report(t);
+			].includes(O(t)) && (this.pending = void 0, this.review = void 0), this.report(t);
 		} finally {
 			e === this.generation && (this.busy = !1, this.notifyBusy(), this.requestUpdate());
 		}
 	}
+	fieldsAndOwner(e) {
+		return _`${Po("Purchase", e.before, e.after)}${Po("Library association", e.before_library, e.after_library)}`;
+	}
+	totals(e) {
+		return Po("Library totals", e.totals_change.map((e) => ({
+			source_id: e.source_id,
+			totals: e.before
+		})), e.totals_change.map((e) => ({
+			source_id: e.source_id,
+			totals: e.after
+		})));
+	}
 	render() {
 		return _`
       <dialog
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
         aria-labelledby="repair-heading"
       >
         <div class="card-head">
           <h2 id="repair-heading">
-            ${this.reverse ? "Reverse purchase repair" : this.editOnly ? "Edit purchase" : "Repair purchase"}
+            ${this.reverse ? "Reverse purchase repair" : this.initialReview ? ko[this.initialReview.action] : this.editOnly ? "Edit purchase" : "Repair purchase"}
           </h2>
-          ${R((e) => this.close(e), this.busy || !!this.pending)}
+          ${z((e) => this.close(e), this.busy || !!this.pending)}
         </div>
         <p>
           Review the invoice, its Library association and totals before applying
           a change. Similar purchases may be legitimate separate transactions.
         </p>
         ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
-        ${this.review ? _`
-                ${Eo("Purchase", this.review.before, this.review.after)}
-                ${Eo("Library association", this.review.before_library, this.review.after_library)}
-                ${Eo("Library totals", this.review.totals_change.map((e) => ({
-			source_id: e.source_id,
-			totals: e.before
-		})), this.review.totals_change.map((e) => ({
-			source_id: e.source_id,
-			totals: e.after
-		})))}
-                <label class="check"
-                  ><input
-                    type="checkbox"
-                    .checked=${this.confirmed}
-                    ?disabled=${this.busy || !!this.pending}
-                    @change=${(e) => {
+        ${!this.review && this.initialReview ? _`<button @click=${this.close}>Return to invoice</button>` : this.review ? _`
+                  ${this.initialReview ? _`<h3>${this.row.title}</h3>
+                          ${jo(this.review)}` : b}
+                  ${this.review.after && !this.review.after.library_id ? _`<p>This invoice will remain unmatched.</p>` : b}
+                  ${this.review.reversal_of ? _`<p>Reverses the recorded ${this.review.reversal_of} decision.</p>` : b}
+                  ${this.review.warnings?.length ? _`<ul class="warning">
+                          ${this.review.warnings.map((e) => _`<li>${e}</li>`)}
+                        </ul>` : b}
+                  ${this.initialReview ? _`<details>
+                          <summary>Invoice and association fields</summary>
+                          ${this.fieldsAndOwner(this.review)}
+                        </details>` : this.fieldsAndOwner(this.review)}
+                  ${this.review.projections?.map((e) => Po([
+			e.title,
+			e.year,
+			"purchase summary"
+		].filter(Boolean).join(" · "), e.before, e.after))}
+                  ${this.initialReview ? _`<details>
+                          <summary>Library totals</summary>
+                          ${this.totals(this.review)}
+                        </details>` : this.totals(this.review)}
+                  <label class="check"
+                    ><input
+                      type="checkbox"
+                      .checked=${this.confirmed}
+                      ?disabled=${this.busy || !!this.pending}
+                      @change=${(e) => {
 			this.confirmed = e.target.checked, this.requestUpdate();
 		}}
-                  />I reviewed this change and its totals.</label
-                >
-                <div class="actions">
-                  <button
-                    ?disabled=${this.busy || !!this.pending}
-                    @click=${() => {
-			this.review = void 0, this.requestUpdate();
+                    />I reviewed this change and its totals.</label
+                  >
+                  <div class="actions">
+                    <button
+                      ?disabled=${this.busy || !!this.pending}
+                      @click=${() => {
+			this.initialReview ? this.close() : (this.review = void 0, this.requestUpdate());
 		}}
-                  >
-                    Back
-                  </button>
-                  <button
-                    ?disabled=${this.busy || !this.confirmed}
-                    @click=${this.apply}
-                  >
-                    ${this.pending ? "Retry change" : "Apply reviewed change"}
-                  </button>
-                </div>
-              ` : _`
-                ${this.reverse ? b : _`
-                        ${this.editOnly ? b : _`<label
-                                >Action<select
-                                  .value=${this.action}
-                                  ?disabled=${this.busy}
-                                  @change=${(e) => {
+                    >
+                      Back
+                    </button>
+                    <button
+                      ?disabled=${this.busy || !this.confirmed}
+                      @click=${this.apply}
+                    >
+                      ${this.pending ? "Retry change" : "Apply reviewed change"}
+                    </button>
+                  </div>
+                ` : _`
+                  ${this.reverse ? b : _`
+                          ${this.editOnly ? b : _`<label
+                                  >Action<select
+                                    .value=${this.action}
+                                    ?disabled=${this.busy}
+                                    @change=${(e) => {
 			this.action = e.target.value, this.requestUpdate();
 		}}
-                                >
-                                  <option value="correct">
-                                    Correct purchase
-                                  </option>
-                                  <option value="void">Void purchase</option>
-                                </select></label
-                              >`}
-                        ${this.action === "correct" ? _`
-                                <div class="fields">
-                                  ${Co.map(([e, t]) => _`
-                                      <label
-                                        >${t}<input
-                                          name=${e}
-                                          type=${e === "purchased_on" ? "date" : "text"}
-                                          .value=${this.draft[e] ?? ""}
-                                          aria-invalid=${this.fieldErrors[e] ? "true" : "false"}
-                                          aria-describedby=${this.fieldErrors[e] ? `error-${e}` : b}
-                                          ?disabled=${this.busy}
-                                          @input=${(t) => {
+                                  >
+                                    <option value="correct">
+                                      Correct purchase
+                                    </option>
+                                    <option value="void">Void purchase</option>
+                                  </select></label
+                                >`}
+                          ${this.action === "correct" ? _`
+                                  <div class="fields">
+                                    ${Oo.map(([e, t]) => _`
+                                        <label
+                                          >${t}<input
+                                            name=${e}
+                                            type=${e === "purchased_on" ? "date" : "text"}
+                                            .value=${this.draft[e] ?? ""}
+                                            aria-invalid=${this.fieldErrors[e] ? "true" : "false"}
+                                            aria-describedby=${this.fieldErrors[e] ? `error-${e}` : b}
+                                            ?disabled=${this.busy}
+                                            @input=${(t) => {
 			this.draft[e] = t.target.value, this.fieldErrors[e] && (delete this.fieldErrors[e], this.requestUpdate());
 		}}
-                                        />${this.fieldErrors[e] ? _`<span class="error" id=${`error-${e}`}>${this.fieldErrors[e]}</span>` : b}</label
-                                      >
-                                    `)}
-                                </div>
-                                <p>Library association: ${this.ownerLabel}</p>
-                                <div class="association-controls">
-                                  <label
-                                    >Find a Library movie
-                                    <input
-                                      type="search"
-                                      .value=${this.query}
-                                      ?disabled=${this.busy}
-                                      aria-describedby="library-search-hint"
-                                      @input=${(e) => this.search(e.target.value)}
-                                    />
-                                  </label>
-                                  <small id="library-search-hint"
-                                    >Enter at least 3 characters to
-                                    search.</small
-                                  >
-                                  ${this.searching ? _`<small role="status">Searching Library…</small>` : b}
-                                  ${this.searched ? _`<label
-                                          >Matching Library movies
-                                          <select
-                                            ?disabled=${this.busy}
-                                            .value=${""}
-                                            @change=${(e) => {
+                                          />${this.fieldErrors[e] ? _`<span class="error" id=${`error-${e}`}>${this.fieldErrors[e]}</span>` : b}</label
+                                        >
+                                      `)}
+                                  </div>
+                                  <p>Library association: ${this.ownerLabel}</p>
+                                  <div class="association-controls">
+                                    <label
+                                      >Find a Library movie
+                                      <input
+                                        type="search"
+                                        .value=${this.query}
+                                        ?disabled=${this.busy}
+                                        aria-describedby="library-search-hint"
+                                        @input=${(e) => this.search(e.target.value)}
+                                      />
+                                    </label>
+                                    <small id="library-search-hint"
+                                      >Enter at least 3 characters to
+                                      search.</small
+                                    >
+                                    ${this.searching ? _`<small role="status">Searching Library…</small>` : b}
+                                    ${this.searched ? _`<label
+                                            >Matching Library movies
+                                            <select
+                                              ?disabled=${this.busy}
+                                              .value=${""}
+                                              @change=${(e) => {
 			let t = this.results.find((t) => t.id === e.target.value);
 			t && (this.owner = t.id, this.ownerLabel = `${t.title}${t.year ? ` (${t.year})` : ""}`, this.search(""));
 		}}
-                                          >
-                                            <option value="">
-                                              ${this.results.length ? "Select a movie" : "No matching movies"}
-                                            </option>
-                                            ${this.results.map((e) => _`<option value=${e.id}>${e.title} ${e.year ? `(${e.year})` : ""}</option>`)}
-                                          </select>
-                                        </label>` : b}
-                                  <button
-                                    type="button"
-                                    ?disabled=${this.busy || !this.owner}
-                                    @click=${() => {
+                                            >
+                                              <option value="">
+                                                ${this.results.length ? "Select a movie" : "No matching movies"}
+                                              </option>
+                                              ${this.results.map((e) => _`<option value=${e.id}>${e.title} ${e.year ? `(${e.year})` : ""}</option>`)}
+                                            </select>
+                                          </label>` : b}
+                                    <button
+                                      type="button"
+                                      ?disabled=${this.busy || !this.owner}
+                                      @click=${() => {
 			this.owner = null, this.ownerLabel = "Unlinked", this.search("");
 		}}
-                                  >
-                                    Unlink purchase
-                                  </button>
-                                </div>
-                              ` : _`<p class="warning">
-                                Voiding removes this invoice from active totals
-                                and prevents its identity from being imported
-                                again.
-                              </p>`}
-                      `}
-                <div class="actions">
-                  <button ?disabled=${this.busy} @click=${this.close}>
-                    Cancel</button
-                  ><button ?disabled=${this.busy} @click=${this.preview}>
-                    Review change
-                  </button>
-                </div>
-              `}
+                                    >
+                                      Unlink purchase
+                                    </button>
+                                  </div>
+                                ` : _`<p class="warning">
+                                  Voiding removes this invoice from active
+                                  totals and prevents its identity from being
+                                  imported again.
+                                </p>`}
+                        `}
+                  <div class="actions">
+                    <button ?disabled=${this.busy} @click=${this.close}>
+                      Cancel</button
+                    ><button ?disabled=${this.busy} @click=${this.preview}>
+                      Review change
+                    </button>
+                  </div>
+                `}
       </dialog>
     `;
 	}
 };
-customElements.get("kaleidescape-purchase-repair") || customElements.define("kaleidescape-purchase-repair", Do), Ar(), C(), zr(), N(), L(), nr(), jr(), B(), F();
-var Oo = {
+customElements.get("kaleidescape-purchase-repair") || customElements.define("kaleidescape-purchase-repair", Fo), Ar(), C(), zr(), P(), R(), nr(), jr(), V(), D(), T(), I();
+var Io = {
 	viewings: "Viewings",
 	sessions: "Sessions",
 	library: "Library",
@@ -23425,26 +24148,26 @@ var Oo = {
 	"sessions",
 	"library",
 	"purchase_records"
-], ko = 100, Ao = 44, jo = [
+], Lo = 100, Ro = 44, zo = [
 	["Library", (e) => e.startsWith("library_")],
 	["Purchases", (e) => e.startsWith("purchase_")],
 	["Calendar", (e) => e.startsWith("calendar_")],
 	["Activity and audits", (e) => e.endsWith("_audit") || e === "requests" || e === "playback_controls"],
 	["System", () => !0]
 ];
-function Mo(e) {
-	return jo.find(([, t]) => t(e))[0];
+function Bo(e) {
+	return zo.find(([, t]) => t(e))[0];
 }
-var No = class extends S {
+var Vo = class extends S {
 	constructor() {
-		super(), this.bound = "", this.generation = 0, this.mutationEpoch = 0, this.request = 0, this.table = "viewings", this.filters = {
+		super(), this.sidebarAvailable = !1, this.navigationLocked = !1, this.menus = new ut(this), this.workspace = "reconciliation", this.searchOpen = !1, this.bound = "", this.generation = 0, this.mutationEpoch = 0, this.request = 0, this.table = "viewings", this.filters = {
 			limit: 25,
 			query: "",
 			descending: !1
-		}, this.fitPage = !0, this.allMode = !1, this.allBatchSize = ko, this.moreLoading = !1, this.moreError = "", this.detailLoading = !1, this.detailRequest = 0, this.referenceRequest = 0, this.referenceLoading = !1, this.referenceError = "", this.referencedBy = [], this.rowScrollTop = 0, this.listHeight = 440, this.showSystem = !1, this.sorts = {}, this.fuzzySearch = !0, this.ready = !1, this.preferenceError = "", this.loading = !1, this.saving = !1, this.transferBusy = !1, this.repairing = !1, this.repairPending = !1, this.error = "", this.notice = "", this.search = "", this.selected = /* @__PURE__ */ new Set(), this.operation = null, this.draft = {}, this.nulls = /* @__PURE__ */ new Set(), this.original = "", this.createDraft = Ma(), this.confirmed = !1, this.deleteWord = "", this.covers = new P(), this.scheduleFit = () => {
+		}, this.fitPage = !0, this.allMode = !1, this.allBatchSize = Lo, this.moreLoading = !1, this.moreError = "", this.detailLoading = !1, this.detailRequest = 0, this.referenceRequest = 0, this.referenceLoading = !1, this.referenceError = "", this.outgoingLabels = {}, this.referencedBy = [], this.rowScrollTop = 0, this.listHeight = 440, this.showSystem = !1, this.sorts = {}, this.fuzzySearch = !0, this.ready = !1, this.preferenceError = "", this.loading = !1, this.saving = !1, this.transferBusy = !1, this.repairing = !1, this.repairPending = !1, this.error = "", this.notice = "", this.search = "", this.selected = /* @__PURE__ */ new Set(), this.operation = null, this.draft = {}, this.nulls = /* @__PURE__ */ new Set(), this.original = "", this.createDraft = Ma(), this.confirmed = !1, this.deleteWord = "", this.covers = new F(), this.scheduleFit = () => {
 			clearTimeout(this.fitTimer), this.fitPage && this.ready && this.page && !this.blocked && !this.operation && (this.fitTimer = setTimeout(() => this.resizePage(), 120));
 		}, $i(this, () => this.scheduleFit()), Dr(this, () => {
-			if (!this.ready || this.preferences?.unsettled || this.moreLoading || this.detailLoading || this.allMode && (this.detail || this.selected.size > 0 || (this.page?.items.length ?? 0) > ko) || this.blocked || this.operation || this.renderRoot.querySelector("dialog[open]")) return !1;
+			if (!this.ready || this.preferences?.unsettled || this.moreLoading || this.detailLoading || this.allMode && (this.detail || this.selected.size > 0 || (this.page?.items.length ?? 0) > Lo) || this.blocked || this.operation || this.queue?.shadowRoot?.querySelector("kaleidescape-purchase-repair") || this.renderRoot.querySelector("dialog[open]")) return !1;
 			let e = this.detail && this.page ? {
 				row: this.detail,
 				index: this.page.offset + this.page.items.indexOf(this.detail),
@@ -23459,15 +24182,30 @@ var No = class extends S {
 		this.properties = {
 			client: { attribute: !1 },
 			scope: { attribute: !1 },
-			navigationState: { attribute: !1 }
+			navigationState: { attribute: !1 },
+			sidebarAvailable: { type: Boolean },
+			navigationLocked: { type: Boolean }
 		};
 	}
 	static {
 		this.styles = [
-			I,
+			L,
+			...go,
 			Fa,
-			vo
+			bo
 		];
+	}
+	get queue() {
+		return this.renderRoot.querySelector("kaleidescape-purchase-workspace");
+	}
+	focusNavigation() {
+		this.renderRoot.querySelector("#app-menu-button")?.focus({ preventScroll: !0 });
+	}
+	changeWorkspace(e, t, n) {
+		!this.blocked && this.confirmNavigation() && (this.workspace = e, this.purchaseId = t, this.libraryId = n, this.searchOpen = !1, this.preferences?.set({ workspace: e }), this.requestUpdate(), e === "records" && this.load());
+	}
+	refreshWorkspace() {
+		return this.workspace === "records" ? this.load() : this.queue?.refresh();
 	}
 	snapshotNavigation() {
 		if (this.ready && this.page && this.scope) return {
@@ -23493,7 +24231,7 @@ var No = class extends S {
 		super.disconnectedCallback(), window.removeEventListener("resize", this.scheduleFit), window.visualViewport?.removeEventListener("resize", this.scheduleFit), this.fitObserver?.disconnect(), this.fitObserver = void 0, this.fitList = void 0, clearTimeout(this.fitTimer), this.clear(), this.boundClient = void 0, this.bound = "";
 	}
 	clear() {
-		this.covers.cache.dispose(), this.covers = new P(), this.generation++, this.request++, this.preferences?.dispose(), this.preferences = void 0, this.fuzzySearch = !0, this.ready = !1, this.page = void 0, this.table = "viewings", this.fitPage = !0, this.allMode = this.moreLoading = this.detailLoading = !1, this.allBatchSize = ko, this.moreError = "", this.detailRequest++, this.referenceRequest++, this.referenceLoading = !1, this.referenceError = "", this.referencedBy = [], this.rowScrollTop = 0, this.filters = {
+		this.purchaseId = this.libraryId = void 0, this.searchOpen = !1, this.workspace = "reconciliation", this.menus.close(), this.covers.cache.dispose(), this.covers = new F(), this.generation++, this.request++, this.preferences?.dispose(), this.preferences = void 0, this.fuzzySearch = !0, this.ready = !1, this.page = void 0, this.table = "viewings", this.fitPage = !0, this.allMode = this.moreLoading = this.detailLoading = !1, this.allBatchSize = Lo, this.moreError = "", this.detailRequest++, this.referenceRequest++, this.referenceLoading = !1, this.referenceError = "", this.referencedBy = [], this.outgoingLabels = {}, this.rowScrollTop = 0, this.filters = {
 			limit: 25,
 			query: "",
 			descending: !1
@@ -23504,12 +24242,12 @@ var No = class extends S {
 	async initialize(e) {
 		let t = ++this.generation;
 		this.preferences?.dispose(), this.preferences = new Y(this.client, this.scope, !1, (e) => {
-			t === this.generation && (e && D(e) === "unauthorized" ? this.fail(e) : (this.preferenceError = e ? O(e) : "", this.requestUpdate()));
+			t === this.generation && (e && O(e) === "unauthorized" ? this.fail(e) : (this.preferenceError = e ? k(e) : "", this.requestUpdate()));
 		}, "database");
 		try {
 			let n = await this.preferences.load();
 			if (t !== this.generation) return;
-			this.fuzzySearch = this.scope?.ui_defaults?.fuzzy_search !== !1, this.fitPage = n.limit === "fit" || n.limit === void 0, this.allMode = n.limit === "all", this.filters.limit = this.allMode ? ko : this.fitPage ? 25 : n.limit, this.showSystem = n.show_system, this.sorts = n.sorts ?? {}, this.table = String(n.table ?? "viewings"), !this.showSystem && !$.includes(this.table) && (this.table = "viewings"), this.filters = {
+			this.fuzzySearch = this.scope?.ui_defaults?.fuzzy_search !== !1, this.fitPage = n.limit === "fit" || n.limit === void 0, this.allMode = n.limit === "all", this.filters.limit = this.allMode ? Lo : this.fitPage ? 25 : n.limit, this.showSystem = n.show_system, this.sorts = n.sorts ?? {}, this.table = String(n.table ?? "viewings"), !this.showSystem && !$.includes(this.table) && (this.table = "viewings"), this.filters = {
 				...this.filters,
 				...this.sorts[this.table]
 			}, e && (this.table = e.table, this.showSystem ||= !$.includes(this.table), this.filters = {
@@ -23520,7 +24258,11 @@ var No = class extends S {
 			if (r && (this.showSystem || $.includes(r.table)) && (this.table = r.table, this.filters = {
 				...r.filters,
 				limit: this.filters.limit
-			}, this.search = this.filters.query), this.ready = !0, await this.load(e && !this.allMode ? Math.floor(e.index / this.filters.limit) * this.filters.limit : r && !this.allMode ? Math.floor(r.offset / this.filters.limit) * this.filters.limit : 0, e?.revision, this.allMode ? void 0 : e?.row), e && this.allMode && t === this.generation) {
+			}, this.search = this.filters.query), this.workspace = n.workspace === "records" ? "records" : "reconciliation", this.ready = !0, this.workspace === "reconciliation") {
+				this.requestUpdate();
+				return;
+			}
+			if (await this.load(e && !this.allMode ? Math.floor(e.index / this.filters.limit) * this.filters.limit : r && !this.allMode ? Math.floor(r.offset / this.filters.limit) * this.filters.limit : 0, e?.revision, this.allMode ? void 0 : e?.row), e && this.allMode && t === this.generation) {
 				for (; this.page && this.page.items.length <= e.index && this.page.has_more && !this.moreError && t === this.generation;) {
 					let e = this.page.items.length;
 					if (await this.loadMore(), !this.page || this.page.items.length <= e) break;
@@ -23529,7 +24271,7 @@ var No = class extends S {
 				if (n && t === this.generation) {
 					await this.showDetail(n), await this.updateComplete;
 					let t = this.renderRoot.querySelector(".entry-list");
-					t && (t.scrollTop = e.index * Ao, this.rowScrollTop = t.scrollTop, this.requestUpdate());
+					t && (t.scrollTop = e.index * Ro, this.rowScrollTop = t.scrollTop, this.requestUpdate());
 				}
 			}
 		} catch (e) {
@@ -23570,27 +24312,27 @@ var No = class extends S {
 		}));
 	}
 	fail(e) {
-		D(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
+		O(e) === "unauthorized" && (this.clear(), this.dispatchEvent(new CustomEvent("access-denied", {
 			bubbles: !0,
 			composed: !0
 		})));
-		let t = D(e), n = e?.message;
+		let t = O(e), n = e?.message;
 		this.error = [
 			"query_syntax",
 			"conflict",
 			"invalid_request",
 			"busy"
-		].includes(t) && typeof n == "string" && n !== t ? n : O(e), this.requestUpdate();
+		].includes(t) && typeof n == "string" && n !== t ? n : k(e), this.requestUpdate();
 	}
 	async load(e = 0, t, n) {
 		if (!this.client || !this.scope || !this.ready || this.pending) return;
 		let r = this.generation, i = ++this.request;
-		this.loading = !0, this.moreLoading = this.detailLoading = !1, this.moreError = "", this.allBatchSize = ko, this.detailRequest++, this.referenceRequest++, this.referenceLoading = !1, this.referenceError = "", this.referencedBy = [], this.rowScrollTop = 0, this.page?.table !== this.table && (this.page = void 0), this.error = "", n || (this.detail = void 0), this.selected.clear(), this.requestUpdate();
+		this.loading = !0, this.moreLoading = this.detailLoading = !1, this.moreError = "", this.allBatchSize = Lo, this.detailRequest++, this.referenceRequest++, this.referenceLoading = !1, this.referenceError = "", this.referencedBy = [], this.outgoingLabels = {}, this.rowScrollTop = 0, this.page?.table !== this.table && (this.page = void 0), this.error = "", n || (this.detail = void 0), this.selected.clear(), this.requestUpdate();
 		try {
 			let a = this.allMode ? await this.inspectAllChunk(e, t, r, i) : await this.client.inspect(this.scope, this.table, e, t, this.filters);
 			if (r !== this.generation || i !== this.request) return;
 			if (this.allMode) {
-				if (a.has_more && !a.items.length || a.row_tokens?.length !== a.items.length) throw new A("refresh_required");
+				if (a.has_more && !a.items.length || a.row_tokens?.length !== a.items.length) throw new j("refresh_required");
 				a.items = a.items.map((e) => this.compactRow(e, a));
 			}
 			if (this.page = a, n) {
@@ -23631,20 +24373,20 @@ var No = class extends S {
 		await this.load(), r === this.generation && i === this.table && (this.page?.items[0] ? this.showDetail(this.page.items[0]) : this.notice = "The referenced entry no longer exists.", this.requestUpdate());
 	}
 	referenceText(e, t) {
-		return `${Oo[e] ?? e} - ${t.map((e) => String(e)).join(", ")}`;
+		return `${Io[e] ?? e} - ${t.map((e) => String(e)).join(", ")}`;
 	}
 	async loadReferencedBy(e) {
 		if (!this.client || !this.scope || !this.page) return;
 		let t = this.page, n = t.items.indexOf(e), r = t.row_tokens?.[n], i = ++this.referenceRequest, a = this.generation;
-		if (this.referencedBy = [], this.referenceError = "", n < 0 || !r) this.referenceLoading = !1, this.requestUpdate();
+		if (this.referencedBy = [], this.outgoingLabels = {}, this.referenceError = "", n < 0 || !r) this.referenceLoading = !1, this.requestUpdate();
 		else {
 			this.referenceLoading = !0, this.requestUpdate();
 			try {
 				let n = await this.client.referencedBy(this.scope, t.table, this.rowKey(e), r, t.revision);
-				i === this.referenceRequest && a === this.generation && this.detail === e && (this.referencedBy = n.groups);
+				i === this.referenceRequest && a === this.generation && this.detail === e && (this.referencedBy = n.groups, this.outgoingLabels = n.outgoing_labels ?? {});
 			} catch (t) {
 				if (i !== this.referenceRequest || a !== this.generation || this.detail !== e) return;
-				D(t) === "unauthorized" ? this.fail(t) : this.referenceError = O(t);
+				O(t) === "unauthorized" ? this.fail(t) : this.referenceError = k(t);
 			} finally {
 				i === this.referenceRequest && a === this.generation && this.detail === e && (this.referenceLoading = !1, this.requestUpdate());
 			}
@@ -23682,10 +24424,10 @@ var No = class extends S {
 				limit: this.allBatchSize
 			});
 		} catch (e) {
-			if (n !== this.generation || r !== this.request || D(e) !== "database_page_too_large" || this.allBatchSize === 1) throw e;
+			if (n !== this.generation || r !== this.request || O(e) !== "database_page_too_large" || this.allBatchSize === 1) throw e;
 			this.allBatchSize = Math.max(1, Math.floor(this.allBatchSize / 2));
 		}
-		throw new A("not_ready");
+		throw new j("not_ready");
 	}
 	async loadMore() {
 		if (!this.allMode || !this.client || !this.scope || !this.page?.has_more || this.moreLoading || this.moreError || this.blocked || this.operation) return;
@@ -23694,7 +24436,7 @@ var No = class extends S {
 		try {
 			let r = await this.inspectAllChunk(n.items.length, n.revision, e, t);
 			if (e !== this.generation || t !== this.request || !this.allMode) return;
-			if (r.revision !== n.revision || r.offset !== n.items.length || r.has_more && !r.items.length || r.row_tokens?.length !== r.items.length) throw new A("refresh_required");
+			if (r.revision !== n.revision || r.offset !== n.items.length || r.has_more && !r.items.length || r.row_tokens?.length !== r.items.length) throw new j("refresh_required");
 			this.page = {
 				...n,
 				items: [...n.items, ...r.items.map((e) => this.compactRow(e, r))],
@@ -23704,7 +24446,7 @@ var No = class extends S {
 			};
 		} catch (n) {
 			if (e !== this.generation || t !== this.request) return;
-			D(n) === "unauthorized" ? this.fail(n) : this.moreError = D(n) === "refresh_required" ? "The database changed while loading rows." : O(n);
+			O(n) === "unauthorized" ? this.fail(n) : this.moreError = O(n) === "refresh_required" ? "The database changed while loading rows." : k(n);
 		} finally {
 			e === this.generation && t === this.request && (this.moreLoading = !1, this.requestUpdate());
 		}
@@ -23712,7 +24454,7 @@ var No = class extends S {
 	scrollRows(e) {
 		let t = e.currentTarget;
 		if (this.rowScrollTop = t.scrollTop, this.listHeight = t.clientHeight || 440, this.allMode && t.scrollHeight - t.scrollTop - t.clientHeight < 300 && this.loadMore(), this.allMode) {
-			let e = this.renderRoot.activeElement?.closest("li[data-row-index]"), n = e ? Number(e.dataset.rowIndex) : -1, r = Math.max(0, Math.floor(this.rowScrollTop / Ao) - 8), i = r + Math.ceil(this.listHeight / Ao) + 16;
+			let e = this.renderRoot.activeElement?.closest("li[data-row-index]"), n = e ? Number(e.dataset.rowIndex) : -1, r = Math.max(0, Math.floor(this.rowScrollTop / Ro) - 8), i = r + Math.ceil(this.listHeight / Ro) + 16;
 			n >= 0 && (n < r || n >= i) && t.focus({ preventScroll: !0 }), this.requestUpdate();
 		}
 	}
@@ -23728,7 +24470,7 @@ var No = class extends S {
 						limit: 1
 					});
 					if (i !== this.generation || a !== this.request || o !== this.detailRequest) return;
-					if (s.revision !== t.revision || s.offset !== n || s.table !== t.table || !s.items[0] || r && s.row_tokens?.[0] !== r) throw new A("refresh_required");
+					if (s.revision !== t.revision || s.offset !== n || s.table !== t.table || !s.items[0] || r && s.row_tokens?.[0] !== r) throw new j("refresh_required");
 					if (this.detail) {
 						let e = this.page.items.indexOf(this.detail);
 						e >= 0 && (this.page.items[e] = this.compactRow(this.detail, this.page));
@@ -23772,7 +24514,7 @@ var No = class extends S {
 		return this.pending || this.saving ? !1 : (this.operation === "edit" ? JSON.stringify([this.draft, [...this.nulls]]) : this.operation === "new" ? JSON.stringify(this.createDraft) : this.original) === this.original || window.confirm("Discard unsaved database changes?");
 	}
 	confirmNavigation() {
-		return !this.transferBusy && !this.saving && !this.pending && this.discard() && (this.renderRoot.querySelector("kaleidescape-purchase-repair")?.confirmNavigation() ?? !0);
+		return (this.queue?.confirmNavigation() ?? !0) && !this.transferBusy && !this.saving && !this.pending && this.discard() && (this.renderRoot.querySelector("kaleidescape-purchase-repair")?.confirmNavigation() ?? !0);
 	}
 	close(e) {
 		if (e?.preventDefault(), this.saving || this.pending || this.discard()) {
@@ -23830,7 +24572,7 @@ var No = class extends S {
 					"busy",
 					"backup_in_progress",
 					"library_storage_limit"
-				].includes(D(n)) && (this.pending = void 0), this.fail(n);
+				].includes(O(n)) && (this.pending = void 0), this.fail(n);
 			} finally {
 				e === this.generation && t === this.mutationEpoch && (this.saving = !1, this.busy(), this.requestUpdate());
 			}
@@ -23883,11 +24625,11 @@ var No = class extends S {
 		return _`<dialog
       id="database-options"
       class="database-dialog"
-      @click=${z}
+      @click=${B}
     >
       <div class="card-head">
         <h2>Database options</h2>
-        ${R(() => this.renderRoot.querySelector("#database-options")?.close())}
+        ${z(() => this.renderRoot.querySelector("#database-options")?.close())}
       </div>
       <p>View choices save automatically for your HA user.</p>
       <fieldset ?disabled=${this.blocked}>
@@ -23897,10 +24639,12 @@ var No = class extends S {
             .value=${this.allMode ? "all" : this.fitPage ? "fit" : String(this.filters.limit)}
             @change=${(e) => {
 			let t = e.target.value, n = this.allMode;
-			this.fitPage = t === "fit", this.allMode = t === "all", this.preferences?.set({ limit: this.fitPage ? "fit" : this.allMode ? "all" : Number(t) }), this.fitPage && n ? (this.filters.limit = 25, this.load()) : this.fitPage ? (this.scheduleFit(), this.requestUpdate()) : this.allMode ? (this.filters.limit = ko, this.load()) : this.browse({ limit: Number(t) });
+			this.fitPage = t === "fit", this.allMode = t === "all", this.preferences?.set({ limit: this.fitPage ? "fit" : this.allMode ? "all" : Number(t) }), this.workspace === "reconciliation" ? (this.filters.limit = this.fitPage ? 25 : this.allMode ? Lo : Number(t), this.requestUpdate()) : this.fitPage && n ? (this.filters.limit = 25, this.load()) : this.fitPage ? (this.scheduleFit(), this.requestUpdate()) : this.allMode ? (this.filters.limit = Lo, this.load()) : this.browse({ limit: Number(t) });
 		}}
           >
-            <option value="fit">Fit to screen</option>
+            <option value="fit">
+              ${this.workspace === "records" ? "Fit to screen" : "Default (40)"}
+            </option>
             <option value="all">All · load as you scroll</option>
             ${[
 			10,
@@ -23910,11 +24654,11 @@ var No = class extends S {
 		].map((e) => _`<option value=${e}>${e}</option>`)}
           </select></label
         >
-        <p class="muted">
+        <p class="muted" ?hidden=${this.workspace !== "records"}>
           All loads rows as you scroll. Up to 100 loaded rows can be selected
           for deletion.
         </p>
-        <label class="check"
+        <label class="check" ?hidden=${this.workspace !== "records"}
           ><input
             name="show_system"
             type="checkbox"
@@ -23925,67 +24669,141 @@ var No = class extends S {
           />Show system tables</label
         >
       </fieldset>
-      <p class="muted">
+      <p class="muted" ?hidden=${this.workspace !== "records"}>
         IDs, relationship keys, managed paths, audit history, dataset metadata
         and write receipts remain protected.
       </p>
     </dialog>`;
 	}
 	render() {
-		if (!this.ready) return _`<p>${this.error || "Loading database preferences…"}</p>
-        ${this.error ? _`<button @click=${() => this.initialize()}>Retry loading database</button>` : b}`;
-		let e = Object.keys(this.page?.tables ?? Oo), t = $.filter((t) => e.includes(t)), n = e.filter((e) => !$.includes(e)), r = (this.page?.schema ?? []).some((e) => e.editable), i = this.page?.items ?? [], a = this.allMode ? Math.max(0, Math.floor(this.rowScrollTop / Ao) - 8) : 0, o = this.allMode ? Math.min(i.length, a + Math.ceil(this.listHeight / Ao) + 16) : i.length;
-		return _`<section class="card database" aria-label="Database management">
-      <div class="entries-header">
-        <div class="database-toolbar">
-          <div class="actions">
-            <button
-              class="primary"
-              ?disabled=${this.blocked || this.table !== "viewings"}
-              @click=${this.newEntry}
+		let e = this.workspace === "records", t = (e) => {
+			this.menus.close(!0), e();
+		}, n = _`<button
+        class="toolbar-button"
+        aria-label="Search Database"
+        title="Search"
+        aria-expanded=${this.searchOpen}
+        ?disabled=${!this.ready || this.blocked}
+        @click=${() => {
+			this.searchOpen = !this.searchOpen, this.requestUpdate(), e && this.searchOpen && this.updateComplete.then(() => this.renderRoot.querySelector("kaleidescape-database-search")?.shadowRoot?.querySelector("input,textarea")?.focus());
+		}}
+      >
+        ${w("search")}
+      </button>
+      <button
+        class="toolbar-button"
+        title="Refresh database"
+        aria-label="Refresh database"
+        ?disabled=${!this.ready || this.blocked}
+        @click=${() => this.refreshWorkspace()}
+      >
+        ${w("refresh")}<span class="visually-hidden"
+          >Refresh database</span
+        >
+      </button>`, r = (e) => this.renderRoot.querySelector("kaleidescape-transfers")?.openDialog(e), i = _`<div class="admin-tools">
+      ${e ? _`<button
+                ?disabled=${this.blocked || this.table !== "viewings"}
+                @click=${() => t(() => this.newEntry())}
+              >
+                New Entry
+              </button>
+              <button
+                class="danger"
+                ?disabled=${this.blocked || !this.page?.deletable || !this.selectedRows().length}
+                @click=${() => t(() => this.deleteEntries())}
+              >
+                ${`Delete ${this.selected.size > 1 ? "entries" : "entry"}${this.selected.size ? ` (${this.selected.size})` : ""}`}
+              </button> ` : b}
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => t(() => this.open("database-options"))}
+      >
+        Database options
+      </button>
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => t(() => r("import"))}
+      >
+        Merge Import
+      </button>
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => t(() => r("export"))}
+      >
+        Export
+      </button>
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => t(() => this.renderRoot.querySelector("kaleidescape-database-cleanup")?.open())}
+      >
+        Database cleanup
+      </button>
+    </div>`;
+		return _`<div class="fullscreen-admin">
+      ${_o(this, this.menus, "database", this.scope, this.sidebarAvailable, this.navigationLocked, n, this.ready ? i : void 0)}
+      ${this.ready ? _`<div
+              class="workspaces"
+              role="group"
+              aria-label="Database workspace"
             >
-              New Entry</button
-            ><button
-              class="danger"
-              ?disabled=${this.blocked || !this.page?.deletable || !this.selectedRows().length}
-              @click=${this.deleteEntries}
-            >
-              ${`Delete ${this.selected.size > 1 ? "entries" : "entry"}${this.selected.size ? ` (${this.selected.size})` : ""}`}</button
-            ><button ?disabled=${this.blocked} @click=${() => this.load()}>
-              Refresh database
-            </button>
-          </div>
-          <kaleidescape-database-cleanup
-            .client=${this.client}
-            .scope=${this.scope}
-            .disabled=${this.blocked || !!this.operation}
-            @cleanup-complete=${() => void this.load()}
-          ></kaleidescape-database-cleanup>
-          <kaleidescape-transfers
-            .client=${this.client}
-            .scope=${this.scope ? {
+              ${["reconciliation", "records"].map((e) => _`<button
+                    aria-pressed=${this.workspace === e}
+                    ?disabled=${this.blocked}
+                    @click=${() => {
+			e !== this.workspace && this.changeWorkspace(e);
+		}}
+                  >
+                    ${e === "records" ? "Records" : "Reconciliation"}
+                  </button>`)}
+            </div>` : b}
+      ${this.options()}
+      <div class="database-messages">
+        ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}${this.notice ? _`<p role="status">${this.notice}</p>` : b}${this.preferenceError ? _`<p class="warning">${this.preferenceError}<button @click=${() => this.preferences?.retry()}>Retry preferences</button></p>` : b}${this.retry()}
+      </div>
+      <kaleidescape-database-cleanup
+        external-controls
+        .client=${this.client}
+        .scope=${this.scope}
+        .disabled=${this.blocked || !!this.operation}
+        @cleanup-complete=${() => void this.refreshWorkspace()}
+      ></kaleidescape-database-cleanup>
+      <kaleidescape-transfers
+        external-controls
+        .client=${this.client}
+        .scope=${this.scope ? {
 			...this.scope,
 			revision: this.page?.dataset_revision ?? this.scope.revision
 		} : void 0}
-            .disabled=${this.blocked || !!this.operation}
-            @transfer-busy=${(e) => {
+        .disabled=${this.blocked || !!this.operation}
+        @transfer-busy=${(e) => {
 			this.transferBusy = e.detail, this.busy();
 		}}
-            @database-changed=${() => {
-			this.pending || this.load();
+        @database-changed=${() => {
+			this.pending || this.refreshWorkspace();
 		}}
-          ></kaleidescape-transfers
-          ><button
-            class="database-options-button"
-            ?disabled=${this.blocked}
-            @click=${() => this.open("database-options")}
-          >
-            Options
-          </button>
-        </div>
-        <div class="database-messages">
-          ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}${this.notice ? _`<p role="status">${this.notice}</p>` : b}${this.preferenceError ? _`<p class="warning">${this.preferenceError}<button @click=${() => this.preferences?.retry()}>Retry preferences</button></p>` : b}${this.retry()}
-        </div>
+      ></kaleidescape-transfers>
+      ${this.ready ? e ? this.records() : _`<kaleidescape-purchase-workspace
+                .client=${this.client}
+                .scope=${this.scope}
+                .pageSize=${this.allMode ? "all" : this.fitPage ? 40 : this.filters.limit}
+                .purchaseId=${this.purchaseId}
+                .libraryId=${this.libraryId}
+                .searchOpen=${this.searchOpen}
+                @clear-library-filter=${() => {
+			this.libraryId = void 0, this.requestUpdate();
+		}}
+                @inspect-repair=${async (e) => {
+			this.workspace = "records", this.preferences?.set({ workspace: "records" }), await this.load(), await this.followValues("purchase_repair_events", { request_id: e.detail });
+		}}
+              >
+              </kaleidescape-purchase-workspace>` : _`<p>${this.error ? "" : "Loading database preferences…"}</p>
+              ${this.error ? _`<button @click=${() => this.initialize()}>Retry loading database</button>` : b}`}
+    </div>`;
+	}
+	records() {
+		let e = Object.keys(this.page?.tables ?? Io), t = $.filter((t) => e.includes(t)), n = e.filter((e) => !$.includes(e)), r = (this.page?.schema ?? []).some((e) => e.editable), i = this.page?.items ?? [], a = this.allMode ? Math.max(0, Math.floor(this.rowScrollTop / Ro) - 8) : 0, o = this.allMode ? Math.min(i.length, a + Math.ceil(this.listHeight / Ro) + 16) : i.length;
+		return _`<section class="card database" aria-label="Database management">
+      <div class="entries-header">
         <div class="database-table-selector">
           <div
             class="page-tabs table-tabs"
@@ -23996,7 +24814,7 @@ var No = class extends S {
 			r >= 0 && !this.blocked && (e.preventDefault(), this.changeTable(t[r]), this.updateComplete.then(() => this.renderRoot.querySelector(`#table-${this.table}`)?.focus()));
 		}}
           >
-            ${t.map((e) => _`<button role="tab" id=${`table-${e}`} aria-selected=${this.table === e} tabindex=${this.table === e || !$.includes(this.table) && e === t[0] ? 0 : -1} ?disabled=${this.blocked} @click=${() => this.changeTable(e)}>${Oo[e] ?? e}${this.page ? ` (${this.page.tables[e]})` : ""}</button>`)}
+            ${t.map((e) => _`<button role="tab" id=${`table-${e}`} aria-selected=${this.table === e} tabindex=${this.table === e || !$.includes(this.table) && e === t[0] ? 0 : -1} ?disabled=${this.blocked} @click=${() => this.changeTable(e)}>${Io[e] ?? e}${this.page ? ` (${this.page.tables[e]})` : ""}</button>`)}
           </div>
           ${this.showSystem ? _`<label class="system-table-picker"
                   >System tables<select
@@ -24009,16 +24827,48 @@ var No = class extends S {
 		}}
                   >
                     <option value="">Choose a table</option>
-                    ${jo.map(([e]) => {
-			let t = n.filter((t) => Mo(t) === e);
+                    ${zo.map(([e]) => {
+			let t = n.filter((t) => Bo(t) === e);
 			return t.length ? _`<optgroup label=${e}>
-                            ${t.map((e) => _`<option value=${e}>${Oo[e] ?? e.replaceAll("_", " ")}${this.page ? ` (${this.page.tables[e]})` : ""}</option>`)}
+                            ${t.map((e) => _`<option value=${e}>${Io[e] ?? e.replaceAll("_", " ")}${this.page ? ` (${this.page.tables[e]})` : ""}</option>`)}
                           </optgroup>` : b;
 		})}
                   </select></label
                 >` : b}
+          <div class="toolbar-disclosure">
+            <button
+              aria-label="Sort database records"
+              aria-expanded=${this.menus.open === "record-sort"}
+              aria-controls="record-sort"
+              @click=${() => this.menus.toggle("record-sort")}
+            >
+              Sort
+            </button>
+            <div
+              class="menu-popover"
+              id="record-sort"
+              ?hidden=${this.menus.open !== "record-sort"}
+            >
+              <label
+                >Sort by<select
+                  name="database_sort"
+                  .value=${this.filters.sort ?? ""}
+                  @change=${(e) => this.browse({ sort: e.target.value })}
+                >
+                  ${this.page?.columns.map((e) => _`<option value=${e}>${e}</option>`)}
+                </select></label
+              ><label
+                >Order<button
+                  aria-label="Reverse database sort"
+                  @click=${() => this.browse({ descending: !this.filters.descending })}
+                >
+                  ${this.filters.descending ? "Descending ↓" : "Ascending ↑"}
+                </button></label
+              >
+            </div>
+          </div>
         </div>
-        <div class="database-filters filters">
+        <div class="database-filters filters" ?hidden=${!this.searchOpen}>
           <kaleidescape-database-search
             .client=${this.client}
             .scope=${this.scope}
@@ -24040,33 +24890,17 @@ var No = class extends S {
               Search
             </button></kaleidescape-database-search
           >
-          <label
-            >Sort by<select
-              name="database_sort"
-              .value=${this.filters.sort ?? ""}
-              @change=${(e) => this.browse({ sort: e.target.value })}
-            >
-              ${this.page?.columns.map((e) => _`<option value=${e}>${e}</option>`)}
-            </select></label
-          ><label
-            >Order<button
-              aria-label="Reverse database sort"
-              @click=${() => this.browse({ descending: !this.filters.descending })}
-            >
-              ${this.filters.descending ? "Descending ↓" : "Ascending ↑"}
-            </button></label
-          >
         </div>
       </div>
-      <div class="entries-layout">
+      <div class="entries-layout" data-selected=${!!this.detail}>
         <section
           class="database-entries entries-list"
           aria-label="Database entries"
         >
           <div class="card-head">
             <span class="database-table-heading"
-              ><h2>${Oo[this.table] ?? this.table}</h2>
-              ${K(Oo[this.table] ?? this.table, yo[this.table] ?? "Database table records.")}</span
+              ><h2>${Io[this.table] ?? this.table}</h2>
+              ${K(Io[this.table] ?? this.table, xo[this.table] ?? "Database table records.")}</span
             >
           </div>
           ${this.loading ? _`<p role="status">Loading database…</p>` : b}
@@ -24076,7 +24910,7 @@ var No = class extends S {
             aria-label="Database rows"
             @scroll=${this.scrollRows}
           >
-            ${this.allMode && a ? _`<li class="entry-spacer" role="presentation" aria-hidden="true" style=${`height:${a * Ao}px`}></li>` : b}
+            ${this.allMode && a ? _`<li class="entry-spacer" role="presentation" aria-hidden="true" style=${`height:${a * Ro}px`}></li>` : b}
             ${Lr(i.slice(a, o), (e, t) => `${this.request}:${a + t}`, (e, t) => {
 			let n = a + t;
 			return _`<li
@@ -24103,7 +24937,7 @@ var No = class extends S {
                   </button>
                 </li>`;
 		})}
-            ${this.allMode && o < i.length ? _`<li class="entry-spacer" role="presentation" aria-hidden="true" style=${`height:${(i.length - o) * Ao}px`}></li>` : b}
+            ${this.allMode && o < i.length ? _`<li class="entry-spacer" role="presentation" aria-hidden="true" style=${`height:${(i.length - o) * Ro}px`}></li>` : b}
           </ul>
           ${this.allMode && this.moreLoading ? _`<p role="status">Loading more rows…</p>` : b}
           ${this.allMode && this.moreError ? _`<p class="error" role="alert">${this.moreError} Refresh database to restart.</p>` : b}
@@ -24115,6 +24949,14 @@ var No = class extends S {
           tabindex="0"
         >
           <div class="card-head">
+            <button
+              class="records-back"
+              @click=${() => {
+			this.detail = void 0, this.requestUpdate(), this.updateComplete.then(() => this.renderRoot.querySelector(".entry-name")?.focus());
+		}}
+            >
+              Back to records
+            </button>
             <h2>Entry details</h2>
             ${this.detail ? _`<button
                     ?disabled=${this.blocked || !r && this.table !== "purchase_records"}
@@ -24144,6 +24986,7 @@ var No = class extends S {
                             ></kaleidescape-library-cover>
                           </div>
                           ${this.scope?.library_enabled ? b : _`<small>Enable Library to preview cached artwork.</small>`}` : b}
+                  ${this.table === "purchase_records" ? _`<button @click=${() => this.changeWorkspace("reconciliation", String(this.detail.id))}>Manage purchase association</button>` : this.table === "library" ? _`<button @click=${() => this.changeWorkspace("reconciliation", void 0, String(this.detail.id))}>Inspect linked purchases</button>` : b}
                   <div class="database-relationships">
                     <section
                       class="database-references"
@@ -24159,7 +25002,7 @@ var No = class extends S {
                                       ?disabled=${this.blocked}
                                       @click=${() => this.follow(e)}
                                     >
-                                      ${this.referenceText(e.table, Object.values(e.key).map((e) => this.detail[e]))}
+                                      ${this.outgoingLabels[e.key.id] ? this.outgoingLabels[e.key.id] + " · " : ""}${this.referenceText(e.table, Object.values(e.key).map((e) => this.detail[e]))}
                                     </button>
                                   </li>`)}
                             </ul>` : _`<small>None</small>`;
@@ -24178,14 +25021,14 @@ var No = class extends S {
                                 >
                                   Retry
                                 </button>` : this.referencedBy.length ? _`<ul>
-                                  ${this.referencedBy.map((e) => _`${e.items.map((t) => _`<li><button class="link" ?disabled=${this.blocked} @click=${() => this.followValues(e.table, t)}>${this.referenceText(e.table, Object.values(t))}</button></li>`)}${e.more ? _`<li>
+                                  ${this.referencedBy.map((e) => _`${e.items.map((t, n) => _`<li><button class="link" ?disabled=${this.blocked} @click=${() => this.followValues(e.table, t)}>${e.labels?.[n] ? e.labels[n] + " · " : ""}${this.referenceText(e.table, Object.values(t))}</button></li>`)}${e.more ? _`<li>
                                               <button
                                                 class="link"
                                                 ?disabled=${this.blocked}
                                                 @click=${() => this.follow(e)}
                                               >
                                                 View all
-                                                ${Oo[e.table] ?? e.table}
+                                                ${Io[e.table] ?? e.table}
                                               </button>
                                             </li>` : b}`)}
                                 </ul>` : _`<small>None</small>`}
@@ -24220,7 +25063,7 @@ var No = class extends S {
       </div>
       <footer class="entries-footer">
         <span
-          >${Oo[this.table] ?? this.table} · ${this.page?.total ?? 0} total
+          >${Io[this.table] ?? this.table} · ${this.page?.total ?? 0} total
           · Revision ${this.page?.dataset_revision ?? 0}</span
         >
         ${this.page ? _`<div class="pagination database-pagination">
@@ -24248,18 +25091,17 @@ var No = class extends S {
                       </div>`}
               </div>` : b}
       </footer>
-      ${this.options()}
       <dialog
         id="database-edit"
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
       >
         <div class="card-head">
           <h2>
             ${this.operation === "new" ? "New viewing" : "Edit database entry"}
           </h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
         <p class="warning">
           Only supported fields can change. Source metadata may be restored by a
@@ -24279,7 +25121,7 @@ var No = class extends S {
                     @draft-change=${(e) => {
 			this.createDraft = e.detail, this.requestUpdate();
 		}}
-                    @access-denied=${() => this.fail(new A("unauthorized"))}
+                    @access-denied=${() => this.fail(new j("unauthorized"))}
                   ></kaleidescape-manual-viewing>` : (this.page?.schema ?? []).filter((e) => e.editable).map((e) => _`<div class="database-edit-field">
                           <label
                             >${e.name}${e.type === "json" || e.name === "notes" ? _`<textarea
@@ -24340,15 +25182,15 @@ var No = class extends S {
       <dialog
         id="database-delete"
         class="database-dialog"
-        @click=${z}
+        @click=${B}
         @cancel=${this.close}
       >
         <div class="card-head">
           <h2>
             Permanently delete
-            ${V(this.selectedRows().length, "entry", "entries")}?
+            ${H(this.selectedRows().length, "entry", "entries")}?
           </h2>
-          ${R((e) => this.close(e))}
+          ${z((e) => this.close(e))}
         </div>
         <p>
           Database deletion is permanent. Associated memberships/session
@@ -24379,8 +25221,8 @@ var No = class extends S {
 	}
 };
 // src/ui/view-mode.ts
-customElements.get("kaleidescape-database") || customElements.define("kaleidescape-database", No), C();
-function Po(e, t, n) {
+customElements.get("kaleidescape-database") || customElements.define("kaleidescape-database", Vo), C();
+function Ho(e, t, n) {
 	return _`<button
     type="button"
     class="view-mode-switch"
@@ -24397,10 +25239,10 @@ function Po(e, t, n) {
     ></span>
   </button>`;
 }
-ft(), F(), C(), N(), L(), B(), st(), Ei(), Ii(), tt(), jr(), Ar();
-var Fo = class extends S {
+D(), I(), C(), P(), R(), V(), st(), Ei(), Ii(), jr(), Ar();
+var Uo = class extends S {
 	constructor() {
-		super(), this.narrow = !1, this.api = null, this.coverSession = new kt(), this.navigationScroll = new Ia(this, () => `${this.hass?.user?.id ?? "preview"}:${this.info?.entry_id ?? ""}:${this.info?.dataset_id ?? ""}`), this.generation = 0, this.mutationEpoch = 0, this.detailRequest = 0, this.info = null, this.selected = null, this.editMovieId = null, this.editTitleTouched = !1, this.draft = null, this.initial = null, this.manual = null, this.manualInitial = "", this.journal = new ba(), this.loading = !1, this.detailLoading = !1, this.saving = !1, this.pending = null, this.confirmDelete = !1, this.error = "", this.lastError = "", this.notice = "", this.playbackPlayer = "", this.activePage = "journal", this.navigationReady = !1, this.settingsBusy = !1, this.maintenanceBusy = !1, this.advancedView = !0, this.modeReady = !1, this.modeScope = "", this.modeError = "", this.controlLocked = !1, this.locationChanged = (e) => {
+		super(), this.narrow = !1, this.api = null, this.coverSession = new Ot(), this.navigationScroll = new Ia(this, () => `${this.hass?.user?.id ?? "preview"}:${this.info?.entry_id ?? ""}:${this.info?.dataset_id ?? ""}`), this.generation = 0, this.mutationEpoch = 0, this.detailRequest = 0, this.info = null, this.selected = null, this.editMovieId = null, this.editTitleTouched = !1, this.draft = null, this.initial = null, this.manual = null, this.manualInitial = "", this.journal = new ba(), this.loading = !1, this.detailLoading = !1, this.saving = !1, this.pending = null, this.confirmDelete = !1, this.error = "", this.lastError = "", this.notice = "", this.playbackPlayer = "", this.activePage = "journal", this.navigationReady = !1, this.settingsBusy = !1, this.maintenanceBusy = !1, this.advancedView = !0, this.modeReady = !1, this.modeScope = "", this.modeError = "", this.controlLocked = !1, this.locationChanged = (e) => {
 			if (e.type === "popstate" && this.navigationReady && this.info?.permissions.edit) {
 				let e = nt(this.info.ui_defaults?.default_landing_page, this.advancedView, !!this.info.library_enabled);
 				e !== this.activePage && this.switchPage(e, void 0, !0), new URLSearchParams(location.search).get("companion_page") !== this.activePage && E(this.activePage);
@@ -24416,14 +25258,14 @@ var Fo = class extends S {
 	}
 	static {
 		this.styles = [
-			I,
+			L,
 			Fa,
 			Ta
 		];
 	}
 	modeControl(e = !1) {
 		return _`<div class="mode-control" slot="view-mode">
-      ${Po(this.advancedView, e, () => void this.changeMode())}
+      ${Ho(this.advancedView, e, () => void this.changeMode())}
       ${this.modeError ? _`<small role="alert">Mode preference did not save. <button @click=${() => this.modePreferences?.retry()}>Retry</button></small>` : b}
     </div>`;
 	}
@@ -24434,7 +25276,7 @@ var Fo = class extends S {
 		if (!this.info?.permissions.edit || !this.modeReady || this.loading || this.saving || this.pending || this.maintenanceBusy || this.settingsBusy || this.controlLocked || !this.discard()) return;
 		this.advancedView = !this.advancedView;
 		let e = !this.advancedView && ["database", "settings"].includes(this.activePage);
-		this.advancedView || (this.closeEditor(!0), e && (this.activePage = nt(this.info.ui_defaults?.default_landing_page, !1, !!this.info.library_enabled, !1), E(this.activePage))), this.modePreferences?.set({ advanced_view: this.advancedView }), this.requestUpdate(), e && (await this.updateComplete, await ct(this, this.activePage, `page-${this.activePage}`));
+		this.advancedView || (this.closeEditor(!0), e && (this.activePage = nt(this.info.ui_defaults?.default_landing_page, !1, !!this.info.library_enabled, !1), E(this.activePage))), this.modePreferences?.set({ advanced_view: this.advancedView }), this.requestUpdate(), e && (await this.updateComplete, await ct(this, this.activePage));
 	}
 	willUpdate(e) {
 		if (e.has("hass") || e.has("client")) {
@@ -24443,7 +25285,7 @@ var Fo = class extends S {
 					this.bind(null);
 					return;
 				}
-				(this.haConnection !== this.hass.connection || this.haUser !== this.hass.user.id) && (this.haConnection = this.hass.connection, this.haUser = this.hass.user.id, this.haClient = new yt({
+				(this.haConnection !== this.hass.connection || this.haUser !== this.hass.user.id) && (this.haConnection = this.hass.connection, this.haUser = this.hass.user.id, this.haClient = new vt({
 					callWS: (e) => this.hass.callWS(e),
 					fetchWithAuth: (e, t) => this.hass.fetchWithAuth(e, t)
 				})), this.bind(this.haClient);
@@ -24463,7 +25305,7 @@ var Fo = class extends S {
 		this.api !== e && (this.clearPrivate(), this.api = e, this.error = "", this.requestUpdate(), e && this.refresh());
 	}
 	fail(e) {
-		D(e) === "unauthorized" && this.clearPrivate(), this.lastError = D(e), this.error = O(e), this.requestUpdate();
+		O(e) === "unauthorized" && this.clearPrivate(), this.lastError = O(e), this.error = k(e), this.requestUpdate();
 	}
 	dirty() {
 		return this.manual ? JSON.stringify(this.manual) !== this.manualInitial : this.draft && (this.editTitleTouched || JSON.stringify(this.draft) !== JSON.stringify(this.initial));
@@ -24474,12 +25316,8 @@ var Fo = class extends S {
 	async switchPage(e, t, n = !1) {
 		!this.advancedView && (e === "database" || e === "settings") || e === "library" && !this.info?.library_enabled || e === this.activePage && !(e === "journal" && this.journalMovie) || this.loading || this.saving || this.pending || this.maintenanceBusy || this.settingsBusy || this.controlLocked || !this.discard() || (this.navigationScroll.save(this.activePage), this.activePage === "database" && (this.databaseNavigation = this.renderRoot.querySelector("kaleidescape-database")?.snapshotNavigation()), this.closeEditor(), this.libraryTitleId = t?.libraryTitleId, this.libraryCriterion = t?.libraryCriterion, e === "journal" && (this.journalMovie = t?.movie, t?.movie && (this.journal = new ba())), this.activePage = e, n || E(e, !0), this.error = this.notice = "", this.requestUpdate(), this.updateComplete.then(() => this.navigationScroll.restore(e)));
 	}
-	pageKey(e) {
-		let t = at.filter((e) => e.id !== "library" || this.info?.library_enabled), n = t.findIndex((e) => e.id === this.activePage), r = e.key === "ArrowRight" ? (n + 1) % t.length : e.key === "ArrowLeft" ? (n + t.length - 1) % t.length : e.key === "Home" ? 0 : e.key === "End" ? t.length - 1 : -1;
-		r < 0 || (e.preventDefault(), this.navigateAndFocus(t[r].id));
-	}
 	async navigateAndFocus(e) {
-		await this.switchPage(e), this.activePage === e && await ct(this, e, `page-${e}`);
+		await this.switchPage(e), this.activePage === e && await ct(this, e);
 	}
 	async refresh(e = !1) {
 		if (!this.api || this.pending || !this.discard()) return;
@@ -24492,13 +25330,13 @@ var Fo = class extends S {
 				({entries: r} = await t.info());
 			}
 			if (n !== this.generation) return;
-			if (!r.length || r[0].api_version !== 1) throw new A("not_ready");
+			if (!r.length || r[0].api_version !== 1) throw new j("not_ready");
 			if (this.coverSession.bind(r[0]), this.info = r[0], !this.info.permissions.edit) return;
 			let i = `${this.info.entry_id}:${this.info.dataset_id}`;
 			if (!this.modePreferences || !this.modeReady || this.modeScope !== i) {
 				this.modeReady = !1, this.modePreferences?.dispose();
 				let e = new Y(t, this.info, !1, (t) => {
-					this.modePreferences === e && (this.modeError = t ? O(t) : "", this.requestUpdate());
+					this.modePreferences === e && (this.modeError = t ? k(t) : "", this.requestUpdate());
 				}, "interface");
 				this.modePreferences = e, this.modeScope = i;
 				let r = await e.load();
@@ -24570,7 +25408,7 @@ var Fo = class extends S {
 					patch: e
 				} : { data: e }), await this.commit();
 			} catch (e) {
-				D(e) === "request_id_unavailable" ? this.fail(e) : (this.error = this.manual && e instanceof Error ? e.message : "Check the dates and numeric fields before saving.", this.requestUpdate());
+				O(e) === "request_id_unavailable" ? this.fail(e) : (this.error = this.manual && e instanceof Error ? e.message : "Check the dates and numeric fields before saving.", this.requestUpdate());
 			}
 		}
 	}
@@ -24607,7 +25445,7 @@ var Fo = class extends S {
 				"invalid_request",
 				"conflict",
 				"unauthorized"
-			].includes(D(e)) && (this.pending = null), this.fail(e);
+			].includes(O(e)) && (this.pending = null), this.fail(e);
 		} finally {
 			n === this.generation && r === this.mutationEpoch && (this.saving = !1, this.requestUpdate());
 		}
@@ -24637,7 +25475,7 @@ var Fo = class extends S {
                 @draft-change=${(e) => {
 			this.manual = e.detail, this.requestUpdate();
 		}}
-                @access-denied=${() => this.fail(new A("unauthorized"))}
+                @access-denied=${() => this.fail(new j("unauthorized"))}
               ></kaleidescape-manual-viewing>` : Aa(this.draft, (e, t) => this.input(e, t), _`<kaleidescape-library-title-picker
                     .client=${this.api}
                     .scope=${this.info}
@@ -24652,7 +25490,7 @@ var Fo = class extends S {
 				title: e.detail.query
 			}, this.requestUpdate());
 		}}
-                    @access-denied=${() => this.fail(new A("unauthorized"))}
+                    @access-denied=${() => this.fail(new j("unauthorized"))}
                   ></kaleidescape-library-title-picker>
                   <small
                     >Selecting a different movie keeps the recorded times and
@@ -24716,7 +25554,7 @@ var Fo = class extends S {
       .modeControl=${this.modeControl(e)}
       @marquee-navigate=${this.navigateFromMenu}
       @journal-refresh=${() => this.refresh()}
-      @access-denied=${() => this.fail(new A("unauthorized"))}
+      @access-denied=${() => this.fail(new j("unauthorized"))}
       @journal-add=${this.newRecord}
       @edit-viewing=${(e) => this.editCalendarViewing(e.detail)}
       @journal-edit=${(t) => {
@@ -24745,14 +25583,14 @@ var Fo = class extends S {
         data-admin-dialog
         class="database-dialog journal-dialog"
         aria-labelledby="journal-editor-title"
-        @click=${z}
+        @click=${B}
         @cancel=${this.cancelEdit}
       >
         <div class="card-head">
           <h2 id="journal-editor-title">
             ${this.manual ? "New viewing" : "Edit viewing"}
           </h2>
-          ${R((e) => this.cancelEdit(e))}
+          ${z((e) => this.cancelEdit(e))}
         </div>
         ${this.notice ? _`<p class="notice" role="status">${this.notice}</p>` : b}
         ${this.error ? _`<p class="error" role="alert">${this.error}</p>` : b}
@@ -24764,12 +25602,12 @@ var Fo = class extends S {
         data-admin-dialog
         class="database-dialog"
         aria-labelledby="journal-delete-title"
-        @click=${z}
+        @click=${B}
         @cancel=${this.cancelDelete}
       >
         <div class="card-head">
           <h2 id="journal-delete-title">Remove this entry from the journal?</h2>
-          ${R((e) => this.cancelDelete(e))}
+          ${z((e) => this.cancelDelete(e))}
         </div>
         <p>${this.selected?.title}</p>
         <p>
@@ -24799,7 +25637,7 @@ var Fo = class extends S {
         ${this.error ? _`<button @click=${() => this.refresh()}>Retry</button>` : b}
       </main>`;
 		let e = this.loading || this.saving || !!this.pending || this.maintenanceBusy || this.settingsBusy || this.controlLocked;
-		if (this.activePage === "now-playing" && this.info?.permissions.edit && this.api) return _`<main class="marquee-shell">
+		return this.activePage === "now-playing" && this.info?.permissions.edit && this.api ? _`<main class="marquee-shell">
         <kaleidescape-now-playing
           marquee
           .advanced=${this.advancedView}
@@ -24815,42 +25653,11 @@ var Fo = class extends S {
           @player-changed=${(e) => {
 			this.playbackPlayer = e.detail;
 		}}
-          @access-denied=${() => this.fail(new A("unauthorized"))}
+          @access-denied=${() => this.fail(new j("unauthorized"))}
           >${this.modeControl(e)}</kaleidescape-now-playing
         >
         ${this.error ? _`<div class="error" role="alert">${this.error}</div>` : b}
-      </main>`;
-		let t = this.activePage === "library" && !!this.info && !!this.api, n = this.activePage === "journal" && !!this.info && !!this.api, r = t || n;
-		return _`<main class=${r ? "marquee-shell library-shell" : ""}>
-      ${r ? b : _`<header>
-                ${this.hass && this.narrow ? _`<button class="menu" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", {
-			bubbles: !0,
-			composed: !0
-		}))}>☰</button>` : b}
-                <img
-                  class="companion-icon"
-                  src=${et}
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div class="grow">
-                  <h1>Kaleidescape Companion</h1>
-                  <p>
-                    ${at.find((e) => e.id === this.activePage).description}
-                  </p>
-                </div>
-                ${this.info?.permissions.edit ? this.modeControl(e) : b}
-              </header>
-              ${this.info?.permissions.edit ? _`<div class="page-navigation">
-                      <div
-                        class="page-tabs"
-                        role="tablist"
-                        aria-label="Companion pages"
-                        @keydown=${(e) => this.pageKey(e)}
-                      >
-                        ${at.map((t) => _`<button id=${`page-${t.id}`} role="tab" aria-selected=${this.activePage === t.id} aria-controls="companion-page" tabindex=${this.activePage === t.id ? "0" : "-1"} ?disabled=${e || t.id === "library" && !this.info?.library_enabled} title=${t.id === "library" && !this.info?.library_enabled ? "Enable library sync in Settings" : b} @click=${() => this.switchPage(t.id)}>${t.label}</button>`)}
-                      </div>
-                    </div>` : b}`}
+      </main>` : _`<main class="marquee-shell library-shell">
       ${this.error ? _`<div class="error" role="alert">${this.error}${this.lastError === "conflict" && this.selected ? _` <button ?disabled=${e} @click=${this.reloadSelected}>Reload entry</button>` : b}</div>` : b}
       ${this.notice ? _`<div class="notice" role="status">${this.notice}</div>` : b}
       ${this.api ? this.info ? _`<section
@@ -24865,9 +25672,8 @@ var Fo = class extends S {
                 @playback-started=${(e) => {
 			this.playbackPlayer = e.detail, this.switchPage("now-playing");
 		}}
-                role=${r ? "region" : "tabpanel"}
-                aria-label=${t ? "Library" : n ? "Journal" : b}
-                aria-labelledby=${r ? b : `page-${this.activePage}`}
+                role="region"
+                aria-label=${this.activePage.charAt(0).toUpperCase() + this.activePage.slice(1)}
               >
                 ${this.activePage === "library" ? _`<kaleidescape-library
                         .client=${this.api}
@@ -24881,25 +25687,32 @@ var Fo = class extends S {
                         .cacheUser=${this.hass?.user?.id}
                         .openTitleId=${this.libraryTitleId}
                         .openCriterion=${this.libraryCriterion}
-                        @access-denied=${() => this.fail(new A("unauthorized"))}
+                        @access-denied=${() => this.fail(new j("unauthorized"))}
                         @library-disabled=${() => {
 			this.activePage = "journal", this.refresh();
 		}}
                         >${this.modeControl(e)}</kaleidescape-library
                       >` : this.activePage === "database" ? _`<kaleidescape-database
+                          .sidebarAvailable=${!!this.hass && this.narrow}
+                          .navigationLocked=${e}
+                          @marquee-navigate=${this.navigateFromMenu}
                           .client=${this.api}
                           .scope=${this.info}
                           .navigationState=${this.databaseNavigation}
-                          @access-denied=${() => this.fail(new A("unauthorized"))}
+                          @access-denied=${() => this.fail(new j("unauthorized"))}
                           @maintenance-busy=${(e) => {
 			this.maintenanceBusy !== e.detail && (this.maintenanceBusy = e.detail, this.requestUpdate());
 		}}
                           @database-changed=${() => this.refreshInfo()}
-                        ></kaleidescape-database>` : this.activePage === "settings" ? _`<kaleidescape-settings
+                          >${this.modeControl(e)}</kaleidescape-database
+                        >` : this.activePage === "settings" ? _`<kaleidescape-settings
+                            .sidebarAvailable=${!!this.hass && this.narrow}
+                            .navigationLocked=${e}
+                            @marquee-navigate=${this.navigateFromMenu}
                             .client=${this.api}
                             .scope=${this.info}
                             .navigationUser=${this.hass?.user?.id}
-                            @access-denied=${() => this.fail(new A("unauthorized"))}
+                            @access-denied=${() => this.fail(new j("unauthorized"))}
                             @settings-busy=${(e) => {
 			this.settingsBusy !== e.detail && (this.settingsBusy = e.detail, this.requestUpdate());
 		}}
@@ -24910,7 +25723,8 @@ var Fo = class extends S {
 				this.updateComplete.then(() => this.navigationScroll.restore("settings")), this.api === e && this.info && (this.notice = "Settings saved.", this.requestUpdate());
 			});
 		}}
-                          ></kaleidescape-settings>` : this.renderJournal(e)}
+                            >${this.modeControl(e)}</kaleidescape-settings
+                          >` : this.renderJournal(e)}
               </section>` : _`<div class="empty" role="status">
                 <strong
                   >${this.loading ? "Connecting to the journal…" : "Journal unavailable"}</strong
@@ -24926,5 +25740,5 @@ var Fo = class extends S {
     </main>`;
 	}
 };
-customElements.get("kaleidescape-panel") || customElements.define("kaleidescape-panel", Fo);
-export { Fo as KaleidescapePanel };
+customElements.get("kaleidescape-panel") || customElements.define("kaleidescape-panel", Uo);
+export { Uo as KaleidescapePanel };

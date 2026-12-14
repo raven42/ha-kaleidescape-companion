@@ -8,10 +8,11 @@ instance when learning the workflow.
 
 ## Inspect before editing
 
-Open **Database**, select Viewings, Sessions, Library or Purchases, then select
-a row to inspect its details. **Options** controls page size, table and
-system-table visibility for your account/profile. Relationship links open the
-referenced local record. Protected system tables remain read-only when shown.
+Open **Database → Records**, select Viewings, Sessions, Library or Purchases,
+then select a row to inspect its details. **More → Options** controls page size,
+table and system-table visibility for your account/profile. Relationship links
+open the referenced local record. Protected system tables remain read-only when
+shown.
 
 A minimal read-only example is to choose **Library** and enter this condition:
 
@@ -63,11 +64,11 @@ correction and reversal use the [receipt guide](purchases-and-receipts.md).
 | **Export / import settings**   | Selected native/display configuration categories; credentials excluded. Does not move Journal/Library content.                                                     |
 | Compatible full HA/data backup | Recover configuration and private data together, accounting for artwork, credentials, schema and pending external operations. Restore with HA stopped.             |
 
-To make a private download, choose **Database → Export**, review the privacy
-notice and select **Export JSON** or **Export SQLite**. Confirm the download
-completed and store it in a protected location. Exports can contain deleted
-history, prices, source identities and other private records; they are not the
-household reader's limited view.
+To make a private download, choose **Database → More → Export**, review the
+privacy notice and select **Export JSON** or **Export SQLite**. Confirm the
+download completed and store it in a protected location. Exports can contain
+deleted history, prices, source identities and other private records; they are
+not the household reader's limited view.
 
 For an optional offline integrity check of a downloaded SQLite export, a
 prepared contributor checkout provides:
@@ -85,7 +86,7 @@ correct. The UI does not require the developer tooling.
 1. For a general merge, disable automatic recording and save. Purchase-only
    reconciliation is a separate operation that can run while recording remains
    enabled.
-2. In **Database → Merge Import**, choose a private `.json`, `.sqlite`,
+2. In **Database → More → Merge Import**, choose a private `.json`, `.sqlite`,
    `.sqlite3` or `.db` export and select **Review import**. This uploads and
    previews; it does not write records yet.
 3. Inspect counts and expand proposed before/after changes. Eligible

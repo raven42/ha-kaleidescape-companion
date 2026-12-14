@@ -67,22 +67,13 @@ export class ToolbarPopovers implements ReactiveController {
   }
 }
 
-export async function focusPageNavigation(
-  host: LitElement,
-  page: Page,
-  tabId: string,
-) {
+export async function focusPageNavigation(host: LitElement, page: Page) {
   await host.updateComplete;
-  if (page === "library" || page === "now-playing" || page === "journal") {
-    const view = host.renderRoot.querySelector<
-      LitElement & { focusNavigation(): void }
-    >(`kaleidescape-${page}`);
-    await view?.updateComplete;
-    if (view?.isConnected) view.focusNavigation();
-  } else
-    host.renderRoot
-      .querySelector<HTMLButtonElement>(`#${tabId}`)
-      ?.focus({ preventScroll: true });
+  const view = host.renderRoot.querySelector<
+    LitElement & { focusNavigation(): void }
+  >(`kaleidescape-${page}`);
+  await view?.updateComplete;
+  if (view?.isConnected) view.focusNavigation();
 }
 
 export function applicationNavigation(
@@ -169,7 +160,8 @@ export function applicationNavigation(
 export const appToolbarStyles = css`
   .now-playing,
   .fullscreen-library,
-  .fullscreen-journal {
+  .fullscreen-journal,
+  .fullscreen-admin {
     --accent: #80d5ed;
     --surface: #18232d;
     --line: #ffffff2e;

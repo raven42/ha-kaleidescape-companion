@@ -66,6 +66,7 @@ class JournalRepository:
         self._import_active = False
         self._import_task: asyncio.Task | None = None
         self._import_plan: dict | None = None
+        self._purchase_workspace = None
         self._purchase_repair_plan: dict | None = None
         self._export_directory = path.with_name(f".{path.name}.exports")
         self._artwork_directory = path.parent / "artwork"
@@ -642,6 +643,7 @@ class JournalRepository:
             await loop.run_in_executor(None, self._worker.shutdown, True)
 
     def _close(self) -> None:
+        self._purchase_workspace = None
         self._import_plan = None
         self._read_cache.clear()
         if self._connection is not None:
@@ -1013,7 +1015,12 @@ class JournalRepository:
             }
         db = self._db()
         plan = import_merge.review(
-            db, json.dumps(records).encode(), "json", actor, purchase_only=True
+            db,
+            json.dumps(records).encode(),
+            "json",
+            actor,
+            purchase_only=True,
+            automatic=True,
         )
         rows = plan["public"]["rows"]
         problems = [row for row in rows if row["needs_match"] or row["conflicts"]]
@@ -1032,11 +1039,25 @@ class JournalRepository:
         from ..library.purchases import index as purchase_index
 
         existing = purchase_index(db)
+        conflicted = {row["key"] for row in problems if row["conflicts"]}
+
+        def pending_save(record):
+            old = existing.get(record["id"])
+            if old is None:
+                return True
+            return (
+                old["pending"]
+                and f"purchases:{record['id']}" not in conflicted
+                and any(
+                    old["record"][key] is None and record[key] is not None
+                    for key in ("purchase_price", "retail_price")
+                )
+            )
+
         pending_records = [
             record
             for record in records
-            if f"purchases:{record['id']}" in unmatched_keys
-            and record["id"] not in existing
+            if f"purchases:{record['id']}" in unmatched_keys and pending_save(record)
         ]
         unchanged_count = sum(
             row["action"] == "unchanged"
@@ -1144,20 +1165,89 @@ class JournalRepository:
         """Create an administrator review of durable unmatched purchases."""
         return await self._call(self._purchase_reconciliation, self._actor(actor_id))
 
+    async def async_purchase_queue(
+        self,
+        status="review",
+        query="",
+        offset=0,
+        purchase_id=None,
+        library_id=None,
+        revision=None,
+        *,
+        limit=40,
+        origin=None,
+    ):
+        return await self._call(
+            self._search_read,
+            self._purchase_queue,
+            status,
+            query,
+            offset,
+            purchase_id,
+            library_id,
+            revision,
+            limit,
+            origin,
+        )
+
+    def _purchase_queue(
+        self,
+        db,
+        status,
+        query,
+        offset,
+        purchase_id,
+        library_id,
+        revision,
+        limit,
+        origin,
+    ):
+        from .purchase_workspace import PurchaseWorkspace
+
+        current = db.execute("SELECT revision FROM schema_metadata").fetchone()[0]
+        if revision is not None and revision != current:
+            raise JournalError(
+                "conflict", "Database changed; refresh the purchase queue"
+            )
+        if (
+            self._purchase_workspace is None
+            or self._purchase_workspace.revision != current
+        ):
+            self._purchase_workspace = PurchaseWorkspace(db, current)
+        return self._purchase_workspace.page(
+            db, status, query, offset, purchase_id, library_id, limit, origin
+        )
+
+    async def async_purchase_targets(self, query, revision):
+        from .purchase_workspace import targets
+
+        return await self._call(self._search_read, targets, query, revision)
+
     async def async_purchase_repair_preview(
-        self, action, key, token, changes, actor_id
+        self, action, key, token, changes, actor_id, revision=None
     ):
         """Preview a private receipt repair on the repository worker."""
         actor = self._actor(actor_id)
         if actor is None:
             raise invalid("Purchase repairs require an administrator")
         return await self._call(
-            self._purchase_repair_preview, action, key, token, changes, actor
+            self._purchase_repair_preview, action, key, token, changes, actor, revision
         )
 
-    def _purchase_repair_preview(self, action, key, token, changes, actor):
+    def _purchase_repair_preview(self, action, key, token, changes, actor, revision):
         from .purchase_repair import preview
 
+        if (
+            action in {"associate", "confirm", "reject", "defer", "unlink"}
+            and type(revision) is not int
+        ):
+            raise invalid("Provide the purchase queue revision")
+        if (
+            revision is not None
+            and revision
+            != self._db().execute("SELECT revision FROM schema_metadata").fetchone()[0]
+        ):
+            raise JournalError("conflict", "Database changed; refresh before reviewing")
         self._purchase_repair_plan = preview(
             self._db(), action, key, token, changes, actor
         )

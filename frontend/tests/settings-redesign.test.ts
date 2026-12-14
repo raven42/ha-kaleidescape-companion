@@ -52,6 +52,31 @@ async function select(section: string) {
   await flush();
 }
 
+it("contains positioned field descriptions in the Settings scroller below the toolbar", async () => {
+  await mount({ library_enabled: true, calendar_enabled: true });
+  const body = root().querySelector<HTMLElement>(".admin-body")!;
+  expect(
+    root().querySelector('[role="toolbar"]')!.closest(".admin-body"),
+  ).toBeNull();
+  expect(getComputedStyle(body.querySelector(".settings-top")!).position).toBe(
+    "sticky",
+  );
+  for (const section of ["library", "metadata", "calendar"]) {
+    await select(section);
+    const active = body.querySelector('[role="tabpanel"]:not([hidden])')!;
+    expect(active.id).toBe(`settings-${section}`);
+    const fields =
+      active.querySelector("kaleidescape-enrichment-settings")?.shadowRoot ??
+      active;
+    expect(
+      getComputedStyle(fields.querySelector(".setting-description")!).position,
+    ).toBe("absolute");
+  }
+  const style = getComputedStyle(body);
+  expect(style.overflow).toBe("auto");
+  expect(style.position).toBe("relative");
+});
+
 it("categorizes every current option exactly once and has one automation inventory", async () => {
   const transport = await mount({
     library_enabled: true,

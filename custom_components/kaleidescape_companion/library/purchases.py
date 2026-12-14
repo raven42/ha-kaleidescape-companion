@@ -7,8 +7,11 @@ import time
 from urllib.parse import urlsplit
 
 from ..core.models import JournalError, invalid, text, timestamp
+from . import purchase_evidence
 from .importing import purchase_date
-from .title_matching import TitleMatcher, TitleQuery, store_title
+
+# Retain the adapter entry point used by offline import tools.
+title_query = purchase_evidence.title_query
 
 PURCHASE_COLUMNS = {
     "id",
@@ -383,52 +386,54 @@ def index(db):
     }
 
 
-def title_query(record) -> TitleQuery:
-    """Adapt invoice fields to reusable title evidence without changing identity."""
-    alternate, year = store_title(record.get("href"))
-    return TitleQuery(
-        title=record["title"],
-        alternate_title=alternate,
-        year=year,
-        source_id=record.get("source_id"),
-        source_group=record.get("source_group"),
-    )
-
-
-def propose_link(db, record, old, matcher=None):
+def propose_link(
+    db, record, old, matcher: purchase_evidence.PurchaseEvidence, *, automatic=False
+):
     """Preserve stored identities; other names/years only suggest a reviewed owner."""
+    kind = None
     if old and not old["pending"]:
         target = old["owner"]
         reason = "Existing Library entry preserved"
     else:
         target = record.get("library_id")
         reason = "Review exact Library entry"
-        if target:
-            row = db.execute(
-                "SELECT id FROM library WHERE id=? AND available=1 AND "
-                "purchase_match_pending=0",
-                (target,),
-            ).fetchone()
-            target = row[0] if row else None
-        else:
-            if matcher is None:
-                matcher = TitleMatcher(
-                    db,
-                    preferred_ids=(
-                        link["owner"]
-                        for link in index(db).values()
-                        if not link["pending"]
-                    ),
+        if target and not automatic:
+            row = matcher.versions.get(target)
+            if row is None or (
+                record.get("source_id")
+                and (record["source_id"], record["source_group"])
+                != (row["source_id"], row["source_group"])
+            ):
+                return (
+                    None,
+                    "Saved Library version is unavailable or conflicts with its source",
+                    None,
                 )
-            match = matcher.match(title_query(record))
-            return match.target, match.detail
+            state = matcher.decisions.get(record["id"])
+            if state and (
+                state.deferred
+                or (row["source_id"], row["source_group"]) in state.rejected
+            ):
+                return (
+                    None,
+                    "Previous administrator decision requires explicit selection",
+                    None,
+                )
+        else:
+            evidence = matcher.evaluate(record)
+            if evidence.automatic or (
+                not automatic and evidence.kind in {"title_only", "suggested"}
+            ):
+                target, reason, kind = evidence.target, evidence.detail, evidence.kind
+            else:
+                return None, evidence.detail, evidence.kind
     if not target:
-        return None, "Choose a Library entry before importing this purchase"
+        return None, "Choose a Library entry before importing this purchase", None
     row = db.execute(
         "SELECT title,json_extract(data,'$.year') year FROM library WHERE id=?",
         (target,),
     ).fetchone()
-    return target, f"{reason}: {row['title']} · {row['year'] or 'year unknown'}"
+    return target, f"{reason} · {row['title']} · {row['year'] or 'year unknown'}", kind
 
 
 def proposal(record, old, target):

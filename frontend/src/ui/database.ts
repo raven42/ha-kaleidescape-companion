@@ -23,8 +23,15 @@ import { PreferenceStore } from "./preference-store";
 import { closeButton, dismissBackdrop } from "./dialog";
 import { manualDraft, manualData } from "./manual-viewing";
 import "./database-query";
+import { DatabaseCleanup } from "./database-cleanup";
+import { KaleidescapeTransfers } from "./transfers";
+import { PurchaseWorkspace } from "./purchase-workspace";
 import "./database-cleanup";
 import "./transfers";
+import "./purchase-workspace";
+import { adminStyles, adminToolbar } from "./admin-toolbar";
+import { ToolbarPopovers } from "./app-navigation";
+import { actionIcon } from "./action-icons";
 import "./purchase-repair";
 import type { KaleidescapePurchaseRepair } from "./purchase-repair";
 import "../library/cover";
@@ -107,6 +114,7 @@ export class KaleidescapeDatabase extends LitElement {
             (this.page?.items.length ?? 0) > ALL_BATCH)) ||
         this.blocked ||
         this.operation ||
+        this.queue?.shadowRoot?.querySelector("kaleidescape-purchase-repair") ||
         this.renderRoot.querySelector("dialog[open]")
       )
         return false;
@@ -130,11 +138,48 @@ export class KaleidescapeDatabase extends LitElement {
     client: { attribute: false },
     scope: { attribute: false },
     navigationState: { attribute: false },
+    sidebarAvailable: { type: Boolean },
+    navigationLocked: { type: Boolean },
   };
-  static styles = [styles, entryLayoutStyles, databaseStyles];
+  static styles = [styles, ...adminStyles, entryLayoutStyles, databaseStyles];
   client?: JournalClient;
   scope?: JournalInfo;
   navigationState?: DatabaseNavigationState;
+  sidebarAvailable = false;
+  navigationLocked = false;
+  private menus = new ToolbarPopovers(this);
+  private workspace: "reconciliation" | "records" = "reconciliation";
+  private searchOpen = false;
+  private purchaseId?: string;
+  private libraryId?: string;
+  private get queue() {
+    return this.renderRoot.querySelector<PurchaseWorkspace>(
+      "kaleidescape-purchase-workspace",
+    );
+  }
+  focusNavigation() {
+    this.renderRoot
+      .querySelector<HTMLElement>("#app-menu-button")
+      ?.focus({ preventScroll: true });
+  }
+  private changeWorkspace(
+    value: "reconciliation" | "records",
+    purchaseId?: string,
+    libraryId?: string,
+  ) {
+    if (this.blocked || !this.confirmNavigation()) return;
+    this.workspace = value;
+    this.purchaseId = purchaseId;
+    this.libraryId = libraryId;
+    this.searchOpen = false;
+    this.preferences?.set({ workspace: value });
+    this.requestUpdate();
+    if (value === "records") void this.load();
+  }
+  private refreshWorkspace() {
+    if (this.workspace === "records") return this.load();
+    return this.queue?.refresh();
+  }
   snapshotNavigation(): DatabaseNavigationState | undefined {
     if (!this.ready || !this.page || !this.scope) return undefined;
     return {
@@ -163,6 +208,7 @@ export class KaleidescapeDatabase extends LitElement {
   private referenceRequest = 0;
   private referenceLoading = false;
   private referenceError = "";
+  private outgoingLabels: Record<string, string> = {};
   private referencedBy: DatabaseReferenceGroup[] = [];
   private rowScrollTop = 0;
   private listHeight = 440;
@@ -230,6 +276,10 @@ export class KaleidescapeDatabase extends LitElement {
     this.bound = "";
   }
   private clear() {
+    this.purchaseId = this.libraryId = undefined;
+    this.searchOpen = false;
+    this.workspace = "reconciliation";
+    this.menus.close();
     this.covers.cache.dispose();
     this.covers = new CoverQueue();
     this.generation++;
@@ -249,6 +299,7 @@ export class KaleidescapeDatabase extends LitElement {
     this.referenceLoading = false;
     this.referenceError = "";
     this.referencedBy = [];
+    this.outgoingLabels = {};
     this.rowScrollTop = 0;
     this.filters = { limit: 25, query: "", descending: false };
     this.showSystem = false;
@@ -325,7 +376,13 @@ export class KaleidescapeDatabase extends LitElement {
         this.filters = { ...saved.filters, limit: this.filters.limit };
         this.search = this.filters.query;
       }
+      this.workspace =
+        values.workspace === "records" ? "records" : "reconciliation";
       this.ready = true;
+      if (this.workspace === "reconciliation") {
+        this.requestUpdate();
+        return;
+      }
       await this.load(
         anchor && !this.allMode
           ? Math.floor(anchor.index / this.filters.limit) * this.filters.limit
@@ -480,6 +537,7 @@ export class KaleidescapeDatabase extends LitElement {
     this.referenceLoading = false;
     this.referenceError = "";
     this.referencedBy = [];
+    this.outgoingLabels = {};
     this.rowScrollTop = 0;
     if (this.page?.table !== this.table) this.page = undefined;
     this.error = "";
@@ -601,6 +659,7 @@ export class KaleidescapeDatabase extends LitElement {
     const request = ++this.referenceRequest,
       generation = this.generation;
     this.referencedBy = [];
+    this.outgoingLabels = {};
     this.referenceError = "";
     if (index < 0 || !token) {
       this.referenceLoading = false;
@@ -621,8 +680,10 @@ export class KaleidescapeDatabase extends LitElement {
         request === this.referenceRequest &&
         generation === this.generation &&
         this.detail === row
-      )
+      ) {
         this.referencedBy = result.groups;
+        this.outgoingLabels = result.outgoing_labels ?? {};
+      }
     } catch (error) {
       if (
         request !== this.referenceRequest ||
@@ -932,6 +993,7 @@ export class KaleidescapeDatabase extends LitElement {
   }
   confirmNavigation() {
     return (
+      (this.queue?.confirmNavigation() ?? true) &&
       !this.transferBusy &&
       !this.saving &&
       !this.pending &&
@@ -1156,7 +1218,14 @@ export class KaleidescapeDatabase extends LitElement {
                     ? "all"
                     : Number(value),
               });
-              if (this.fitPage && wasAll) {
+              if (this.workspace === "reconciliation") {
+                this.filters.limit = this.fitPage
+                  ? 25
+                  : this.allMode
+                    ? ALL_BATCH
+                    : Number(value);
+                this.requestUpdate();
+              } else if (this.fitPage && wasAll) {
                 this.filters.limit = 25;
                 void this.load();
               } else if (this.fitPage) {
@@ -1168,16 +1237,18 @@ export class KaleidescapeDatabase extends LitElement {
               } else this.browse({ limit: Number(value) });
             }}
           >
-            <option value="fit">Fit to screen</option>
+            <option value="fit">
+              ${this.workspace === "records" ? "Fit to screen" : "Default (40)"}
+            </option>
             <option value="all">All · load as you scroll</option>
             ${[10, 25, 100, 500].map((count) => html`<option value=${count}>${count}</option>`)}
           </select></label
         >
-        <p class="muted">
+        <p class="muted" ?hidden=${this.workspace !== "records"}>
           All loads rows as you scroll. Up to 100 loaded rows can be selected
           for deletion.
         </p>
-        <label class="check"
+        <label class="check" ?hidden=${this.workspace !== "records"}
           ><input
             name="show_system"
             type="checkbox"
@@ -1192,16 +1263,175 @@ export class KaleidescapeDatabase extends LitElement {
           />Show system tables</label
         >
       </fieldset>
-      <p class="muted">
+      <p class="muted" ?hidden=${this.workspace !== "records"}>
         IDs, relationship keys, managed paths, audit history, dataset metadata
         and write receipts remain protected.
       </p>
     </dialog>`;
   }
   protected render() {
-    if (!this.ready)
-      return html`<p>${this.error || "Loading database preferences…"}</p>
-        ${this.error ? html`<button @click=${() => this.initialize()}>Retry loading database</button>` : nothing}`;
+    const records = this.workspace === "records";
+    const close = (action: () => unknown) => {
+      this.menus.close(true);
+      action();
+    };
+    const actions = html`<button
+        class="toolbar-button"
+        aria-label="Search Database"
+        title="Search"
+        aria-expanded=${this.searchOpen}
+        ?disabled=${!this.ready || this.blocked}
+        @click=${() => {
+          this.searchOpen = !this.searchOpen;
+          this.requestUpdate();
+          if (records && this.searchOpen)
+            void this.updateComplete.then(() =>
+              this.renderRoot
+                .querySelector("kaleidescape-database-search")
+                ?.shadowRoot?.querySelector<HTMLElement>("input,textarea")
+                ?.focus(),
+            );
+        }}
+      >
+        ${actionIcon("search")}
+      </button>
+      <button
+        class="toolbar-button"
+        title="Refresh database"
+        aria-label="Refresh database"
+        ?disabled=${!this.ready || this.blocked}
+        @click=${() => this.refreshWorkspace()}
+      >
+        ${actionIcon("refresh")}<span class="visually-hidden"
+          >Refresh database</span
+        >
+      </button>`;
+    const transfer = (type: "import" | "export") =>
+      this.renderRoot
+        .querySelector<KaleidescapeTransfers>("kaleidescape-transfers")
+        ?.openDialog(type);
+    const tools = html`<div class="admin-tools">
+      ${
+        records
+          ? html`<button
+                ?disabled=${this.blocked || this.table !== "viewings"}
+                @click=${() => close(() => this.newEntry())}
+              >
+                New Entry
+              </button>
+              <button
+                class="danger"
+                ?disabled=${this.blocked || !this.page?.deletable || !this.selectedRows().length}
+                @click=${() => close(() => this.deleteEntries())}
+              >
+                ${`Delete ${this.selected.size > 1 ? "entries" : "entry"}${this.selected.size ? ` (${this.selected.size})` : ""}`}
+              </button> `
+          : nothing
+      }
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => close(() => this.open("database-options"))}
+      >
+        Database options
+      </button>
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => close(() => transfer("import"))}
+      >
+        Merge Import
+      </button>
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => close(() => transfer("export"))}
+      >
+        Export
+      </button>
+      <button
+        ?disabled=${this.blocked}
+        @click=${() => close(() => this.renderRoot.querySelector<DatabaseCleanup>("kaleidescape-database-cleanup")?.open())}
+      >
+        Database cleanup
+      </button>
+    </div>`;
+    return html`<div class="fullscreen-admin">
+      ${adminToolbar(this, this.menus, "database", this.scope, this.sidebarAvailable, this.navigationLocked, actions, this.ready ? tools : undefined)}
+      ${
+        this.ready
+          ? html`<div
+              class="workspaces"
+              role="group"
+              aria-label="Database workspace"
+            >
+              ${(["reconciliation", "records"] as const).map(
+                (mode) =>
+                  html`<button
+                    aria-pressed=${this.workspace === mode}
+                    ?disabled=${this.blocked}
+                    @click=${() => {
+                      if (mode !== this.workspace) this.changeWorkspace(mode);
+                    }}
+                  >
+                    ${mode === "records" ? "Records" : "Reconciliation"}
+                  </button>`,
+              )}
+            </div>`
+          : nothing
+      }
+      ${this.options()}
+      <div class="database-messages">
+        ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}${this.notice ? html`<p role="status">${this.notice}</p>` : nothing}${this.preferenceError ? html`<p class="warning">${this.preferenceError}<button @click=${() => this.preferences?.retry()}>Retry preferences</button></p>` : nothing}${this.retry()}
+      </div>
+      <kaleidescape-database-cleanup
+        external-controls
+        .client=${this.client}
+        .scope=${this.scope}
+        .disabled=${this.blocked || !!this.operation}
+        @cleanup-complete=${() => void this.refreshWorkspace()}
+      ></kaleidescape-database-cleanup>
+      <kaleidescape-transfers
+        external-controls
+        .client=${this.client}
+        .scope=${this.scope ? { ...this.scope, revision: this.page?.dataset_revision ?? this.scope.revision } : undefined}
+        .disabled=${this.blocked || !!this.operation}
+        @transfer-busy=${(event: CustomEvent<boolean>) => {
+          this.transferBusy = event.detail;
+          this.busy();
+        }}
+        @database-changed=${() => {
+          if (!this.pending) void this.refreshWorkspace();
+        }}
+      ></kaleidescape-transfers>
+      ${
+        !this.ready
+          ? html`<p>${this.error ? "" : "Loading database preferences…"}</p>
+              ${this.error ? html`<button @click=${() => this.initialize()}>Retry loading database</button>` : nothing}`
+          : records
+            ? this.records()
+            : html`<kaleidescape-purchase-workspace
+                .client=${this.client}
+                .scope=${this.scope}
+                .pageSize=${this.allMode ? "all" : this.fitPage ? 40 : this.filters.limit}
+                .purchaseId=${this.purchaseId}
+                .libraryId=${this.libraryId}
+                .searchOpen=${this.searchOpen}
+                @clear-library-filter=${() => {
+                  this.libraryId = undefined;
+                  this.requestUpdate();
+                }}
+                @inspect-repair=${async (e: CustomEvent<string>) => {
+                  this.workspace = "records";
+                  this.preferences?.set({ workspace: "records" });
+                  await this.load();
+                  await this.followValues("purchase_repair_events", {
+                    request_id: e.detail,
+                  });
+                }}
+              >
+              </kaleidescape-purchase-workspace>`
+      }
+    </div>`;
+  }
+  private records() {
     const available = Object.keys(this.page?.tables ?? LABELS);
     const tables = MAIN.filter((table) => available.includes(table));
     const systemTables = available.filter((table) => !MAIN.includes(table));
@@ -1218,53 +1448,6 @@ export class KaleidescapeDatabase extends LitElement {
       : rows.length;
     return html`<section class="card database" aria-label="Database management">
       <div class="entries-header">
-        <div class="database-toolbar">
-          <div class="actions">
-            <button
-              class="primary"
-              ?disabled=${this.blocked || this.table !== "viewings"}
-              @click=${this.newEntry}
-            >
-              New Entry</button
-            ><button
-              class="danger"
-              ?disabled=${this.blocked || !this.page?.deletable || !this.selectedRows().length}
-              @click=${this.deleteEntries}
-            >
-              ${`Delete ${this.selected.size > 1 ? "entries" : "entry"}${this.selected.size ? ` (${this.selected.size})` : ""}`}</button
-            ><button ?disabled=${this.blocked} @click=${() => this.load()}>
-              Refresh database
-            </button>
-          </div>
-          <kaleidescape-database-cleanup
-            .client=${this.client}
-            .scope=${this.scope}
-            .disabled=${this.blocked || !!this.operation}
-            @cleanup-complete=${() => void this.load()}
-          ></kaleidescape-database-cleanup>
-          <kaleidescape-transfers
-            .client=${this.client}
-            .scope=${this.scope ? { ...this.scope, revision: this.page?.dataset_revision ?? this.scope.revision } : undefined}
-            .disabled=${this.blocked || !!this.operation}
-            @transfer-busy=${(event: CustomEvent<boolean>) => {
-              this.transferBusy = event.detail;
-              this.busy();
-            }}
-            @database-changed=${() => {
-              if (!this.pending) void this.load();
-            }}
-          ></kaleidescape-transfers
-          ><button
-            class="database-options-button"
-            ?disabled=${this.blocked}
-            @click=${() => this.open("database-options")}
-          >
-            Options
-          </button>
-        </div>
-        <div class="database-messages">
-          ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}${this.notice ? html`<p role="status">${this.notice}</p>` : nothing}${this.preferenceError ? html`<p class="warning">${this.preferenceError}<button @click=${() => this.preferences?.retry()}>Retry preferences</button></p>` : nothing}${this.retry()}
-        </div>
         <div class="database-table-selector">
           <div
             class="page-tabs table-tabs"
@@ -1322,8 +1505,40 @@ export class KaleidescapeDatabase extends LitElement {
                 >`
               : nothing
           }
+          <div class="toolbar-disclosure">
+            <button
+              aria-label="Sort database records"
+              aria-expanded=${this.menus.open === "record-sort"}
+              aria-controls="record-sort"
+              @click=${() => this.menus.toggle("record-sort")}
+            >
+              Sort
+            </button>
+            <div
+              class="menu-popover"
+              id="record-sort"
+              ?hidden=${this.menus.open !== "record-sort"}
+            >
+              <label
+                >Sort by<select
+                  name="database_sort"
+                  .value=${this.filters.sort ?? ""}
+                  @change=${(event: Event) => this.browse({ sort: (event.target as HTMLSelectElement).value })}
+                >
+                  ${this.page?.columns.map((name) => html`<option value=${name}>${name}</option>`)}
+                </select></label
+              ><label
+                >Order<button
+                  aria-label="Reverse database sort"
+                  @click=${() => this.browse({ descending: !this.filters.descending })}
+                >
+                  ${this.filters.descending ? "Descending ↓" : "Ascending ↑"}
+                </button></label
+              >
+            </div>
+          </div>
         </div>
-        <div class="database-filters filters">
+        <div class="database-filters filters" ?hidden=${!this.searchOpen}>
           <kaleidescape-database-search
             .client=${this.client}
             .scope=${this.scope}
@@ -1345,25 +1560,9 @@ export class KaleidescapeDatabase extends LitElement {
               Search
             </button></kaleidescape-database-search
           >
-          <label
-            >Sort by<select
-              name="database_sort"
-              .value=${this.filters.sort ?? ""}
-              @change=${(event: Event) => this.browse({ sort: (event.target as HTMLSelectElement).value })}
-            >
-              ${this.page?.columns.map((name) => html`<option value=${name}>${name}</option>`)}
-            </select></label
-          ><label
-            >Order<button
-              aria-label="Reverse database sort"
-              @click=${() => this.browse({ descending: !this.filters.descending })}
-            >
-              ${this.filters.descending ? "Descending ↓" : "Ascending ↑"}
-            </button></label
-          >
         </div>
       </div>
-      <div class="entries-layout">
+      <div class="entries-layout" data-selected=${!!this.detail}>
         <section
           class="database-entries entries-list"
           aria-label="Database entries"
@@ -1431,6 +1630,20 @@ export class KaleidescapeDatabase extends LitElement {
           tabindex="0"
         >
           <div class="card-head">
+            <button
+              class="records-back"
+              @click=${() => {
+                this.detail = undefined;
+                this.requestUpdate();
+                void this.updateComplete.then(() =>
+                  this.renderRoot
+                    .querySelector<HTMLElement>(".entry-name")
+                    ?.focus(),
+                );
+              }}
+            >
+              Back to records
+            </button>
             <h2>Entry details</h2>
             ${
               this.detail
@@ -1480,6 +1693,7 @@ export class KaleidescapeDatabase extends LitElement {
                           ${!this.scope?.library_enabled ? html`<small>Enable Library to preview cached artwork.</small>` : nothing}`
                       : nothing
                   }
+                  ${this.table === "purchase_records" ? html`<button @click=${() => this.changeWorkspace("reconciliation", String(this.detail!.id))}>Manage purchase association</button>` : this.table === "library" ? html`<button @click=${() => this.changeWorkspace("reconciliation", undefined, String(this.detail!.id))}>Inspect linked purchases</button>` : nothing}
                   <div class="database-relationships">
                     <section
                       class="database-references"
@@ -1503,7 +1717,7 @@ export class KaleidescapeDatabase extends LitElement {
                                       ?disabled=${this.blocked}
                                       @click=${() => this.follow(ref)}
                                     >
-                                      ${this.referenceText(
+                                      ${this.outgoingLabels[ref.key.id] ? this.outgoingLabels[ref.key.id] + " · " : ""}${this.referenceText(
                                         ref.table,
                                         Object.values(ref.key).map(
                                           (key) => this.detail![key],
@@ -1537,7 +1751,7 @@ export class KaleidescapeDatabase extends LitElement {
                               ? html`<ul>
                                   ${this.referencedBy.map(
                                     (group) =>
-                                      html`${group.items.map((key) => html`<li><button class="link" ?disabled=${this.blocked} @click=${() => this.followValues(group.table, key)}>${this.referenceText(group.table, Object.values(key))}</button></li>`)}${
+                                      html`${group.items.map((key, index) => html`<li><button class="link" ?disabled=${this.blocked} @click=${() => this.followValues(group.table, key)}>${group.labels?.[index] ? group.labels[index] + " · " : ""}${this.referenceText(group.table, Object.values(key))}</button></li>`)}${
                                         group.more
                                           ? html`<li>
                                               <button
@@ -1641,7 +1855,6 @@ export class KaleidescapeDatabase extends LitElement {
             : nothing
         }
       </footer>
-      ${this.options()}
       <dialog
         id="database-edit"
         class="database-dialog"

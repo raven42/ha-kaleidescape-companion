@@ -6,15 +6,70 @@ filesystem paths supplied by a browser. The household Library/Journal readers
 retain their existing positive field projections. Journal Delete still creates a
 tombstone; Database Delete permanently removes supported stored entries.
 
+## Purchase reconciliation
+
+Database opens in **Reconciliation** on first use. **Records** opens the raw
+database browser. The selected workspace is saved for the administrator and
+display profile. Both workspaces share the application menu, Search, Refresh and
+More.
+
+**Linked** includes provisional, confirmed and legacy associations. **Awaiting
+Library** shows unlinked invoices without an actionable conflict. **Needs
+review** shows ambiguous matches, contradictory evidence, unavailable owners,
+price conflicts and deferred decisions. A linked invoice can also need review. A
+confirmed association stays out of Needs review while its owner is available.
+Contradictory matching evidence remains visible in the inspector. An unavailable
+owner, an explicit deferral or a stored reconciliation issue still requires
+review. A legacy owner with no recorded decision shows **Origin unknown**.
+Ordinary scans reconsider unlinked invoices only. Opening the queue, changing
+filters and searching available versions are read-only.
+
+Filter Linked by association origin to distinguish provisional title matches,
+other automatic matches, administrator confirmations and legacy links.
+
+Select an invoice to compare its owner and suggested version. Search can find
+other available editions, including their year, runtime, director, cover and
+source identifiers when available. **Review link** previews a direct relink.
+**Confirm current link**, **Unlink purchase**, **Reject suggestion** and **Defer
+review** use the same actor-bound review. A relink changes the existing
+invoice's foreign key in one transaction. The preview shows both versions,
+changes to their invoice summaries and source totals. Apply checks the row
+token, exact target and dataset revision, and the existing request UUID makes
+retries idempotent.
+
+The existing append-only repair event records the reviewer, exact version,
+source and group, and decision. Removing a movie or rejecting a suggestion
+protects that invoice against automatic reuse of the same source/movie group,
+including sibling editions. Another invoice or source/movie group can still
+qualify. Deferring holds the invoice for a later human decision. An explicit
+link can override a rejection. Reversing a decision through repair history
+restores the preceding review state. Reversing a new import or scan association
+keeps the invoice unmatched and protects the removed movie against automatic
+reuse. A reversal can itself be reviewed and reversed. Identity barriers
+continue to protect corrected or voided invoice identities.
+
+The private `purchases/queue` read caches validation against the dataset
+revision and pages 40 invoices at a time. Each validation snapshot is bounded to
+10,000 invoices, 20,000 available versions and 40,000 review events. Records
+remains available for direct inspection if a validation limit is reached. Search
+uses receipt or Library title, order, purchase date or associated release year.
+Records can open an exact invoice or restrict the queue to a Library version.
+`purchases/targets` returns up to 20 scanned versions per title search. Detail
+includes the latest 20 events for that invoice identity, with access to the full
+history in Records. Both reads and the reviewed writes require current
+administrator authorization. The ledger, SQLite schema and backup format are
+unchanged. See the
+[matching rules](title-matching.md#purchase-association-evidence).
+
 ## Browse, options and edit
 
-Select a row to inspect its stored values in the right-hand pane. Library
-purchase summaries are projected from linked invoices as described below. **Edit
-entry** opens a separate dialog containing only supported fields; IDs and
-relationship keys are omitted. JSON metadata uses a JSON text editor. Nullable
-fields have an explicit NULL checkbox so empty text and a missing value remain
-distinct. Review the changes and check the save confirmation before applying
-them.
+In **Database → Records**, select a row to inspect its stored values in the
+right-hand pane. Library purchase summaries are projected from linked invoices
+as described below. **Edit entry** opens a separate dialog containing only
+supported fields; IDs and relationship keys are omitted. JSON metadata uses a
+JSON text editor. Nullable fields have an explicit NULL checkbox so empty text
+and a missing value remain distinct. Review the changes and check the save
+confirmation before applying them.
 
 The header/search controls and footer stay visible while browsing. The row list
 and selected details have separate, keyboard-focusable scroll areas; scrolling
@@ -244,12 +299,12 @@ introduced.
 
 ## Reviewed merge imports
 
-Use **Database → Merge Import** to merge a private `.json`, `.sqlite`,
+Use **Database → More → Merge Import** to merge a private `.json`, `.sqlite`,
 `.sqlite3`, or `.db` export into the current database. General merge imports
-require automatic recording disabled. The separate **Reconcile purchases**
-workflow and validated purchase-only uploads may run while recording is active.
-These are administrator operations. They never replace the live database or
-contact Kaleidescape.
+require automatic recording disabled. The **Reconciliation** workflow and
+validated purchase-only uploads may run while recording is active. These are
+administrator operations. They never replace the live database or contact
+Kaleidescape.
 
 1. Select the file and choose **Review import**. Uploading and reviewing do not
    write records.
@@ -322,8 +377,8 @@ narrow matching mail; it does not authenticate the sender. Select one or more of
 transaction ID, purchase price, retail price and purchase date; title and Store
 link are always extracted. No selection is an error. The Python parser reads the
 fetched HTML, imports independently usable entries and reports missing fields or
-discrepancies. Open **Database → Reconcile purchases** to link saved purchases
-to scanned Library entries. The current parser recognizes item/price sections;
+discrepancies. Open **Database → Reconciliation** to link saved purchases to
+scanned Library entries. The current parser recognizes item/price sections;
 unfamiliar layouts may require further review. The IMAP integration must be
 configured separately. Missing blueprints are installed at startup when HA
 automations are available; no automation is enabled for you. Each blueprint
@@ -357,7 +412,7 @@ provides a `parsed_purchase_email` variable:
   response_variable: purchase_import
 - if: "{{ purchase_import.status == 'needs_review' }}"
   then:
-    # Open Database → Reconcile purchases for unmatched saved purchases.
+    # Open Database → Reconciliation for unmatched saved purchases.
     - stop: "Purchase email needs manual review"
 ```
 
@@ -372,44 +427,22 @@ are not stored separately.
 A set is expanded to its included movies. Its paid and retail prices are
 **estimates** split evenly in cents among those movies, with any remaining cents
 assigned in stable identity order. They add up exactly to the set price; the
-individual allocations are not actual itemized charges. Matching uses the same
-Library title/group rules as the manual importer. This automated action accepts
-a unique proposal without human review, so a uniquely named but incorrectly
-identified title can still be matched incorrectly. Check the results and use
-manual import when that risk is unacceptable.
-
-**Known bug — receipt matching can link a remake to the wrong movie.** Initial
-receipt import does not extract a release year from a parenthesized receipt
-title. It can use a year in a recognizable Store URL slug, but a numeric
-`/movie-store/movie/details/<id>` URL does not supply a year to the matcher and
-is not looked up. When the receipt has no usable release-year evidence and only
-one same-title movie is in the scanned Library, automatic import can link that
-movie even if the receipt is for a different release. A purchase date is not a
-release year. Later Library scans do not reconsider an already linked purchase.
-
-To work around this, review same-title receipts and their Library associations.
-For a wrong link, open **Database → Purchases**, select the receipt, and choose
-**Edit entry**. Search for and select the correct scanned Library movie, then
-review and apply the change. If the correct movie is not yet scanned, unlink the
-purchase and later select it through **Database → Reconcile purchases**.
-Alternatively, use manual purchase import and explicitly select the correct
-Library movie after it has been scanned. Waiting for a scan alone does not
-correct an existing link; verify the association after import.
+individual allocations are not actual itemized charges. Receipt import applies
+the shared
+[purchase association policy](title-matching.md#purchase-association-evidence).
 
 The response status is `imported`, `unchanged`, or `needs_review`, with counts.
-Unambiguous matches and unmatched purchases are saved together. Each complete
-Library scan retries unlinked purchases against the current source. A unique
-matching Store link or exact title can link a purchase automatically; a known
-release year must agree. Ambiguous matches, conflicting evidence and protected
-purchase repairs remain unlinked for administrator review. Replaying unchanged
-normalized receipt records does not duplicate an invoice; changed title, date,
-order or link evidence can produce a different identity. Similar receipts are
-held for review without being saved when their order, title, date or link
-suggests an existing invoice. Review the original invoice before explicitly
-choosing a Library match and importing the receipt as a separate purchase. The
-heuristic can miss duplicates or flag legitimate repeat purchases. It does not
-correct or remove duplicates already in the ledger; retain the source receipt
-and review the ledger before changing data. See
+Strong matches and unmatched invoices are saved together. Complete Library scans
+and batch auto-match use the same eligibility rules. Existing links are
+validated in Reconciliation and can be corrected in one reviewed change.
+Replaying unchanged normalized receipt records does not duplicate an invoice;
+changed title, date, order or link evidence can produce a different identity.
+Similar receipts are held for review without being saved when their order,
+title, date or link suggests an existing invoice. Review the original invoice
+before explicitly choosing a Library match and importing the receipt as a
+separate purchase. The heuristic can miss duplicates or flag legitimate repeat
+purchases. It does not correct or remove duplicates already in the ledger;
+retain the source receipt and review the ledger before changing data. See
 [receipt retry guidance](automations.md#troubleshooting-and-retry). Existing
 populated values are not replaced. A changed value for an existing invoice is
 reported as a conflict in the action response; it is not applied automatically.
@@ -460,8 +493,8 @@ it as a separate purchase. Library summaries and purchase history views are
 derived from these records. Manually entered prices without an invoice remain on
 the Library entry until an invoice is linked.
 
-To correct an existing invoice, open **Database → Purchases**, select the
-invoice, and choose **Edit entry**. Correct the receipt title, date, prices,
+To correct an existing invoice, open **Database → Records → Purchases**, select
+the invoice, and choose **Edit entry**. Correct the receipt title, date, prices,
 transaction ID, Store link or Library association. Enter at least three
 characters to search scanned Library movies, then select a match from the
 dropdown, or unlink the purchase for later reconciliation. Review the
@@ -479,25 +512,21 @@ changed, the destination is no longer available, or that event was already
 reversed. New repairs also have reversible evidence. Neither similarity nor
 choosing a match proves two invoices are duplicates.
 
-Open **Database → Reconcile purchases** to review unlinked database records and
-choose a scanned Library entry. No receipt JSON is required, and automatic
-tracking may remain on. Match choices and selected entries show a cached Library
-cover when available, using the authenticated artwork endpoint. **Auto-match
-purchases** immediately links unique, nonconflicting matches using the same
-rules as Library scans, then refreshes the remaining review. It can run while
-automatic recording is enabled. It retains invoice fields and leaves ambiguous
-or conflicting matches unlinked. A new Library scan can also link eligible
-purchases automatically. JSON exports contain linked invoices in the compatible
-Library export and unlinked purchases separately; SQLite backups retain the
-purchase table, repair evidence and replay barriers. JSON exports and SQLite
-merge imports do not transfer repair evidence or replay barriers; they are not
-full restores. Use an offline SQLite backup restore to preserve those
-protections, and do not treat a JSON merge as a recovery of repair history.
-Manual import/reconciliation still requires a Library match for every selected
-purchase. The automation can save unmatched purchases without one.
+Open **Database → Reconciliation** to inspect an invoice and review its Library
+association. **More → Database options** controls page size in both workspaces.
+All loads additional results in bounded requests at the same revision. A new
+Library scan can also link eligible purchases automatically. JSON exports
+contain linked invoices in the compatible Library export and unlinked purchases
+separately; SQLite backups retain the purchase table, repair evidence and replay
+barriers. JSON exports and SQLite merge imports do not transfer repair evidence
+or replay barriers; they are not full restores. Use an offline SQLite backup
+restore to preserve those protections, and do not treat a JSON merge as a
+recovery of repair history. Manual import/reconciliation still requires a
+Library match for every selected purchase. The automation can save unmatched
+purchases without one.
 
 The optional offline helper's `purchases.json` can also be reviewed using
-**Database → Merge Import**.
+**Database → More → Merge Import**.
 
 The helper also exports a separate release `year` inferred from `href`, or
 `null` when unknown. The importer derives the same year from the link; the
@@ -549,14 +578,14 @@ an identity field describes another purchase. Exact entry IDs embedded in new
 exports preserve reviewed store-name aliases when that entry exists locally.
 
 An upgrade from schema 15 moves legacy unlinked invoices into the purchase table
-without a Library link. Use the database reconciliation dialog to link them.
-Upgrade backups retain the original data.
+without a Library link. Use Database → Reconciliation to link them. Upgrade
+backups retain the original data.
 
 Library **Purchased/Added on** uses an explicit version date, otherwise the
 earliest purchase in its movie group. Existing explicit dates keep priority.
-Administrator title details show purchase history; **Database → Library** shows
-its fields plus derived invoice summaries and supports confirmed price edits.
-Editing summary prices also updates the earliest invoice.
+Administrator title details show purchase history; **Database → Records →
+Library** shows its fields plus derived invoice summaries and supports confirmed
+price edits. Editing summary prices also updates the earliest invoice.
 Identity/order/link/history fields remain protected. Deleting a Library entry or
 source preserves its invoice records with a null Library link for later
 reconciliation. Sync preserves purchases and manual purchase fields.
@@ -725,7 +754,7 @@ JSON mode needs no database and changes neither the saved HTML nor any database.
 It refuses existing outputs and creates the file with owner-only permissions,
 without changing an existing output directory's permissions. Root
 `purchases.json` is ignored by Git; keep outputs elsewhere private too. Import
-this array directly with **Database → Merge Import**, review the proposed
+this array directly with **Database → More → Merge Import**, review the proposed
 Library matches, then explicitly select the purchases to apply. Current storage
 keeps invoice fields and repeat orders in `purchase_records`; Library history
 and earliest-invoice summaries are derived on read. Schema 16 formerly embedded
@@ -738,11 +767,12 @@ reconciliation. See the
 
 ### Import an existing corrected copy
 
-Open **Database → Merge Import**, select the private SQLite copy and choose
-**Review import**. Approve the proposed missing purchase-date changes using the
-normal review workflow. The reader supports older separate purchase-date tables
-as well as legacy embedded purchase history and current `purchase_records`; it
-never modifies the source file. Ordinary catalog sync preserves purchase data.
+Open **Database → More → Merge Import**, select the private SQLite copy and
+choose **Review import**. Approve the proposed missing purchase-date changes
+using the normal review workflow. The reader supports older separate
+purchase-date tables as well as legacy embedded purchase history and current
+`purchase_records`; it never modifies the source file. Ordinary catalog sync
+preserves purchase data.
 
 **Added on** uses the calendar purchase date when present, otherwise first
 detection; grouped titles use their earliest known purchase date. Version
@@ -798,8 +828,8 @@ with no prices, order IDs or raw links. It is private household data, created
 when measuring fresh matching. Inputs open read-only and their hashes are
 checked for changes; no import, migration, HA process, device or remote request
 is started. Proposal coverage is not independently verified accuracy. Review
-unresolved rows and the proposed matches through **Database → Merge Import**
-before applying them.
+unresolved rows and the proposed matches through **Database → More → Merge
+Import** before applying them.
 
 The evaluator and matching engine are shared infrastructure. Purchase inputs use
 an adapter to extract title/year hints from the store link. Library/Journal

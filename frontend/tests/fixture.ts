@@ -328,7 +328,16 @@ export class FixtureTransport implements Transport {
     if (this.failure) throw new ApiError(this.failure);
     const operation = message.type.split("/").slice(1).join("/");
     let result: unknown;
-    if (operation === "purchases/auto_match") {
+    if (operation === "purchases/queue") {
+      result = {
+        revision: info.revision,
+        counts: { review: 0, linked: 0, unmatched: 0 },
+        items: [],
+        detail: null,
+        offset: 0,
+        limit: 40,
+      };
+    } else if (operation === "purchases/auto_match") {
       result = { matched_count: 0 };
     } else if (operation === "purchases/reconcile") {
       result = { empty: true };

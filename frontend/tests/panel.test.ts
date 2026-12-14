@@ -32,8 +32,11 @@ function button(text: string): HTMLButtonElement {
 function page(
   id: "now-playing" | "journal" | "library" | "database" | "settings",
 ) {
-  (journalPage(panel.shadowRoot!, id) ??
-    panel.shadowRoot!.querySelector<HTMLButtonElement>(`#page-${id}`))!.click();
+  const root =
+    panel.shadowRoot!.querySelector(
+      "kaleidescape-database,kaleidescape-settings",
+    )?.shadowRoot ?? panel.shadowRoot!;
+  journalPage(root, id)!.click();
 }
 function input(name: string, value: string) {
   const element = panel.shadowRoot!.querySelector<HTMLInputElement>(
@@ -520,38 +523,31 @@ it("keeps unsaved journal and settings changes when a tab switch is cancelled", 
   expect(field.value).toBe("20");
 });
 
-it("navigates the page tabs with arrow keys, Home, and End", async () => {
+it("navigates between admin pages through the shared application menu", async () => {
   page("database");
   await settle();
-  for (const [key, id] of [
-    ["End", "settings"],
-    ["ArrowLeft", "database"],
-    ["ArrowRight", "settings"],
-  ]) {
-    panel
-      .shadowRoot!.querySelector('[role="tablist"]')!
-      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
-    await vi.waitFor(() =>
-      expect(
-        panel
-          .shadowRoot!.querySelector(`#page-${id}`)
-          ?.getAttribute("aria-selected"),
-      ).toBe("true"),
-    );
+  for (const [current, next] of [
+    ["database", "settings"],
+    ["settings", "database"],
+  ] as const) {
+    const root = panel.shadowRoot!.querySelector(
+      "kaleidescape-" + current,
+    )!.shadowRoot!;
+    const trigger = root.querySelector<HTMLButtonElement>(
+      '[aria-controls="marquee-navigation"]',
+    )!;
+    trigger.click();
     await settle();
-  }
-  panel
-    .shadowRoot!.querySelector('[role="tablist"]')!
-    .dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(journalPage(root, current)?.getAttribute("aria-current")).toBe(
+      "page",
     );
-  await settle();
-  expect(
-    panel.shadowRoot!.querySelector("kaleidescape-now-playing[marquee]"),
-  ).toBeTruthy();
-  expect(
-    panel.shadowRoot!.querySelector("header, .page-navigation"),
-  ).toBeNull();
+    journalPage(root, next)!.click();
+    await settle();
+    expect(
+      panel.shadowRoot!.querySelector("kaleidescape-" + next),
+    ).toBeTruthy();
+  }
 });
 
 it("saves inline settings and returns to the Settings form with persisted values", async () => {
@@ -585,10 +581,8 @@ it("saves inline settings and returns to the Settings form with persisted values
     ).toBe("20"),
   );
   expect(
-    panel
-      .shadowRoot!.querySelector("#page-settings")!
-      .getAttribute("aria-selected"),
-  ).toBe("true");
+    journalPage(settings.shadowRoot!, "settings")?.getAttribute("aria-current"),
+  ).toBe("page");
   expect(new URL(location.href).searchParams.get("companion_page")).toBe(
     "settings",
   );
@@ -640,7 +634,13 @@ it("does not release a completed export after switching connections", async () =
       "kaleidescape-transfers",
     )!;
     await (transfers as KaleidescapePanel).updateComplete;
-    [...transfers.shadowRoot!.querySelectorAll("button")]
+    advanced
+      .shadowRoot!.querySelector<HTMLButtonElement>(
+        '[aria-controls="database-more"]',
+      )!
+      .click();
+    await settle();
+    [...advanced.shadowRoot!.querySelectorAll("button")]
       .find((button) => button.textContent?.trim() === "Export")!
       .click();
     await (transfers as KaleidescapePanel).updateComplete;

@@ -5,10 +5,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import test_importing as importing
-import test_library as library
 from homeassistant.core import ServiceCall
 from homeassistant.exceptions import HomeAssistantError
-from test_purchase_email import invoice, movie
+from test_purchase_email import invoice, movie, receipt_title
 from test_receipt_parser import HTML, envelope
 
 from custom_components.kaleidescape_companion.services import (
@@ -116,7 +115,7 @@ class PurchaseNotificationTest(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(wording, message)
                 self.assertIn("imap.fetch_part", message)
                 self.assertIn("automation trace", message)
-                self.assertNotIn("Reconcile purchases", message)
+                self.assertNotIn("Database → Reconciliation", message)
                 result = await self.call(payload, response=True)
                 self.assertEqual(result["status"], "needs_review")
                 self.assertIn(reason, {issue["reason"] for issue in result["issues"]})
@@ -131,10 +130,10 @@ class PurchaseNotificationTest(unittest.IsolatedAsyncioTestCase):
                 )
 
     def receipt(self, *, unmatched=False, incomplete=False):
-        html = HTML.replace("Fictional Voyage", library.ROWS[0]["title"])
+        html = HTML.replace("Fictional Voyage", receipt_title(0))
         html = html.replace(
             "Second Film",
-            "PRIVATE Unmatched" if unmatched else library.ROWS[1]["title"],
+            "PRIVATE Unmatched" if unmatched else receipt_title(1),
         )
         if incomplete:
             html = html.replace("<s>$19.99</s>", "")
@@ -146,7 +145,7 @@ class PurchaseNotificationTest(unittest.IsolatedAsyncioTestCase):
         message = await self.call(payload)
         self.assertIn("Purchases were saved", message)
         self.assertIn("Purchase details", message)
-        self.assertNotIn("Reconcile purchases", message)
+        self.assertNotIn("Database → Reconciliation", message)
         result = await self.call(payload, response=True)
         self.assertEqual(result["status"], "needs_review")
         self.assertEqual(result["unchanged_count"], 2)
@@ -159,7 +158,7 @@ class PurchaseNotificationTest(unittest.IsolatedAsyncioTestCase):
         payload = self.receipt(unmatched=True)
         for _ in range(2):
             message = await self.call(payload)
-            self.assertIn("Reconcile purchases", message)
+            self.assertIn("Database → Reconciliation", message)
             self.assertNotIn("Purchase details", message)
             plan = await self.repository.async_purchase_reconciliation("admin")
             self.assertEqual(len(plan["rows"]), 2)
@@ -172,7 +171,7 @@ class PurchaseNotificationTest(unittest.IsolatedAsyncioTestCase):
         payload = self.receipt(unmatched=True, incomplete=True)
         message = await self.call(payload)
         self.assertIn("Purchases were saved", message)
-        self.assertIn("Reconcile purchases", message)
+        self.assertIn("Database → Reconciliation", message)
         self.assertIn("Purchase details", message)
         result = await self.call(payload, response=True)
         self.assertEqual(result["status"], "needs_review")
@@ -183,11 +182,11 @@ class PurchaseNotificationTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_conflict_and_duplicate_still_require_response(self):
         await self.seed_library()
-        original = invoice(movie(library.ROWS[0]["title"]))
+        original = invoice(movie(receipt_title(0)))
         await self.repository.async_purchase_email(original)
         for payload, reason in (
             (
-                invoice(movie(library.ROWS[0]["title"], purchase_price="$1.00")),
+                invoice(movie(receipt_title(0), purchase_price="$1.00")),
                 "conflict",
             ),
             (invoice(movie("PRIVATE Changed title")), "possible_duplicate"),

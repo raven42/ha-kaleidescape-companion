@@ -116,8 +116,8 @@ def _owner(db, record):
         return None
     row = db.execute(
         "SELECT id,title,source_id,source_group,source_handle,available,"
-        "purchase_match_pending "
-        "FROM library WHERE id=?",
+        "purchase_match_pending,json_extract(data,'$.year') year,"
+        "json_extract(data,'$.edition') edition FROM library WHERE id=?",
         (record["library_id"],),
     ).fetchone()
     if row is None:
@@ -132,24 +132,68 @@ def _available_owner(db, record):
     return owner
 
 
-def _effect(db, before, after, group_after=None):
+def _write_record(db, before, after):
+    if before and after and before["id"] == after["id"]:
+        changed = [key for key in RECORD_FIELDS if before[key] != after[key]]
+        if changed:
+            fields = ",".join(f"{key}=?" for key in changed)
+            db.execute(
+                f"UPDATE purchase_records SET {fields} WHERE id=?",
+                (*(after[key] for key in changed), before["id"]),
+            )
+        return
+    if before:
+        db.execute("DELETE FROM purchase_records WHERE id=?", (before["id"],))
+    if after:
+        columns = ",".join(RECORD_FIELDS)
+        marks = ",".join("?" for _ in RECORD_FIELDS)
+        db.execute(
+            f"INSERT INTO purchase_records ({columns}) VALUES ({marks})",
+            tuple(after[key] for key in RECORD_FIELDS),
+        )
+
+
+def _projection(db, owner):
+    identity = owner["id"]
+    history = purchases.history_for(db, identity)
+    row = db.execute(
+        "SELECT purchased_on,purchase_price,retail_price,order_id,href "
+        "FROM library WHERE id=?",
+        (identity,),
+    ).fetchone()
+    values = dict(row)
+    if history:
+        values.update(purchases.summary(history))
+        values["purchased_on"] = values["purchased_on"] or history[0]["purchased_on"]
+    return {"invoices": len(history), **values}
+
+
+def _effect(db, before, after, group_after=None, projections=None):
     """Compute actual totals using the normal projection, then roll back the preview."""
     owners = [_owner(db, record) for record in (before, after)]
     sources = sorted({owner["source_id"] for owner in owners if owner})
     previous = {source: purchases.totals(db, source) for source in sources}
+    versions = {
+        owner["id"]: owner for owner in owners if owner and projections is not None
+    }
+    summaries = {key: _projection(db, owner) for key, owner in versions.items()}
     db.execute("SAVEPOINT purchase_repair_preview")
     try:
         if group_after is not None:
             _write_group(db, group_after)
-        if before:
-            db.execute("DELETE FROM purchase_records WHERE id=?", (before["id"],))
-        if after:
-            columns = ",".join(RECORD_FIELDS)
-            marks = ",".join("?" for _ in RECORD_FIELDS)
-            db.execute(
-                f"INSERT INTO purchase_records ({columns}) VALUES ({marks})",
-                tuple(after[key] for key in RECORD_FIELDS),
-            )
+        _write_record(db, before, after)
+        for key, owner in versions.items():
+            result = _projection(db, owner)
+            if result != summaries[key]:
+                projections.append(
+                    {
+                        "id": key,
+                        "title": owner["title"],
+                        "year": owner["year"],
+                        "before": summaries[key],
+                        "after": result,
+                    }
+                )
         proposed = {source: purchases.totals(db, source) for source in sources}
     finally:
         db.execute("ROLLBACK TO purchase_repair_preview")
@@ -181,14 +225,57 @@ def _check_destination(db, before, after, reversing=None):
         raise JournalError("conflict", "The reserved purchase identity changed")
 
 
+def _association_warnings(db, invoice, owner):
+    """Explain an explicit choice using the same local evidence as automation."""
+    from ..library.purchase_evidence import PurchaseEvidence
+
+    index = PurchaseEvidence(db, time.monotonic() + 5)
+    evidence = index.evaluate(invoice)
+    state = index.decisions.get(invoice["id"])
+    group = owner["source_id"], owner["source_group"]
+    warnings = []
+    if state and group in state.rejected:
+        warnings.append(
+            "Approval overrides an earlier rejection of this movie for this invoice."
+        )
+    if state and state.deferred:
+        warnings.append("Approval ends the deferral for this invoice.")
+    if evidence.kind not in {"rejected", "deferred"} and not evidence.automatic:
+        warnings.append(evidence.detail)
+    if evidence.year and owner["year"] not in (None, evidence.year):
+        warnings.append(
+            "The selected version does not corroborate the receipt release year."
+        )
+    suggested = index.versions.get(evidence.target)
+    if (
+        evidence.automatic
+        and suggested
+        and (
+            group != (suggested["source_id"], suggested["source_group"])
+            or (evidence.kind == "store" and owner["id"] != suggested["id"])
+        )
+    ):
+        warnings.append("The matching evidence points to a different Library version.")
+    if index.price_conflict(invoice, owner["id"]):
+        warnings.append(
+            "The manual price differs. Review the Library purchase summaries."
+        )
+    return warnings
+
+
 def preview(db, action, key, token, changes, actor):
     """Create an actor-bound preview without changing any ledger data."""
-    if action not in {"correct", "void", "reverse"}:
+    association = action in {"associate", "unlink", "confirm", "reject", "defer"}
+    if not association and action not in {"correct", "void", "reverse"}:
         raise invalid("Invalid purchase repair action")
     if not isinstance(key, str) or len(key) > 64 or not isinstance(token, str):
         raise invalid("Invalid purchase repair selection")
-    if not isinstance(changes, dict) or (action != "correct" and changes):
+    if not isinstance(changes, dict) or (
+        action not in {"correct", "associate", "reject"} and changes
+    ):
         raise invalid("Invalid purchase repair changes")
+    decision = None
+    reversal_of = None
     reverse_id = None
     before_group = after_group = None
     if action == "reverse":
@@ -213,6 +300,9 @@ def preview(db, action, key, token, changes, actor):
         )
         if not isinstance(before_library, dict) or not isinstance(after_library, dict):
             raise JournalError("conflict", "Purchase repair evidence is invalid")
+        reversal_of = (before_library.get("association_review") or {}).get(
+            "kind", event["operation"]
+        )
         before_group = before_library.get("group_purchase")
         after_group = after_library.get("group_purchase")
         if (before_group is None) != (after_group is None):
@@ -232,7 +322,46 @@ def preview(db, action, key, token, changes, actor):
         if row_token(before) != token:
             raise JournalError("conflict", "Purchase changed; refresh before repair")
         after = None
-        if action == "correct":
+        if association:
+            if action in {"associate", "reject"}:
+                if (
+                    set(changes) != {"library_id"}
+                    or not isinstance(changes["library_id"], str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", changes["library_id"])
+                ):
+                    raise invalid("Select one scanned Library version")
+                target = _available_owner(db, changes)
+                if target["id"] == before["library_id"]:
+                    raise invalid("Use confirm or unlink for the current association")
+                current = _owner(db, before)
+                if (
+                    action == "reject"
+                    and current
+                    and (current["source_id"], current["source_group"])
+                    == (target["source_id"], target["source_group"])
+                ):
+                    raise invalid("Unlink the current movie before rejecting its group")
+                decision = {
+                    "kind": action,
+                    "target": target["id"],
+                    "title": target["title"],
+                    "year": target["year"],
+                    "edition": target["edition"],
+                    "source_id": target["source_id"],
+                    "source_group": target["source_group"],
+                }
+            else:
+                decision = {"kind": action}
+            if action in {"unlink", "confirm"} and not before["library_id"]:
+                raise invalid("This purchase has no current Library association")
+            if action == "confirm":
+                _available_owner(db, before)
+            after = dict(before)
+            if action == "unlink":
+                after.update(library_id=None, issue="unmatched")
+            elif action == "associate":
+                after.update(library_id=target["id"], issue=None)
+        elif action == "correct":
             if not changes or set(changes) - EDIT_FIELDS:
                 raise invalid("Choose supported purchase fields to correct")
             values = {**before, **changes}
@@ -266,6 +395,15 @@ def preview(db, action, key, token, changes, actor):
             raise JournalError("conflict", "Purchase group evidence is invalid")
         before_library["group_purchase"] = before_group
         after_library["group_purchase"] = after_group
+    warnings = (
+        _association_warnings(db, before, after_library)
+        if action in {"confirm", "associate"}
+        else []
+    )
+    if decision:
+        after_library = {**(after_library or {}), "association_review": decision}
+    projections = []
+    totals = _effect(db, before, after, after_group, projections)
     public = {
         "plan_id": str(uuid4()),
         "revision": revision,
@@ -274,7 +412,10 @@ def preview(db, action, key, token, changes, actor):
         "after": after,
         "before_library": before_library,
         "after_library": after_library,
-        "totals_change": _effect(db, before, after, after_group),
+        "totals_change": totals,
+        "projections": projections,
+        "reversal_of": reversal_of,
+        "warnings": warnings,
         "expires_in": REVIEW_SECONDS,
     }
     return {
@@ -340,6 +481,9 @@ def apply(
         _check_destination(db, before, after, reverse_id)
         if before_mutation is not None:
             before_mutation(db)
+        decision = (public["after_library"] or {}).get("association_review", {})
+        if decision.get("kind") == "reject":
+            _available_owner(db, {"library_id": decision["target"]})
         before_group = (public["before_library"] or {}).get("group_purchase")
         after_group = (public["after_library"] or {}).get("group_purchase")
         if (before_group is None) != (after_group is None):
@@ -367,7 +511,9 @@ def apply(
             (
                 request_id,
                 actor,
-                public["action"],
+                public["action"]
+                if public["action"] in {"reverse", "void"}
+                else "correct",
                 json.dumps(before) if before else None,
                 json.dumps(after) if after else None,
                 json.dumps(public["before_library"])
@@ -380,34 +526,55 @@ def apply(
                 now,
             ),
         )
+        if reverse_id and after and (not before or before["id"] != after["id"]):
+            db.execute(
+                "DELETE FROM purchase_identity_barriers WHERE purchase_id=? "
+                "AND event_id=?",
+                (after["id"], reverse_id),
+            )
+        _write_record(db, before, after)
         if before and (not after or before["id"] != after["id"]):
-            db.execute("DELETE FROM purchase_records WHERE id=?", (before["id"],))
             db.execute(
                 "INSERT INTO purchase_identity_barriers VALUES (?,?)",
                 (before["id"], request_id),
             )
-        if after:
-            if reverse_id and (not before or before["id"] != after["id"]):
-                db.execute(
-                    "DELETE FROM purchase_identity_barriers "
-                    "WHERE purchase_id=? AND event_id=?",
-                    (after["id"], reverse_id),
-                )
-            columns = ",".join(RECORD_FIELDS)
-            marks = ",".join("?" for _ in RECORD_FIELDS)
-            if before and before["id"] == after["id"]:
-                db.execute("DELETE FROM purchase_records WHERE id=?", (before["id"],))
-            db.execute(
-                f"INSERT INTO purchase_records ({columns}) VALUES ({marks})",
-                tuple(after[key] for key in RECORD_FIELDS),
-            )
         for source in {
             item["source_id"]
             for item in (public["before_library"], public["after_library"])
-            if item
+            if item and "source_id" in item
         }:
             db.execute(
                 "UPDATE library_sources SET revision=revision+1 WHERE id=?", (source,)
             )
         db.execute("UPDATE schema_metadata SET revision=revision+1")
     return result
+
+
+def record_link(db, purchase_id, actor, kind, now, evidence=None):
+    """Record the link independently so its reversal always retains the invoice."""
+    record = _record(db, purchase_id)
+    unlinked = {**record, "library_id": None, "issue": "unmatched"}
+    owner = _owner(db, record)
+    event = str(uuid4())
+    decision = {"kind": kind}
+    if evidence:
+        decision["evidence"] = evidence
+    result = json.dumps({"event_id": event})
+    db.execute(
+        "INSERT INTO requests VALUES (?,?,?)",
+        (event, "purchase-association:" + event, result),
+    )
+    db.execute(
+        "INSERT INTO purchase_repair_events VALUES (?,?,?,?,?,?,?,?,?)",
+        (
+            event,
+            actor or "system",
+            "correct",
+            json.dumps(unlinked),
+            json.dumps(record),
+            None,
+            json.dumps({**owner, "association_review": decision}),
+            None,
+            now,
+        ),
+    )

@@ -113,7 +113,7 @@ def numbers(value):
         flags=re.I,
     )
     base = re.sub(
-        rf"\b({ROMAN_PATTERN})(?=\s*:)",
+        rf"\b({ROMAN_PATTERN})(?=\s*:|\s*$)",
         lambda match: ROMANS.get(match[1].casefold(), match[1]),
         base,
         flags=re.I,
@@ -182,6 +182,7 @@ class TitleMatch:
     method: str
     detail: str
     year: int | None = None
+    alternatives: tuple[str, ...] = ()
 
 
 class TitleMatcher:
@@ -232,7 +233,7 @@ class TitleMatcher:
             matches.update(self.keys.get(key, ()))
         return matches if scope is None else matches & {scope}
 
-    def match(self, query: TitleQuery) -> TitleMatch:
+    def match(self, query: TitleQuery, *, rejected=()) -> TitleMatch:
         """Match format-independent evidence; the caller owns parsing and approval."""
         self.check_time()
         hint, year = query.alternate_title, query.year
@@ -276,12 +277,16 @@ class TitleMatcher:
                     "Release year differs or is missing in Library; choose an entry",
                     year,
                 )
+        eligible = candidates.difference(rejected)
+        if eligible:
+            candidates = eligible
         if len(candidates) != 1:
             return TitleMatch(
                 None,
                 "ambiguous" if candidates else "no_match",
                 "No unique title/year match; choose a Library entry",
                 year,
+                tuple(self.movies[key].id for key in sorted(candidates)[:20]),
             )
         movie = self.movies[next(iter(candidates))]
         method = (

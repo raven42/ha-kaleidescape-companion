@@ -34,26 +34,51 @@ names are not additional identity evidence. Pending legacy purchase placeholders
 are excluded. Normalization handles typography, accents, articles, bounded
 edition suffixes and written-number/franchise aliases; it does not use the
 Library fuzzy-search preference. An inferred year must occur among the group's
-known years. Without year evidence, a unique normalized-title group can still be
-proposed, so missing years alone do not force manual review. Different explicit
-sequel numbers and contradictory title hints remain unresolved.
+known years. Different explicit sequel numbers and contradictory title hints
+remain unresolved.
 
-Adapters own source-format validation, identities, record fields, permissions,
-review and atomic writes. The purchase adapter in `library/purchases.py`
-converts its passive store link into title/year evidence and retains invoice
-identity and the optional durable `purchase_records.library_id` association.
-Receipt automation applies unique nonconflicting proposals without a human
-selection and saves unmatched records for later reconciliation. Each complete
-Library scan and the Reconcile Purchases auto-match button retry unlinked
-records using a separate conservative matcher: exact known Store links or exact
-case- and accent-insensitive titles within the current source, with release year
-when available. These operations do not use the broader title-alias suggestions
-and leave ambiguity, conflicting purchase values and protected repairs for
-review. Manual purchase reviews require the user to select eligible matches.
-These policies belong to the adapters, not to `TitleMatcher`. Future adapters
-can supply other metadata through the same contract. Viewing imports retain
-exact UUIDs; Library metadata imports retain exact source/version IDs. A title
-suggestion does not replace these integrity rules.
+## Purchase association evidence
+
+The purchase ledger identifies an invoice by its normalized title, purchase
+date, order and Store link. Its nullable `library_id` points to one scanned
+version. Receipt imports, complete Library scans and batch auto-match all use
+`library/purchase_evidence.py` to decide whether an unlinked invoice qualifies.
+
+| Receipt and Library evidence                                                                                                          | Result                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| The complete normalized title and release year agree in one source group                                                              | Eligible when the version, edition and other supplied hints agree                     |
+| The official Store movie route matches locally cached provider data bound to the same provider ID                                     | Eligible when the scanned version, receipt title and available release evidence agree |
+| One complete normalized title matches without a receipt year                                                                          | Link provisionally and record title evidence                                          |
+| Different years, incompatible Store references, contradictory hints, ambiguous groups, conflicting manual prices or earlier rejection | Hold for review                                                                       |
+
+An alias that discards edition or sequel information still requires review. The
+queue revalidates each association on dataset revision. Competing groups surface
+once per purchase and show one representative version per group. This read model
+requires no migration and does not write warnings on repeated scans.
+
+A release year can come from a parenthesized year in the receipt title or a
+validated Store movie slug. Purchase date contributes only to invoice identity.
+A numeric Store details route names a package. The provider resolves it during
+ordinary enrichment and validates the returned edition. Matching reads its
+cached route and the existing version binding. It makes no network requests. Two
+invoices sharing a link supply no independent Store evidence.
+
+Matching groups versions by source and scanned movie group. Within a qualifying
+group it prefers an existing purchase owner, then a stable version ID. An exact
+bound Store route narrows the eligible versions. Administrators can select a
+specific available edition in Reconciliation. A manual file review can offer
+weaker suggestions and requires explicit selection before apply. A unique
+compatible title-only receipt links automatically and retains provisional
+provenance.
+
+The read-only queue validates existing relationships. A linked format may lack a
+year when a sibling in its movie group corroborates the receipt year. An
+existing movie link may also survive a format-only scan that omits a cut name. A
+conflicting cut or release year still requires review. A new link cannot use an
+unspecified format as evidence of a specific cut. Active automatic and
+administrator decisions are derived from append-only repair history.
+[Database reconciliation](data-management.md#purchase-reconciliation) documents
+their scope, reversal and recovery.
 
 ## Read-only comparison tool
 

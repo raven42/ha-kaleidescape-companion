@@ -39,6 +39,9 @@ export class DatabaseCleanup extends LitElement {
   static styles = [
     styles,
     css`
+      :host([external-controls]) .launch {
+        display: none;
+      }
       :host {
         display: inline-block;
       }
@@ -76,7 +79,7 @@ export class DatabaseCleanup extends LitElement {
   private review?: CleanupReview;
   private error = "";
   private notice = "";
-  private async open() {
+  async open() {
     this.review = undefined;
     this.error = "";
     this.notice = "";

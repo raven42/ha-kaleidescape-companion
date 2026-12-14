@@ -54,6 +54,7 @@ async function confirm() {
 }
 beforeEach(() => {
   transport = new FixtureTransport();
+  transport.databasePreferences.workspace = "records";
   window.confirm = vi.fn(() => true);
 });
 afterEach(() => {
@@ -286,7 +287,7 @@ it("retains an edited draft on conflicts and blocks implicit dirty-modal dismiss
 it("stores database row counts, per-table sorts and system visibility separately from Library preferences", async () => {
   await mount();
   expect(root().querySelectorAll('[role="tab"]')).toHaveLength(4);
-  button("Options").click();
+  button("Database options").click();
   await flush();
   const limit = root().querySelector<HTMLSelectElement>(
     '[name="database_limit"]',
@@ -827,7 +828,7 @@ it("discards a late All batch after switching tables", async () => {
 it("refetches complete rows when switching from All to Fit", async () => {
   transport.databasePreferences.limit = "all";
   await mount();
-  button("Options").click();
+  button("Database options").click();
   await flush();
   const limit = root().querySelector<HTMLSelectElement>(
     '[name="database_limit"]',

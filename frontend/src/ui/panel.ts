@@ -16,7 +16,7 @@ import type { TitleSelection } from "./library-title-picker";
 import { styles } from "./styles";
 import { entryLayoutStyles } from "./entry-layout.styles";
 import { closeButton, dismissBackdrop } from "./dialog";
-import { landingPage, rememberPage, PAGES } from "./navigation";
+import { landingPage, rememberPage } from "./navigation";
 import { NavigationScroll } from "./navigation-scroll";
 import type { Page } from "./navigation";
 import { isLibraryLocation, readLibraryFilters } from "../library/url-filters";
@@ -29,7 +29,6 @@ import "../library/library";
 import type { KaleidescapeSettings } from "./settings";
 import type { KaleidescapeDatabase, DatabaseNavigationState } from "./database";
 import type { KaleidescapeLibrary } from "../library/library";
-import companionIcon from "./assets/companion-icon.png?inline";
 import { PreferenceStore } from "./preference-store";
 import { viewModeSwitch } from "./view-mode";
 import { responsivePreferences } from "./profile-controller";
@@ -191,11 +190,7 @@ export class KaleidescapePanel extends LitElement {
     this.requestUpdate();
     if (fallback) {
       await this.updateComplete;
-      await focusPageNavigation(
-        this,
-        this.activePage,
-        `page-${this.activePage}`,
-      );
+      await focusPageNavigation(this, this.activePage);
     }
   }
 
@@ -352,31 +347,11 @@ export class KaleidescapePanel extends LitElement {
     this.requestUpdate();
     void this.updateComplete.then(() => this.navigationScroll.restore(page));
   }
-  private pageKey(event: KeyboardEvent) {
-    const pages = PAGES.filter(
-      (page) => page.id !== "library" || this.info?.library_enabled,
-    );
-    const current = pages.findIndex((page) => page.id === this.activePage);
-    const index =
-      event.key === "ArrowRight"
-        ? (current + 1) % pages.length
-        : event.key === "ArrowLeft"
-          ? (current + pages.length - 1) % pages.length
-          : event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? pages.length - 1
-              : -1;
-    if (index < 0) return;
-    event.preventDefault();
-    void this.navigateAndFocus(pages[index].id);
-  }
   private navigateFromMenu = (event: CustomEvent<Page>) =>
     this.navigateAndFocus(event.detail);
   private async navigateAndFocus(page: Page) {
     await this.switchPage(page);
-    if (this.activePage === page)
-      await focusPageNavigation(this, page, `page-${page}`);
+    if (this.activePage === page) await focusPageNavigation(this, page);
   }
   private async refresh(waitForReload = false) {
     if (!this.api || this.pending || !this.discard()) return;
@@ -1036,44 +1011,7 @@ export class KaleidescapePanel extends LitElement {
         ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
       </main>`;
     }
-    const library = this.activePage === "library" && !!this.info && !!this.api;
-    const journal = this.activePage === "journal" && !!this.info && !!this.api;
-    const fullscreen = library || journal;
-    return html`<main class=${fullscreen ? "marquee-shell library-shell" : ""}>
-      ${
-        fullscreen
-          ? nothing
-          : html`<header>
-                ${this.hass && this.narrow ? html`<button class="menu" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }))}>☰</button>` : nothing}
-                <img
-                  class="companion-icon"
-                  src=${companionIcon}
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div class="grow">
-                  <h1>Kaleidescape Companion</h1>
-                  <p>
-                    ${PAGES.find((page) => page.id === this.activePage)!.description}
-                  </p>
-                </div>
-                ${this.info?.permissions.edit ? this.modeControl(blocked) : nothing}
-              </header>
-              ${
-                this.info?.permissions.edit
-                  ? html`<div class="page-navigation">
-                      <div
-                        class="page-tabs"
-                        role="tablist"
-                        aria-label="Companion pages"
-                        @keydown=${(event: KeyboardEvent) => this.pageKey(event)}
-                      >
-                        ${PAGES.map((page) => html`<button id=${`page-${page.id}`} role="tab" aria-selected=${this.activePage === page.id} aria-controls="companion-page" tabindex=${this.activePage === page.id ? "0" : "-1"} ?disabled=${blocked || (page.id === "library" && !this.info?.library_enabled)} title=${page.id === "library" && !this.info?.library_enabled ? "Enable library sync in Settings" : nothing} @click=${() => this.switchPage(page.id)}>${page.label}</button>`)}
-                      </div>
-                    </div>`
-                  : nothing
-              }`
-      }
+    return html`<main class="marquee-shell library-shell">
       ${this.error ? html`<div class="error" role="alert">${this.error}${this.lastError === "conflict" && this.selected ? html` <button ?disabled=${blocked} @click=${this.reloadSelected}>Reload entry</button>` : nothing}</div>` : nothing}
       ${this.notice ? html`<div class="notice" role="status">${this.notice}</div>` : nothing}
       ${
@@ -1106,9 +1044,8 @@ export class KaleidescapePanel extends LitElement {
                   this.playbackPlayer = event.detail;
                   void this.switchPage("now-playing");
                 }}
-                role=${fullscreen ? "region" : "tabpanel"}
-                aria-label=${library ? "Library" : journal ? "Journal" : nothing}
-                aria-labelledby=${fullscreen ? nothing : `page-${this.activePage}`}
+                role="region"
+                aria-label=${this.activePage.charAt(0).toUpperCase() + this.activePage.slice(1)}
               >
                 ${
                   this.activePage === "library"
@@ -1133,6 +1070,9 @@ export class KaleidescapePanel extends LitElement {
                       >`
                     : this.activePage === "database"
                       ? html`<kaleidescape-database
+                          .sidebarAvailable=${!!this.hass && this.narrow}
+                          .navigationLocked=${blocked}
+                          @marquee-navigate=${this.navigateFromMenu}
                           .client=${this.api}
                           .scope=${this.info}
                           .navigationState=${this.databaseNavigation}
@@ -1143,9 +1083,13 @@ export class KaleidescapePanel extends LitElement {
                             this.requestUpdate();
                           }}
                           @database-changed=${() => this.refreshInfo()}
-                        ></kaleidescape-database>`
+                          >${this.modeControl(blocked)}</kaleidescape-database
+                        >`
                       : this.activePage === "settings"
                         ? html`<kaleidescape-settings
+                            .sidebarAvailable=${!!this.hass && this.narrow}
+                            .navigationLocked=${blocked}
+                            @marquee-navigate=${this.navigateFromMenu}
                             .client=${this.api}
                             .scope=${this.info}
                             .navigationUser=${this.hass?.user?.id}
@@ -1172,7 +1116,8 @@ export class KaleidescapePanel extends LitElement {
                                 }
                               });
                             }}
-                          ></kaleidescape-settings>`
+                            >${this.modeControl(blocked)}</kaleidescape-settings
+                          >`
                         : this.renderJournal(blocked)
                 }
               </section>`

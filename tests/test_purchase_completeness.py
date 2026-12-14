@@ -6,7 +6,7 @@ from uuid import uuid4
 import test_database_admin as database
 import test_library as library
 import test_library_sensors as sensors
-from test_purchase_email import invoice, movie
+from test_purchase_email import invoice, movie, receipt_title
 
 from custom_components.kaleidescape_companion.library.store import source_id, title_id
 
@@ -22,7 +22,7 @@ class PurchaseCompletenessTest(unittest.IsolatedAsyncioTestCase):
     async def seed(self):
         await self.scan(library.ROWS)
         result = await self.repository.async_purchase_email(
-            invoice(movie(library.ROWS[0]["title"]))
+            invoice(movie(receipt_title(0)))
         )
         self.assertEqual(result["status"], "imported")
         self.record = (await self.repository.async_inspect("purchase_records"))[
