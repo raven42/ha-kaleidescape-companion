@@ -11,16 +11,16 @@ short caption explaining the visible state. Treat titles, counts, dates and
 enabled features as examples, not setup requirements. Update the image and
 caption together when the interface changes.
 
-| Screenshot                                                                                                   | Documentation                                                   |
-| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `kaleidescape-companion.png`                                                                                 | [Project README](../../README.md)                               |
-| `ha-integration.png`                                                                                         | [Installation](../../docs/getting-started.md)                   |
-| `settings.png`                                                                                               | [Configuration](../../docs/guides/configuration.md)             |
-| `library.png`, `library-search.png`, `library-filters.png`, `movie-details.png`, `collection-management.png` | [Journal and Library](../../docs/guides/journal-and-library.md) |
-| `metadata-manager.png`                                                                                       | [Metadata](../../docs/guides/metadata.md)                       |
-| `calendar.png`                                                                                               | [Calendars](../../docs/guides/calendars.md)                     |
-| `dashboard.png`, `dashboard-cover-layout.png`, `dashboard-full-library.png`, `dashboard-journal.png`         | [Dashboard cards](../../docs/guides/dashboard-cards.md)         |
-| `dashboard-remote.png`                                                                                       | [Player controls](../../docs/guides/player-controls.md)         |
+| Screenshot                                                                                                                                                    | Documentation                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `kaleidescape-companion.png`                                                                                                                                  | [Project README](../../README.md)                               |
+| `ha-integration.png`                                                                                                                                          | [Installation](../../docs/getting-started.md)                   |
+| `settings.png`                                                                                                                                                | [Configuration](../../docs/guides/configuration.md)             |
+| `library.png`, `journal-list.png`, `library-cover-preview.png`, `library-search.png`, `library-filters.png`, `movie-details.png`, `collection-management.png` | [Journal and Library](../../docs/guides/journal-and-library.md) |
+| `metadata-manager.png`                                                                                                                                        | [Metadata](../../docs/guides/metadata.md)                       |
+| `calendar.png`, `journal-year.png`                                                                                                                            | [Calendars](../../docs/guides/calendars.md)                     |
+| `dashboard.png`, `dashboard-cover-layout.png`, `dashboard-full-library.png`, `dashboard-journal.png`                                                          | [Dashboard cards](../../docs/guides/dashboard-cards.md)         |
+| `dashboard-remote.png`, `now-playing.png`, `now-playing-standby.png`, `now-playing-ready.png`, `player-remote.png`, `player-search.png`                       | [Player controls](../../docs/guides/player-controls.md)         |
 
 These are documentation assets. Runtime packaging selects files only from the
 integration directory and does not include this folder. Screenshots can contain

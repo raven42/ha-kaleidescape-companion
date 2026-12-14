@@ -52,6 +52,11 @@ recording; restart/unload retains a checkpoint. See the
 [recording reference](../development/journal.md#automatic-tracking) for exact
 thresholds and recovery behavior.
 
+[![Journal viewing list with Alice in Wonderland selected](../../assets/screenshots/journal-list.png)](../../assets/screenshots/journal-list.png)
+
+Choose **Journal → More → List** and select a viewing to inspect its recorded
+times and sessions.
+
 ## Sync the Library
 
 1. As an administrator, open **Settings → Library**.
@@ -69,10 +74,14 @@ available metadata. Missing covers display placeholders. Browsing uses cached
 data while the server is offline; a failed scan preserves prior data and does
 not establish that it is current.
 
-[![Library cover grid in Basic view with search, filters, sorting and format badges](../../assets/screenshots/library.png)](../../assets/screenshots/library.png)
+[![Library cover grid with its compact toolbar and movie format badges](../../assets/screenshots/library.png)](../../assets/screenshots/library.png)
 
 The Library cover view combines cached artwork, format badges and household
 status. Open a cover to inspect its movie.
+
+[![A preview of Nightmare Alley beside its Library cover](../../assets/screenshots/library-cover-preview.png)](../../assets/screenshots/library-cover-preview.png)
+
+Hover over a cover to preview the movie while keeping your place in the grid.
 
 In **Library → More → Display options**, choose **Balanced**, **Keep for
 session**, or **Keep across restarts** for Library and cover retention. Balanced
@@ -110,13 +119,13 @@ Results update as you type. Enter searches immediately. Escape or **Close
 search** returns to browsing with the query applied. **Clear search** removes
 just the query. Unquoted text allows partial matches and uses the shared
 fuzzy-search setting. Put the whole query in double quotes for a whole-word
-phrase, such as `"Matt Damon"` in the example below. Clearing the search
+phrase, such as `"Morgan Freeman"` in the example below. Clearing the search
 restores the selected sort and shuffle.
 
-[![Library search for the quoted actor name Matt Damon, showing matching movie covers](../../assets/screenshots/library-search.png)](../../assets/screenshots/library-search.png)
+[![Library search for the quoted actor name Morgan Freeman, showing matching movie covers](../../assets/screenshots/library-search.png)](../../assets/screenshots/library-search.png)
 
-A quoted people search narrows the cached Library; the footer shows the match
-count separately from catalog totals.
+The search chip shows the active phrase. Remove it to return to the full
+Library.
 
 Choose **Filters** to narrow results by status, rating, genre, year or viewing
 format. Several selections within one category match any selected value;
@@ -124,8 +133,8 @@ different categories must all match the same version. Selections and the
 per-category **Clear** links apply immediately. Use **Cancel** to restore the
 selections you opened the dialog with, or **Apply** to keep them. Below the
 toolbar, remove any single criterion or use **Clear all** to clear search and
-filters while keeping your view, sort and page size. The missing-data options
-shown below are administrator tools in Advanced view.
+filters while keeping your view, sort and page size. Missing-data options are
+administrator tools in Advanced view.
 
 Administrators in Advanced mode can also use **System Filters** to find missing
 metadata, artwork or purchase details; movies with multiple purchase records;
@@ -148,7 +157,8 @@ match the filter. Device controls appear only when enabled; use the
 [![Movie details showing artwork, format and status badges, synopsis, credits and expandable information](../../assets/screenshots/movie-details.png)](../../assets/screenshots/movie-details.png)
 
 The household movie dialog brings together Library facts and viewing history.
-The Power On button shown here belongs to the separately enabled controls.
+The **Play** button in this example launches the selected movie when player
+controls are enabled.
 
 ## Add or correct a viewing
 
