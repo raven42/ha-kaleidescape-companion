@@ -66,6 +66,25 @@ Player**.
 - **Player unavailable** keeps the menu, Remote and Refresh in reach. Refresh
   checks both the playback source and the control connection.
 
+[![Turtle Odyssey playing with cover artwork, elapsed time and transport controls](../../assets/screenshots/now-playing.png)](../../assets/screenshots/now-playing.png)
+
+During playback, the timeline shows your position and the estimated finish time.
+
+### Standby, Ready to Play and search
+
+[![Theater in Standby with the Power On button](../../assets/screenshots/now-playing-standby.png)](../../assets/screenshots/now-playing-standby.png)
+
+Choose **Power On** to wake the selected theater.
+
+[![Ready to Play with the directional pad and player shortcuts](../../assets/screenshots/now-playing-ready.png)](../../assets/screenshots/now-playing-ready.png)
+
+Use the directional pad to navigate the player, or choose **Search** to enter a
+title.
+
+[![Search on Theater dialog with a partial movie title](../../assets/screenshots/player-search.png)](../../assets/screenshots/player-search.png)
+
+The dialog sends your search text to the selected player.
+
 The toolbar asks for confirmation before putting the theater in standby during a
 movie. Opening the full **Remote** keeps its normal one-click commands.
 
@@ -75,6 +94,11 @@ The remote offers Play selection, Pause, Resume, Stop, Previous/Next chapter,
 directions, Select, Back, Kaleidescape menu, Movie covers, Power on and Standby.
 It does not automatically wake a player, retry a command or choose a replacement
 player when your selected player is unavailable.
+
+[![Theater Remote dialog with power, directional and transport controls](../../assets/screenshots/player-remote.png)](../../assets/screenshots/player-remote.png)
+
+Open **Remote** from the marquee to use the selected theater’s full control
+layout.
 
 [![Default and selected-player dashboard remotes with power buttons, direction pads and transport controls](../../assets/screenshots/dashboard-remote.png)](../../assets/screenshots/dashboard-remote.png)
 

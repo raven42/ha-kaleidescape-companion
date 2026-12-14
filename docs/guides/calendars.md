@@ -40,6 +40,10 @@ use the viewing selector. With a keyboard, focus a month, use Left/Right to move
 between watched dates and Up/Down to change viewings. Escape dismisses the
 preview. Click, tap or press Enter on a month to open its full calendar.
 
+[![Journal Year view with twelve miniature calendars and highlighted viewing dates](../../assets/screenshots/journal-year.png)](../../assets/screenshots/journal-year.png)
+
+Select a month in the year overview to open its poster calendar.
+
 A completed viewing spanning two dates has complementary cut posters on its
 start and completion dates. These represent one viewing. Month totals count it
 once, by completion date; partial viewings use their start date. Intermediate
@@ -48,10 +52,10 @@ bounded to 1000 viewings and two seconds; narrow filters if it reaches a limit.
 The [Journal calendar card](dashboard-cards.md) uses the same local records and
 does not read events from your published HA calendar.
 
-[![Journal month view with movie posters, stacked viewings and split posters across dates](../../assets/screenshots/calendar.png)](../../assets/screenshots/calendar.png)
+[![Journal month view with November viewing posters and stacked covers](../../assets/screenshots/calendar.png)](../../assets/screenshots/calendar.png)
 
-The local Journal calendar shows viewings by date. Stacked posters share a day;
-the complementary cut posters represent one viewing spanning dates.
+The local Journal calendar shows viewings by date. Stacked posters indicate
+multiple viewings on the same day.
 
 ## Publish new completions
 
