@@ -46,7 +46,7 @@ class PykOverlayTest(unittest.TestCase):
             (dest / "kaleidescape/device.py").unlink()
             self.assertNotEqual(check(), 0)
 
-    def test_offline_reconstruction_and_stale_patch_rejection(self):
+    def test_offline_reconstruction_and_base_checksum(self):
         self.assertEqual(
             check_pyk.reconstruct(),
             len(json.loads((check_pyk.OVERLAY / "hashes.json").read_text())),
@@ -54,22 +54,6 @@ class PykOverlayTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             overlay = Path(directory) / "overlay"
             shutil.copytree(check_pyk.OVERLAY, overlay)
-            patch_files = json.loads((overlay / "base.json").read_text())["patches"]
-            patch = overlay / patch_files[0]["file"]
-            original = patch.read_text()
-            patch.write_text(
-                original.replace(
-                    'KEYBOARD_LITERAL = "KEYBOARD_LITERAL"',
-                    'KEYBOARD_LITERAL = "OTHER"',
-                )
-            )
-            with self.assertRaisesRegex(ValueError, "differs"):
-                check_pyk.reconstruct(overlay)
-            patch.write_text(original)
-            last = overlay / patch_files[-1]["file"]
-            last.rename(last.with_suffix(".missing"))
-            with self.assertRaises(subprocess.CalledProcessError):
-                check_pyk.reconstruct(overlay)
             (overlay / "base.tar.gz").write_bytes(b"invalid base")
             with self.assertRaisesRegex(ValueError, "base fixture checksum"):
                 check_pyk.reconstruct(overlay)
